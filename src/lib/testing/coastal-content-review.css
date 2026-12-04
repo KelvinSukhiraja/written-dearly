@@ -1,0 +1,127 @@
+.content-review {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(280px, 370px) minmax(0, 1fr);
+  background: #e4e0da;
+  color: #343b42;
+  font:
+    14px/1.6 Arial,
+    sans-serif;
+}
+.content-review-notes {
+  padding: 36px 28px;
+  background: #fbfaf8;
+}
+.content-review-notes h1 {
+  font:
+    36px/1.1 Georgia,
+    serif;
+  margin: 14px 0 20px;
+}
+.content-review-notes h2 {
+  font:
+    24px Georgia,
+    serif;
+  margin: 30px 0 16px;
+}
+.content-review-notes p {
+  margin: 0 0 18px;
+}
+.content-review-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.content-review-notice {
+  background: #ece9e3;
+  padding: 14px;
+  font-size: 12px;
+}
+.content-review-notes label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.content-review-notes select,
+.content-review-notes button {
+  min-height: 44px;
+  border: 1px solid #b9bdbf;
+  border-radius: 4px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  padding: 8px 10px;
+  max-width: 100%;
+}
+.content-review-notes button {
+  cursor: pointer;
+}
+.content-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.content-review a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.content-review :is(a, button, select, summary):focus-visible {
+  outline: 2px solid #343b42;
+  outline-offset: 4px;
+}
+.content-review-notes details {
+  border-block-start: 1px solid #ddd;
+  padding: 14px 0;
+}
+.content-review-notes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.content-review-notes dl {
+  margin: 16px 0;
+}
+.content-review-notes dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 14px;
+}
+.content-review-notes dd {
+  margin: 4px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.content-review-stage {
+  min-width: 0;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.content-review-caption {
+  font-size: 12px;
+  margin: 0;
+}
+.content-review-loading {
+  font-size: 11px;
+  margin: 4px 0 14px;
+}
+.content-review-stage iframe {
+  display: block;
+  flex: none;
+  border: 0;
+  max-width: 100%;
+  background: #eae2d9;
+  box-shadow: 0 8px 36px #343b4220;
+}
+@media (max-width: 780px) {
+  .content-review {
+    grid-template-columns: 1fr;
+  }
+  .content-review-notes {
+    padding: 24px;
+  }
+  .content-review-stage {
+    padding-inline: 0;
+  }
+}

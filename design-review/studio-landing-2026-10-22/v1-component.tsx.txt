@@ -1,0 +1,117 @@
+"use client";
+
+import { useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, useGSAP } from "@/lib/gsap-client";
+import monogram from "@/app/icon.png";
+import s from "./studio-landing.module.css";
+
+gsap.registerPlugin(ScrollTrigger);
+
+function Arrow() {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" strokeWidth="1.2" /></svg>;
+}
+
+export function StudioLanding() {
+  const root = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+      intro.from("[data-opening-line]", { yPercent: 115, rotate: 3, duration: 1.55, stagger: .16 })
+        .from("[data-hero-frame]", { clipPath: "inset(48% 0 48% 0)", duration: 1.8 }, .15)
+        .from("[data-opening-detail]", { opacity: 0, y: 15, duration: 1 }, .8);
+
+      gsap.to("[data-title-drift]", {
+        y: -65, ease: "none",
+        scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: 1.2 },
+      });
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((frame) => {
+        const picture = frame.querySelector("[data-picture]");
+        gsap.fromTo(picture, { yPercent: -5, scale: 1.13 }, {
+          yPercent: 5, scale: 1.05, ease: "none",
+          scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 1.4 },
+        });
+      });
+      gsap.utils.toArray<HTMLElement>("[data-studio-reveal]").forEach((el) => {
+        gsap.from(el, { y: 42, opacity: 0, duration: 1.15,
+          scrollTrigger: { trigger: el, start: "top 94%", toggleActions: "play none none reverse" },
+        });
+      });
+      gsap.fromTo("[data-closing-type]", { xPercent: -3 }, {
+        xPercent: 3, ease: "none",
+        scrollTrigger: { trigger: "[data-closing]", start: "top bottom", end: "bottom top", scrub: 1.5 },
+      });
+      // Font metrics can change trigger positions after the first paint.
+      let active = true;
+      document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh(); });
+      return () => { active = false; };
+    });
+    return () => media.revert();
+  }, { scope: root });
+
+  return (
+    <div ref={root} className={s.page}>
+      <a className={s.skip} href="#main">Skip to content</a>
+      <header className={s.header}>
+        <Link href="/" aria-label="Written Dearly home" className={s.brand}>
+          <Image src={monogram} alt="" width={42} height={42} className={s.logo} />
+          <span>Written Dearly</span>
+        </Link>
+        <nav aria-label="Main navigation" className={s.nav}>
+          <a href="#studio" className={s.studioLink}>The studio</a>
+          <Link href="/login" className={s.login}>Log in <span aria-hidden="true">↗</span></Link>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section className={s.hero} data-hero aria-labelledby="hero-title">
+          <div className={s.heroLabel} data-opening-detail><span className={s.dot} /> Digital invitations, thoughtfully composed</div>
+          <div className={s.heroTitle} data-title-drift>
+            <h1 id="hero-title"><span className={s.line}><span data-opening-line>A beautiful</span></span><span className={s.line}><em data-opening-line>beginning.</em></span></h1>
+          </div>
+          <div className={s.heroFrame} data-hero-frame data-parallax>
+            <div className={s.picture} data-picture><Image src="/landing-index/floral-paper.png" alt="White flowers and textured ivory stationery in soft afternoon light" fill sizes="(max-width: 700px) 72vw, 37vw" preload /></div>
+            <span className={s.photoNote}>A little anticipation. A lasting feeling.</span>
+          </div>
+          <div className={s.heroCopy} data-opening-detail>
+            <p>For the day you’ll always remember.<br />And the people you wouldn’t be without.</p>
+            <Link href="/signup" className={s.cta}>Create your invitation <Arrow /></Link>
+          </div>
+          <div className={s.heroBottom} data-opening-detail><a href="#studio">Discover the studio <span aria-hidden="true">↓</span></a><span>Made for meaningful beginnings</span></div>
+        </section>
+
+        <section id="studio" className={s.studio} aria-labelledby="studio-title">
+          <div className={s.artColumn}>
+            <div className={s.paperFrame} data-parallax>
+              <div className={s.atlasPaper} data-picture role="img" aria-label="Delicate botanical embossing on handmade ivory paper" />
+              <div className={s.paperType}><span>THE JOY OF</span><em>being<br />together.</em><span>WRITTEN DEARLY</span></div>
+            </div>
+            <p className={s.caption}>01 / A thoughtful first impression</p>
+          </div>
+          <div className={s.studioCopy}>
+            <p className={s.eyebrow} data-studio-reveal>The Written Dearly studio</p>
+            <h2 id="studio-title" data-studio-reveal>A feeling,<br />before a <em>date.</em></h2>
+            <p className={s.description} data-studio-reveal>Your invitation is the first glimpse of a day that is entirely yours. We give it a beautiful place to begin.</p>
+            <p className={s.description} data-studio-reveal>Thoughtfully designed wedding websites, with your story and the details that matter, brought together in one place.</p>
+            <ol className={s.steps}>
+              <li data-studio-reveal><span>01</span>Choose a design that feels like you.</li>
+              <li data-studio-reveal><span>02</span>Make room for your story.</li>
+              <li data-studio-reveal><span>03</span>Invite your favourite people.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section className={s.closing} data-closing aria-labelledby="closing-title">
+          <div className={s.closingTop} data-studio-reveal><span className={s.eyebrow}>For everything about to begin</span><span aria-hidden="true">✳</span></div>
+          <h2 id="closing-title" data-closing-type>Your story.<br /><em>Beautifully invited.</em></h2>
+          <div className={s.closingActions} data-studio-reveal><Link href="/signup" className={s.cta}>Create an account <Arrow /></Link><p>Already part of the studio? <Link href="/login">Log in</Link></p></div>
+        </section>
+      </main>
+      <footer className={s.footer}><Link href="/" className={s.footerBrand}>Written Dearly</Link><span>A little love, in every detail.</span><span>© {new Date().getFullYear()} Written Dearly</span></footer>
+    </div>
+  );
+}

@@ -1,0 +1,12 @@
+/* Review surfaces keep native scrolling without visible scrollbar tracks. */
+html:has(.content-review),
+html:has(.coastal-page),
+.coastal-page .coastal-opening {
+  scrollbar-width: none;
+}
+
+html:has(.content-review)::-webkit-scrollbar,
+html:has(.coastal-page)::-webkit-scrollbar,
+.coastal-page .coastal-opening::-webkit-scrollbar {
+  display: none;
+}

@@ -1,0 +1,47 @@
+@font-face{font-family:Studio Bodoni;src:url('/fonts/bodoni-moda/regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Studio Bodoni;src:url('/fonts/bodoni-moda/italic.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}
+.page{--paper:#f5f2eb;--ink:#344e55;--quiet:#676b63;background:var(--paper);color:var(--ink);overflow:clip;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+.page ::selection{background:#344e55;color:#f5f2eb}
+.page a:focus-visible{outline:2px solid var(--ink);outline-offset:7px}
+.header{height:112px;margin:0 4.5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #344e5526}
+.brand{display:flex;align-items:center;gap:17px;font:22px Georgia,serif;letter-spacing:-.6px}
+.logo{mix-blend-mode:multiply;width:42px;height:42px}
+.nav{display:flex;align-items:center;gap:54px;font-size:11px;letter-spacing:.07em}
+.nav a{display:flex;align-items:center;min-height:44px}
+.login{gap:35px}.login span{font-size:19px}
+.hero{position:relative;min-height:850px;height:calc(100svh - 112px);max-height:1100px;margin:0 4.5%}
+.heroLabel{position:absolute;top:7%;left:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.dot{height:5px;width:5px;border-radius:50%;background:var(--ink)}
+.heroTitle{position:absolute;top:18%;left:2%;z-index:2;pointer-events:none}
+.heroTitle h1{font:400 clamp(72px,10.7vw,180px)/1.03 'Studio Bodoni',Georgia,serif;letter-spacing:-.065em;margin:0}
+.line{display:block;overflow:hidden;padding:0 .12em .13em;margin-bottom:-.13em}
+.line>span,.line>em{display:block;transform-origin:left bottom}
+.line em{font-weight:400;padding-left:4vw}
+.heroFrame{position:absolute;right:2%;top:11%;width:36%;height:70%;overflow:hidden;background:#dfd7c7}
+.picture{position:absolute;inset:-6% 0}.picture img{object-fit:cover}
+.photoNote{position:absolute;bottom:20px;right:20px;writing-mode:vertical-rl;color:#fff8eb;font:italic 13px Georgia,serif;text-shadow:0 1px 6px #302719}
+.heroCopy{position:absolute;left:7%;top:62%;max-width:330px}.heroCopy p{font-size:13px;line-height:1.85;color:var(--quiet)}
+.cta{display:inline-flex;gap:38px;align-items:center;justify-content:space-between;min-height:55px;border-bottom:1px solid currentColor;font-size:11px;letter-spacing:.035em;margin-top:24px;transition:gap .4s}
+.cta svg{width:20px;height:20px;transition:transform .4s}.cta:hover svg{transform:translate(3px,-3px)}
+.heroBottom{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--quiet)}
+.heroBottom a{min-height:44px;display:flex;align-items:center;gap:32px}.heroBottom>span{align-self:center}.heroBottom a span{font-size:18px}
+.studio{border-top:1px solid #344e5526;margin:0 4.5%;padding:130px 5% 145px;display:grid;grid-template-columns:1fr 1fr;gap:12%;scroll-margin-top:35px}
+.paperFrame{position:relative;aspect-ratio:.8;overflow:hidden;background:#ded7c6}
+.atlasPaper{position:absolute;inset:0;background-image:url('/landing-index/gallery-atlas.png');background-size:300% 300%;background-position:50% 100%}
+.paperType{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#514e41;background:#f5f2eb12}
+.paperType>span{font-size:8px;letter-spacing:.3em}.paperType em{font:italic 400 clamp(35px,4.5vw,72px)/1.05 'Studio Bodoni',Georgia,serif;letter-spacing:-.04em;margin:38px 0}
+.caption{font-size:9px;letter-spacing:.08em;margin-top:20px;color:var(--quiet)}
+.studioCopy{padding-top:24px}.eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.18em}
+.studioCopy h2{font:400 clamp(42px,5.3vw,84px)/1.1 'Studio Bodoni',Georgia,serif;letter-spacing:-.055em;margin:32px 0}
+.description{font-size:13px;line-height:1.9;color:var(--quiet);max-width:350px;margin:18px 0}
+.steps{list-style:none;margin-top:35px;padding:0;font-size:11px}.steps li{border-top:1px solid #344e5526;padding:20px 0;display:flex;gap:23px}.steps li span{font:italic 13px Georgia,serif;color:var(--quiet)}
+.closing{background:#e9eae3;padding:65px 8% 90px;overflow:hidden}.closingTop{display:flex;align-items:center;justify-content:space-between}.closingTop>span:last-child{font-size:38px;font-weight:400}
+.closing h2{font:400 clamp(60px,9vw,145px)/1.1 'Studio Bodoni',Georgia,serif;letter-spacing:-.055em;text-align:center;margin:70px 0 28px}.closing h2 em{white-space:nowrap}
+.closingActions{text-align:center}.closingActions .cta{min-width:235px}.closingActions p{margin-top:25px;color:var(--quiet);font-size:10px}.closingActions p a{text-decoration:underline;text-underline-offset:4px;padding:12px 3px}
+.footer{padding:40px 4.5%;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:9px;color:var(--quiet)}.footerBrand{font:23px Georgia,serif;color:var(--ink)}
+.skip{position:absolute;top:10px;left:10px;z-index:10;padding:14px;background:var(--paper);transform:translateY(-200%)}.skip:focus{transform:translateY(0)}
+@media(min-width:1700px){.heroTitle h1{font-size:180px}.hero{min-height:1000px}.heroTitle{left:5%}}
+@media(max-width:1000px){.hero{min-height:730px}.heroTitle{top:22%;left:0}.heroFrame{width:39%;height:65%;top:14%;right:0}.heroCopy{left:3%;top:59%}.studio{gap:8%;padding:90px 2%}.studioCopy{padding-top:0}.studioCopy h2{margin:25px 0}.description{font-size:12px}.steps{margin-top:24px}}
+@media(max-width:700px){.header{height:88px;margin:0 6%}.brand{font-size:19px;gap:10px}.logo{width:34px;height:34px}.studioLink{display:none!important}.nav{gap:0}.login{gap:16px;font-size:10px}.hero{height:auto;min-height:920px;margin:0 6%}.heroLabel{top:30px;font-size:8px;letter-spacing:.09em;gap:8px}.heroTitle{top:88px;left:0}.heroTitle h1{font-size:clamp(44px,14.7vw,87px);line-height:1.08}.line em{padding-left:6vw}.heroFrame{top:218px;right:0;width:78%;height:405px}.photoNote{font-size:11px;right:13px;bottom:16px}.heroCopy{top:665px;left:0;max-width:100%}.heroCopy p{font-size:12px}.heroCopy .cta{margin-top:15px;min-width:245px}.heroBottom{bottom:24px;font-size:8px}.heroBottom>span{display:none}.studio{margin:0 6%;padding:60px 0 75px;grid-template-columns:1fr;gap:48px}.artColumn{width:88%}.paperFrame{aspect-ratio:.88}.paperType em{font-size:55px}.studioCopy{padding-left:8%}.studioCopy h2{font-size:57px}.description{font-size:13px;max-width:350px}.steps{margin-top:30px}.closing{padding:40px 6% 65px}.closingTop .eyebrow{font-size:8px}.closingTop>span:last-child{font-size:30px}.closing h2{font-size:clamp(36px,9.5vw,66px);margin:55px 0 24px}.footer{padding:30px 6%;flex-wrap:wrap;row-gap:26px}.footerBrand{font-size:22px}.footer>span:nth-child(2){display:none}.footer>span:last-child{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.page *{scroll-behavior:auto!important}.cta,.cta svg{transition:none}}
+

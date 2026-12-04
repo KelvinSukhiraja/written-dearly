@@ -1,3 +1,23 @@
+> **Coastal updates deployed (23 October 2026):** Commit `0a63b52` is deployed successfully through Vercel: textbox lines, dress-code palettes, scrollable wishes, vendor footer options and QR layout. Production smoke checks pass; physical iPhone Safari remains unverified. This supersedes earlier local-only/pending-deployment notes for these changes. See [deployment record](vercel-deployment.md).
+
+> **Coastal QR layout (23 October 2026):** Added a static centred reception-pass card with explicit spacing and a full square QR. Motion-enabled phone/desktop screenshots decode correctly at five viewport sizes. Local only; physical iPhone Safari remains unverified. See [checkpoint](coastal-qr-2026-10-23.md).
+
+> **Coastal options (23 October 2026):** Added selectable/custom dress-code swatches, accessible bounded wishes scrolling and configurable vendor logo/name/WA/IG footer matching Figma. Scoped production build and save-boundary/responsive browser checks pass, including 100 wishes. Local only; prior staged textbox fix preserved. See [checkpoint](coastal-options-2026-10-23.md).
+
+> **Coastal textbox lines (23 October 2026):** Replaced half-pixel SVG underlines with 1px CSS borders. Responsive/high-density Edge checks and exact production build pass. CSS-only fix is staged; automatic approval review requires explicit deployment approval for this follow-up. See [checkpoint](coastal-textbox-2026-10-23.md).
+
+> **Coastal controls (23 October 2026):** Added the requested bottom-left play/pause icon button and replaced countdown separator images with CSS borders. Responsive Edge/audio checks, scoped lint/formatting and exact release production build pass. Deployed as `7b454d4`; Vercel reports success and public smoke checks pass. Physical iPhone remains unverified. See [checkpoint](coastal-controls-2026-10-23.md).
+
+> **Arrow icons deployed (22 October 2026):** Commit `cc246b2` is deployed successfully through Vercel. Navbar/footer, preview, invitation and related dashboard arrows use SVG icons. Unrelated local work was preserved. See [release checkpoint](arrow-icons-2026-10-22.md).
+
+> **Arrow icons (22 October 2026):** Replaced text arrows across landing login/footer, invitation opening and controls, previews and related dashboard links with decorative SVG icons. TypeScript and targeted lint pass (existing image warnings only); Edge checks pass landing, fictional invitation and editor at 1440px/390px without horizontal overflow. Local only. See [checkpoint](arrow-icons-2026-10-22.md).
+
+> **Studio homepage (22 October 2026):** Implemented the owner-requested minimal service landing page with supplied imagery, monogram, GSAP opening, scroll parallax and account links. Build, targeted lint and responsive browser review pass. Local only. See [design and verification](landing-studio-2026-10-22.md).
+
+> **Login and favicon deployment (22 October 2026):** Deployed commit `677ad04` to the existing Vercel production site at the owner's request. Vercel reports success; live desktop/mobile login/signup styling and icon hash checks pass. Anonymous dashboard redirect and hidden dev route checks pass. No credentials, live data or infrastructure settings changed. See [deployment checkpoint](vercel-deployment.md).
+
+> **Login and favicon alignment (21 October 2026):** Login/signup now match the dashboard with original C/M artwork, slate/near-white styling, serif titles and pale blue-grey controls. Replaced the default favicon and added app/touch icons from the supplied monogram. Production build, targeted ESLint and responsive browser/form-state/icon checks pass. Real-account login was not tested. See [design and verification](auth-design-2026-10-21.md).
+
 > **C/M logo checkpoint (9 October 2026):** Approved all three placements; implemented as an opt-in invitation theme setting. See [cm-logo-checkpoint.md](cm-logo-checkpoint.md). Working local preview: `/dev/review?view=cm-logo`. Live invitation settings were not changed.
 
 > **Current scope (9 October 2026):** The owner authorized simplifying the product around design selection, invitation editing, guest phone numbers and companion allowances, manual WhatsApp sharing, RSVP and QR check-in. Primary navigation is Home / Invitation / Guests / Check-in. See [current brief and verification](simplified-product-2026-10-08.md). Historical mandatory wireframe approval gates below are superseded for this scope. No live schema change or automated delivery setup was performed.
@@ -10,7 +30,7 @@
 
 # Written Dearly — Product & Engineering Second Brain
 
-> **Vercel hosting preparation (21 October 2026):** Owner requested Vercel hosting. Current production build passes. Added CLI upload exclusions and deployment/environment/auth verification notes. No Vercel project is linked locally and dashboard sign-in is pending; nothing has been deployed. See [deployment checkpoint](vercel-deployment.md). WhatsApp Business stays disabled; no live schema/auth configuration changed.
+> **Vercel hosting (21 October 2026):** Deployed to https://written-dearly.vercel.app from `main` commit `77f62f5`; Vercel reports Ready/Production/Current. Public login, anonymous dashboard redirect, dev-page hiding and invalid invitation/webhook checks pass. Use `/login` because the homepage is intentionally blank. See [deployment checkpoint](vercel-deployment.md). WhatsApp Business stays disabled; no live schema/auth configuration changed and no real messages sent.
 
 > **WhatsApp Business API (16 October 2026):** Owner requested API sending; account and number are ready, template is pending. Added a disabled local owner-only template-send panel, duplicate-safe delivery reservation, signed webhook and separate delivery statuses. Provider/SQL/browser/HTTP checks and production build pass. No live schema or Meta setup changed and no real messages sent. See [template draft, activation checkpoint and verification](whatsapp-business-2026-10-16.md).
 
@@ -31,6 +51,8 @@
 > **Live guest update applied (12 October 2026):** After explicit user approval, the scoped guest workflow migration was applied successfully. Hosted owner-role insert/update checks passed with rollback; API schema cache verified with HTTP 200. No sample guests or messages remain. This supersedes prior pending-approval notes for the guest workflow update only; the separate party/member model proposal remains unapplied. See [application evidence](guest-workflow-2026-10-09.md).
 
 Notion copy: https://app.notion.com/p/3de858346b1781e5a035e7f0b1afc23d
+
+> **Coastal motion (24 October 2026):** Local opening curtain/card choreography, animated menu entry/exit, text/component and gallery reveals, deeper photo/leaf parallax and native proximity section snapping. Tall sections remain freely scrollable; focused form fields and dialogs suspend snapping; reduced motion stays static. Responsive Edge and navigation/accessibility checks pass. Local only, not deployed. See [motion checkpoint](coastal-motion-2026-10-23.md).
 
 > Project memory and implementation handoff • Updated 17 September 2026 • Product owner: Kelvin • Status: local implementation in progress, not production-ready.
 
@@ -516,6 +538,22 @@ Resume protocol:
 
 Suggested next-session prompt: “Continue Written Dearly from checkpoint 02 and the Notion second brain. The party-plus-optional-members model is approved. Implement and test the local transactional member-aware operations next, preserving existing work. Do not apply live Supabase changes without separate approval.”
 
+## Coastal viewport correction — 22 October 2026
+
+The user requested one-screen opening and main hero sections plus a more visible mobile opening button. Implemented in coastal.css using dynamic viewport heights and a solid, 44px-tall button. Local Edge checks passed at 320×568, 390×844, 402×874 and 1280×900; mobile screenshots reviewed. See docs/coastal-invitation-2026-10-14.md. Not deployed in this checkpoint.
+
+## Invitation content simulation — 23 October 2026
+
+Populated local review at `/dev/coastal/content` combines the existing full Figma reference, sample content inventory, three phone sizes and current production comparison with all ten gallery photos. Fictional wishes/dummy gift account; no live saves or responses. Responsive Edge interaction checks pass. Reference-only features and crop differences are labelled. See [content review](coastal-content-review-2026-10-23.md). Awaiting owner feedback; no deployment.
+
+## Per-event RSVP — 23 October 2026
+
+Implemented locally: Figma-style Coastal RSVP, per-event choices bounded by party event access, one group count, atomic version-checked proposal, safe interactive owner preview, Invitation → Events opt-in/readiness guard, Guests event totals and owner edits. Legacy event choices remain pending until explicitly submitted. Production build/TypeScript, scoped lint, isolated SQL/action tests and phone/browser checks pass. No live upgrade, activation or deployment. Review at `/dev/event-rsvp`; exact proposal and verification in [event RSVP checkpoint](event-rsvp-2026-10-23.md). Next: separate approval for the reviewed live database proposal, deployment and invitation activation.
+
+## Per-event RSVP deployed and enabled — 23 October 2026
+
+Owner explicitly approved live migration, deployment and activation. Applied `event_rsvp_per_party`; deployed scoped release `9da143a` and compatibility follow-up `32ea0f7` successfully through Vercel. Enabled event attendance on the owner's existing published invitation, preserving all other theme content. Hosted anonymous RPC/security checks passed using synthetic rows in a fully rolled-back transaction; real guest replies remain unchanged. Saved owner preview shows three event choices and the fresh editor setting is checked. Older editor payloads preserve the new server setting; the original tab's unsaved music changes were left intact. See [release and verification](event-rsvp-2026-10-23.md). Unrelated local work was excluded from deployment.
+
 ## 18. Maintenance and definition of done
 
 At each checkpoint, update the date, completed work, changed files, tests actually run, known failures, approvals and exact next step. Keep planned behavior visibly separate from shipped behavior. Do not copy secrets or real guest details into this document.
@@ -523,6 +561,21 @@ At each checkpoint, update the date, completed work, changed files, tests actual
 The product is wedding-ready only when the complete personal invitation → RSVP → QR → reception journey works against the intended environment, private guest data is protected, staff can handle real exceptions, media/music work on phones, emails are accurately tracked, and the couple has a clear operating handoff.
 
 No automation, background schedule, Figma edit, live database mutation or deployment was created as part of this documentation request.
+
+## Gallery multiple-photo selection — 23 October 2026
+
+Implemented a multiple-file picker with ordered uploads, per-file results, partial-failure recovery and the existing 30-photo cap. Existing image validation and resizing are shared with single-file uploads. Save and gallery/tab mutations are guarded while uploading. Edge desktop/mobile checks pass with mocked storage. Local only; hosted upload/save remain untested. See [gallery checkpoint](gallery-multiple-2026-10-22.md).
+
+## Coastal dress code, gifts and public wishes — 23 October 2026
+
+Local implementation restores the Figma dress-code block, shortens Coastal RSVP copy, adds couple-entered gift details and public wishes with owner hiding. The latest owner instruction is public by default for new wishes; individual and whole-section controls are available. Historical private RSVP messages remain private. Isolated database/access tests, action tests, TypeScript and browser checks pass. A controlled-form reset issue found during visibility testing was fixed so saved off settings stay visibly off. The separate public-wishes live proposal is not applied and these changes are not deployed. See [checkpoint and approval scope](coastal-gifts-wishes-2026-10-23.md).
+
+## Coastal gifts and wishes deployed — 23 October 2026
+
+Owner explicitly approved update and deployment. Applied `public_wishes_owner_visibility`; hosted anonymous RPC/owner-hiding checks pass inside a rolled-back synthetic transaction, with no retained test data or changes to real RSVP replies. Scoped release `7f31b5fa9f64489fdcb78f3c6ae62bb1069f0732` deployed successfully through Vercel. Live invitation dress code and browser checks pass. New wishes display by default when present; individual and whole-section hiding are available. Historical private messages remain private. Gift bank fields await the couple’s input. Unrelated gallery, countdown/music and dashboard work remains preserved and excluded. See [release verification](coastal-gifts-wishes-2026-10-23.md).
+
+## Coastal motion owner revisions — 24 October 2026
+Replaced the opening photo sweep with a card expansion/dissolve, reversed the menu curtain on close, and removed the conflicting date opacity/parallax tween. Populated the content-mode development preview with fictional gifts, wishes and dress code so their existing scroll reveals can be reviewed. Local only. See docs/coastal-motion-2026-10-23.md.
 
 ## Brand and usability refresh — 2 December 2026
 
