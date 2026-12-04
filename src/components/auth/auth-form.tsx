@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { signIn, signUp, type ActionResult } from "@/app/dashboard/actions";
+import { ArrowIcon } from "@/components/arrow-icon";
 import { PageReveal } from "@/components/motion/page-reveal";
 import styles from "./auth.module.css";
 
@@ -13,97 +14,102 @@ export function AuthForm({
   mode: "login" | "signup";
   nextPath?: string;
 }) {
-  const action = mode === "signup" ? signUp : signIn;
+  const signup = mode === "signup";
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(
-    action,
+    signup ? signUp : signIn,
     null,
   );
+  // Held here so that a rejected attempt keeps what was typed.
+  const [values, setValues] = useState({ name: "", email: "", password: "" });
+  const [shown, setShown] = useState(false);
+  const bind = (key: keyof typeof values) => ({
+    id: key,
+    name: key,
+    value: values[key],
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+      setValues((now) => ({ ...now, [key]: event.target.value })),
+    required: true,
+    className: styles.input,
+  });
+
+  // Signing up only returns successfully when the email still has to be confirmed.
+  if (signup && state?.ok) {
+    return (
+      <div className={styles.panel} role="status">
+        <h1>Check <em>your email</em></h1>
+        <p className={styles.intro}>
+          We sent a link to <strong>{values.email}</strong>. Open it to confirm your
+          account, then log in.
+        </p>
+        <Link href="/login" className={styles.submit}>
+          Log in <ArrowIcon direction="right" />
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <PageReveal className={styles.formPanel}>
-      <p className={styles.eyebrow}>Your wedding workspace</p>
+    <PageReveal className={styles.panel}>
       <h1 data-reveal>
-        {mode === "signup" ? "Create your studio" : "Welcome back"}
+        {signup ? <>Create <em>your account</em></> : <>Welcome <em>back</em></>}
       </h1>
       <p data-reveal className={styles.intro}>
-        {mode === "signup"
-          ? "Sign up to write, send, and manage your wedding invitation."
-          : "Sign in to manage your invitation and guest list."}
+        {signup
+          ? "Your invitation, guest list and replies, all in one place."
+          : "Log in to your invitation and guest list."}
       </p>
 
       <form action={formAction} className={styles.form} aria-busy={pending} data-reveal>
         <input type="hidden" name="next" value={nextPath} />
-        {mode === "signup" ? (
+        {signup ? (
           <div className={styles.field}>
-            <label htmlFor="name">
-              Your name
-            </label>
-            <input
-              id="name"
-              name="name"
-              required
-              autoComplete="name"
-              className={`input ${styles.input}`}
-            />
+            <label htmlFor="name">Your name</label>
+            <input {...bind("name")} autoComplete="name" />
           </div>
         ) : null}
         <div className={styles.field}>
-          <label htmlFor="email">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            className={`input ${styles.input}`}
-          />
+          <label htmlFor="email">Email</label>
+          <input {...bind("email")} type="email" autoComplete="email" />
         </div>
         <div className={styles.field}>
-          <label htmlFor="password">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            required
-            minLength={6}
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            className={`input ${styles.input}`}
-          />
+          <label htmlFor="password">Password</label>
+          <div className={styles.password}>
+            <input
+              {...bind("password")}
+              type={shown ? "text" : "password"}
+              minLength={6}
+              autoComplete={signup ? "new-password" : "current-password"}
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-describedby={signup ? "password-hint" : undefined}
+            />
+            <button
+              type="button"
+              aria-label={shown ? "Hide password" : "Show password"}
+              onClick={() => setShown(!shown)}
+            >
+              {shown ? "Hide" : "Show"}
+            </button>
+          </div>
+          {signup ? (
+            <p id="password-hint" className={styles.hint}>At least 6 characters</p>
+          ) : null}
         </div>
         {state && !state.ok ? (
-          <p className={styles.error} role="alert">
-            {state.error}
-          </p>
+          <p className={styles.error} role="alert">{state.error}</p>
         ) : null}
-        <button
-          type="submit"
-          disabled={pending}
-          className={`btn ${styles.submit}`}
-        >
-          {pending ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
+        <button type="submit" disabled={pending} className={styles.submit}>
+          {pending ? "Please wait…" : (
+            <>{signup ? "Create account" : "Log in"} <ArrowIcon direction="right" /></>
+          )}
         </button>
       </form>
 
       <p data-reveal className={styles.switch}>
-        {mode === "signup" ? (
-          <>
-            Already have an account?{" "}
-            <Link href="/login">
-              Sign in
-            </Link>
-          </>
-        ) : (
-          <>
-            New couple?{" "}
-            <Link href="/signup">
-              Create an account
-            </Link>
-          </>
-        )}
+        {signup ? "Already have an account?" : "New to Written Dearly?"}{" "}
+        <Link href={signup ? "/login" : "/signup"}>
+          {signup ? "Log in" : "Create an account"}
+        </Link>
       </p>
     </PageReveal>
   );

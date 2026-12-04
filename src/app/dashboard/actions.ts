@@ -52,11 +52,8 @@ export async function signUp(
   }
 
   if (!data.session) {
-    return {
-      ok: false,
-      error:
-        "Account created. Confirm your email in Supabase Auth, then sign in.",
-    };
+    // The email has to be confirmed first; the form explains the next step.
+    return { ok: true };
   }
 
   redirect("/dashboard");
