@@ -1,0 +1,216 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useRef, type CSSProperties, type ReactNode } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowIcon } from "@/components/arrow-icon";
+import { BrandLogo } from "@/components/brand";
+import { dearlyDisplay, editorialItalic, editorialSerif } from "@/lib/fonts";
+import { gsap, useGSAP } from "@/lib/gsap-client";
+import { EmbossedPaper, foldDepth, type Fold } from "./embossed-paper";
+import { ProcessSteps } from "./process-steps";
+import s from "./letter-landing.module.css";
+
+gsap.registerPlugin(ScrollTrigger);
+
+/** Just past a right angle, so an open panel is completely out of sight. */
+const OPEN = 1.62;
+
+const Seal = ({ placeholder = false }: { placeholder?: boolean }) => (
+  <span className={s.sealSpace}>
+    {!placeholder && (
+      <span className={s.sealMove} data-seal-move>
+        <span className={s.seal} data-seal>
+          <span className={s.sealFace}><BrandLogo variant="mark" className={s.sealMark} /></span>
+        </span>
+      </span>
+    )}
+  </span>
+);
+
+/** The cover lettering. One copy is printed on each panel; a third only carries the seal. */
+function CoverTitle({ seal = false }: { seal?: boolean }) {
+  return (
+    <div className={`${s.coverTitle} ${seal ? s.sealOnly : ""}`} data-title={seal ? undefined : ""}>
+      <span className={s.row}><span data-drift="-1"><span data-line>For the</span></span></span>
+      <span className={`${s.row} ${s.sealRow}`}>
+        <span data-drift="1"><span data-line>Love</span></span>
+        <Seal placeholder={!seal} />
+        <span data-drift="1"><span data-line>of</span></span>
+      </span>
+      <span className={s.row}><span data-drift="-1"><span data-line>a lifetime.</span></span></span>
+    </div>
+  );
+}
+
+/** The same print on two hinged panels, each showing its own half. */
+function Panels({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <div className={`${s.panel} ${s.left}`} aria-hidden="true" data-panel><div className={s.print}>{children}</div></div>
+      <div className={`${s.panel} ${s.right}`} aria-hidden="true" data-panel><div className={s.print}>{children}</div></div>
+    </>
+  );
+}
+
+export function LetterLanding() {
+  const root = useRef<HTMLDivElement>(null);
+  const cover = useRef<Fold>({ angle: 0 });
+  const back = useRef<Fold>({ angle: OPEN });
+  const markStill = useCallback(() => {
+    root.current?.setAttribute("data-still", "");
+  }, []);
+
+  useGSAP(() => {
+    const page = root.current!;
+    const media = gsap.matchMedia();
+    media.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 800px)" }, (context) => {
+      if (!context.conditions?.motion) return;
+      const wide = context.conditions.wide;
+      const opening = page.querySelector<HTMLElement>("[data-opening]")!;
+      const closing = page.querySelector<HTMLElement>("[data-closing]")!;
+      const turn = (stage: HTMLElement, fold: Fold) => {
+        stage.style.setProperty("--fold", `${fold.angle}rad`);
+        stage.toggleAttribute("data-open", fold.angle > 1.5);
+        stage.toggleAttribute("data-shut", fold.angle < 0.01);
+      };
+      const depth = () => page.style.setProperty("--depth", `${foldDepth(document.documentElement.clientWidth)}px`);
+      depth();
+      turn(opening, cover.current);
+      turn(closing, back.current);
+
+      // The cover is printed and sealed. Both copies of the title move as one.
+      opening.querySelectorAll("[data-title]").forEach((title) => {
+        gsap.from(title.querySelectorAll("[data-line]"), { yPercent: 115, rotate: 4, duration: 1.65, stagger: 0.14, ease: "power4.out" });
+      });
+      gsap.from(opening.querySelector("[data-seal]"), { scale: 0.15, rotationY: -160, rotationZ: -20, opacity: 0, duration: 2, delay: 0.35, ease: "power4.out" });
+      gsap.from("[data-cover-note] > *", { opacity: 0, y: 12, duration: 1.1, delay: 0.85, stagger: 0.08, ease: "power4.out" });
+
+      // Scrolling releases the seal, then opens the card on what is inside.
+      const on = gsap.utils.selector(opening);
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: opening.parentElement, start: "top top", end: "bottom bottom", scrub: 0.7 },
+      })
+        .to(on("[data-cover-note]"), { autoAlpha: 0, y: -24, duration: 0.1 }, 0)
+        .to(on("[data-drift]"), { xPercent: (_, el: HTMLElement) => Number(el.dataset.drift) * 9, duration: 0.5 }, 0)
+        .to(on("[data-seal-move]"), { rotationY: 155, scale: 1.14, duration: 0.12, ease: "power1.out" }, 0.01)
+        .to(on("[data-seal-move]"), { y: () => innerHeight * 0.95, rotationZ: 70, rotationY: 330, duration: 0.24, ease: "power2.in" }, 0.11)
+        .to(cover.current, { angle: OPEN, duration: 0.52, ease: "power1.inOut", onUpdate: () => turn(opening, cover.current) }, 0.12)
+        .from(on("[data-design-back]"), { y: 60, x: wide ? 70 : 30, rotation: 0, duration: 0.34, ease: "power2.out" }, 0.34)
+        .from(on("[data-design-front]"), { y: 110, rotation: 0, duration: 0.36, ease: "power2.out" }, 0.3)
+        .from(on("[data-inside='-1']"), { x: wide ? 90 : 0, y: wide ? 0 : 40, opacity: 0, duration: 0.2, ease: "power2.out" }, 0.46)
+        .from(on("[data-inside='1']"), { x: wide ? -90 : 0, y: wide ? 0 : 40, opacity: 0, duration: 0.2, ease: "power2.out" }, 0.46)
+        .from(on("[data-inside-note]"), { y: 20, opacity: 0, duration: 0.14, ease: "power2.out" }, 0.6)
+        .to({}, { duration: 0.2 }, 0.8);
+
+      // The letter is read word by word.
+      gsap.fromTo("[data-word]", { opacity: 0.16 }, { opacity: 1, stagger: 0.12, ease: "none",
+        scrollTrigger: { trigger: "[data-letter]", start: "top 78%", end: "center 48%", scrub: 0.6 } });
+      gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => {
+        gsap.from(el, { y: 32, opacity: 0, duration: 1.2, scrollTrigger: { trigger: el, start: "top 92%" } });
+      });
+
+      // The card folds shut over the page and is sealed again.
+      const off = gsap.utils.selector(closing);
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: closing.parentElement, start: "top top", end: "bottom bottom", scrub: 0.7 },
+      })
+        .to(back.current, { angle: 0, duration: 0.56, ease: "power1.inOut", onUpdate: () => turn(closing, back.current) }, 0)
+        .fromTo(off("[data-seal-move]"), { scale: 2.5, rotationZ: -50, autoAlpha: 0 }, { scale: 1, rotationZ: 0, autoAlpha: 1, duration: 0.13, ease: "power3.in" }, 0.55)
+        .from(off("[data-farewell]"), { autoAlpha: 0, y: 24, duration: 0.12, ease: "power2.out" }, 0.69)
+        .to({}, { duration: 0.16 }, 0.84);
+
+      let active = true;
+      document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh(); });
+      ScrollTrigger.addEventListener("refreshInit", depth);
+      return () => {
+        active = false;
+        ScrollTrigger.removeEventListener("refreshInit", depth);
+        cover.current.angle = 0;
+        back.current.angle = OPEN;
+      };
+    });
+    return () => media.revert();
+  }, { scope: root });
+
+  const words = (text: string) =>
+    text.split(" ").map((word, i) => <span key={i}><span data-word>{word}</span>{" "}</span>);
+
+  return (
+    <div ref={root} className={`${dearlyDisplay.variable} ${editorialSerif.variable} ${editorialItalic.variable} ${s.page}`}>
+      <noscript><style>{`[data-panel]{background:#4b1b1a}[data-closing]{--fold:0rad!important}`}</style></noscript>
+      <a className={s.skip} href="#main">Skip to content</a>
+      <header className={s.header}>
+        <a href="#how">How it works</a>
+        <Link href="/" aria-label="Written Dearly home" className={s.brand}><BrandLogo className={s.brandLogo} /></Link>
+        <Link href="/login">Log in</Link>
+      </header>
+      <main id="main">
+        <section className={s.opening} aria-labelledby="hero-title">
+          <div className={s.stage} data-opening>
+            <div className={s.inside}>
+              <h2 className={s.hidden}>Wait until they open it</h2>
+              <span className={`${s.word} ${s.wordLeft}`} aria-hidden="true" data-inside="-1">Wait until</span>
+              <div className={s.designs}>
+                <figure className={s.back} data-design-back>
+                  <Image src="/landing-index/design-coastal.webp" alt="The Coastal invitation on a phone: a framed card over a sea view, inviting guests to the wedding of Theo and Eleanor" width={780} height={1560} sizes="(max-width: 700px) 45vw, 300px" />
+                </figure>
+                <figure className={s.front} data-design-front>
+                  <Image src="/landing-index/design-classic.webp" alt="The Classic invitation on a phone: embroidered flowers and a silk bow around the names Amelia and James" width={780} height={1560} sizes="(max-width: 700px) 45vw, 300px" />
+                </figure>
+              </div>
+              <span className={`${s.word} ${s.wordRight}`} aria-hidden="true" data-inside="1">they <i>open it</i></span>
+              <p className={s.insideNote} data-inside-note>Choose a design, then fill it with your names, photographs and music.</p>
+            </div>
+
+            <h1 id="hero-title" className={s.hidden}>For the love of a lifetime.</h1>
+            <EmbossedPaper fold={cover} onStill={markStill} />
+            <Panels><CoverTitle /></Panels>
+            <div className={s.sealLayer} aria-hidden="true"><CoverTitle seal /></div>
+            <div className={s.coverNote} data-cover-note>
+              <p>Digital wedding invitations, <em>every bit as personal as paper.</em> With your guest list and replies in one place.</p>
+              <Link href="/signup" className={s.cta}>Create your invitation <ArrowIcon direction="up-right" /></Link>
+            </div>
+          </div>
+        </section>
+
+        <section className={s.letter} data-letter>
+          <h2>
+            {words("Some days deserve")}
+            <span className={s.inlinePhoto} data-word>
+              <Image src="/landing-index/garden-walk.webp" alt="A couple walking through a garden on their wedding day" width={465} height={620} sizes="160px" />
+            </span>{" "}
+            {words("more than")}<i>{words("an invitation.")}</i>
+          </h2>
+          <p data-rise>They deserve a feeling. A first glimpse of your world, a little anticipation, a reason to keep the date close.</p>
+        </section>
+
+        <section id="how" className={s.how} aria-labelledby="how-title">
+          <h2 id="how-title" data-rise>From first word <i>to first dance</i></h2>
+          <ProcessSteps />
+        </section>
+
+        <section className={s.closing} aria-labelledby="closing-title">
+          <div className={s.stage} data-closing style={{ "--fold": `${OPEN}rad` } as CSSProperties}>
+            <h2 id="closing-title" className={s.hidden}>Yours, dearly.</h2>
+            <EmbossedPaper fold={back} grown onStill={markStill} />
+            <Panels><p className={s.signature}>Yours, <i>dearly.</i></p></Panels>
+            <div className={s.closingSeal} aria-hidden="true"><Seal /></div>
+            <div className={s.farewell} data-farewell>
+              <p>A beautiful beginning is only a few words away.</p>
+              <Link href="/signup" className={s.cta}>Create your invitation <ArrowIcon direction="up-right" /></Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className={s.footer}>
+        <span>© {new Date().getFullYear()} Written Dearly</span>
+        <Link href="/login">Already have an account? <span>Log in</span></Link>
+        <a href="#main">Back to top <ArrowIcon direction="up" /></a>
+      </footer>
+    </div>
+  );
+}

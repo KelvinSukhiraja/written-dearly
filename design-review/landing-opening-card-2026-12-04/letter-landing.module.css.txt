@@ -1,0 +1,156 @@
+/* One card: an embossed burgundy cover, ivory paper inside, and the cover again. */
+.page {
+  --paper: var(--wd-paper);
+  --heading: var(--font-editorial), Georgia, serif;
+  --italic: var(--font-editorial-italic), Georgia, serif;
+  --gutter: clamp(20px, 4vw, 64px);
+  --depth: 2160px;
+  position: relative;
+  overflow: clip;
+  background: var(--paper);
+  color: var(--wd-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.page ::selection { background: var(--wd-olive-cloth); color: var(--wd-oxblood); }
+.page a:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+.page i, .page em { font-family: var(--italic); font-style: italic; }
+.page h2 { font-weight: 400; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; top: 10px; left: 10px; z-index: 30; padding: 14px; background: var(--paper); transform: translateY(-200%); }
+.skip:focus { transform: translateY(0); }
+
+.header { position: absolute; inset: 0 0 auto; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(32px, 4vw, 64px); height: 112px; padding: 0 var(--gutter); color: #f6e0d3; }
+.header > a:not(.brand) { display: flex; align-items: center; width: max-content; min-height: 44px; font-size: 15px; font-weight: 500; text-decoration: underline transparent; text-underline-offset: 7px; transition: text-decoration-color .25s; }
+.header > a:not(.brand):hover { text-decoration-color: currentColor; }
+.header > a:first-child { justify-self: end; }
+.brand { display: grid; place-items: center; min-height: 44px; color: var(--wd-blush); }
+.brandLogo { width: clamp(210px, 19vw, 286px); }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 58px; padding: 14px 30px; border-radius: 30px; background: var(--wd-olive-cloth); color: var(--wd-oxblood); font-size: 16px; font-weight: 600; white-space: nowrap; transition: background-color .3s; }
+.cta:hover { background: #cbc076; }
+.cta svg { transition: transform .35s; }
+.cta:hover svg { transform: translate(3px, -3px); }
+.page .cta:focus-visible { outline-color: #f6e9dd; }
+
+/* ---- The card that opens and shuts ---- */
+.stage { position: relative; height: 100vh; height: 100dvh; min-height: 520px; overflow: hidden; perspective: var(--depth); }
+.panel { position: absolute; top: 0; bottom: 0; z-index: 2; width: 50%; overflow: hidden; backface-visibility: hidden; pointer-events: none; }
+.left { left: 0; transform: rotateY(calc(var(--fold, 0rad) * -1)); transform-origin: 0 50%; }
+.right { right: 0; transform: rotateY(var(--fold, 0rad)); transform-origin: 100% 50%; }
+.print { position: absolute; top: 0; bottom: 0; width: 200%; }
+.left .print { left: 0; }
+.right .print { right: 0; }
+.stage[data-open] .panel { visibility: hidden; }
+.stage > div:has(> canvas) { z-index: 1; }
+/* Without WebGL the panels carry a still of the same relief. */
+.page[data-still] .panel { background: var(--wd-oxblood) url("/brand/emboss-still.webp") center bottom / 560px auto; }
+.page[data-still] .left { background-position: right -280px bottom; }
+.page[data-still] .right { background-position: left -280px bottom; }
+
+.opening { height: 290vh; height: 290svh; }
+.opening > .stage, .closing > .stage { position: sticky; top: 0; }
+
+.coverTitle { --size: clamp(64px, min(17.6vw, 26.2svh), 330px); position: absolute; inset: 104px 0 132px; display: flex; flex-direction: column; justify-content: center; color: var(--paper); font: 400 var(--size)/.84 var(--heading); letter-spacing: -.012em; word-spacing: .04em; text-transform: uppercase; text-shadow: 0 .012em .03em #24090980; }
+.row { display: flex; justify-content: center; white-space: nowrap; }
+.row > span:not(.sealSpace) { display: block; overflow: hidden; padding: .04em .06em .12em; margin: -.04em 0 -.1em; }
+.row > span > span[data-line] { display: block; }
+/* The wax sits exactly on the join, holding the two panels together. */
+.sealRow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.sealRow > :first-child { justify-self: end; }
+.sealRow > :last-child { justify-self: start; }
+.sealLayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.sealOnly [data-line] { visibility: hidden; }
+.sealSpace { position: relative; display: block; width: .68em; height: .68em; margin: -.1em .07em 0; perspective: 800px; }
+.sealMove { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.seal { display: block; width: 100%; height: 100%; padding: .085em; border-radius: 47% 53% 50% 50% / 52% 47% 53% 48%; background: radial-gradient(circle at 32% 24%, #d3c877 0%, #a69a46 26%, #7d7230 60%, #5a5121 100%); box-shadow: inset .012em .014em .02em #efe7a9aa, inset -.02em -.024em .04em #3b350f99, .02em .05em .09em #22090980; transform: rotate(-12deg) rotateY(-18deg); }
+.sealFace { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 66% 74%, #a1954a, #857933 62%); box-shadow: inset .014em .018em .03em #3b350fb3, inset -.008em -.01em .012em #d9cf8a88; }
+.sealMark { width: 56%; color: #645a25; filter: drop-shadow(1px 1px 0 #d5ca83); }
+.coverNote { position: absolute; inset: auto 0 clamp(26px, 5svh, 54px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; width: min(100% - 2 * var(--gutter), 800px); margin: 0 auto; color: #f6e9dd; }
+.coverNote p { max-width: 440px; text-wrap: balance; text-shadow: 0 1px 6px #240909b3; }
+.coverNote em { color: var(--wd-blush); font-size: 1.22em; line-height: 1; letter-spacing: .015em; word-spacing: .08em; }
+
+/* ---- Inside ---- */
+.inside { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0 clamp(28px, 4.4vw, 76px); padding: 6svh var(--gutter) 5svh; background: linear-gradient(#0000 68%, var(--paper)), var(--paper) url("/brand/emboss-ivory.webp") center bottom / 560px auto; }
+.word { color: var(--wd-oxblood); font: 400 clamp(54px, 7.6vw, 148px)/.94 var(--heading); letter-spacing: -.01em; word-spacing: .06em; text-wrap: balance; }
+.wordLeft { text-align: right; }
+.designs { position: relative; width: calc(min(70svh, 700px) * .74); height: min(70svh, 700px); }
+.designs figure { position: absolute; height: 92%; aspect-ratio: 1 / 2; padding: 6px; border-radius: 34px; background: #221110; box-shadow: 0 34px 60px #3f1b1552, 0 3px 8px #3f1b1540; }
+.designs img { width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
+.back { left: 0; top: 0; transform: rotate(-7deg); }
+.front { right: 0; bottom: 0; transform: rotate(4deg); }
+.insideNote { grid-column: 1 / -1; max-width: 460px; margin: 3svh auto 0; color: var(--wd-mauve-deep); text-align: center; text-wrap: balance; }
+
+/* ---- The letter ---- */
+.letter { padding: clamp(96px, 13vw, 200px) var(--gutter) clamp(110px, 14vw, 220px); text-align: center; }
+.letter h2 { max-width: 11.4em; text-wrap: balance; margin: 0 auto; color: var(--wd-oxblood); font: 400 clamp(44px, 7.4vw, 136px)/1.08 var(--heading); letter-spacing: -.012em; word-spacing: .06em; }
+.letter h2 i { color: var(--wd-mauve); }
+.inlinePhoto { display: inline-block; width: .82em; height: 1.02em; margin: 0 .08em -.16em; overflow: hidden; border-radius: 1em 1em .05em .05em; vertical-align: baseline; }
+.inlinePhoto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+.letter p { max-width: 520px; margin: clamp(32px, 4vw, 56px) auto 0; color: var(--wd-mauve-deep); font-size: 19px; text-wrap: balance; }
+
+.how { position: relative; z-index: 0; isolation: isolate; scroll-margin-top: 8vh; padding: 0 8% 62vh; padding-bottom: 62svh; }
+.how h2 { text-align: center; color: var(--wd-oxblood); font: 400 clamp(42px, 5.6vw, 100px)/1.04 var(--heading); letter-spacing: -.01em; word-spacing: .06em; text-wrap: balance; }
+/* The garden shows through the paper again before the card closes. */
+/* It runs on beneath the closing panels, so the gap between them never shows an edge. */
+.how::after { content: ""; position: absolute; inset: auto 0 -170svh; z-index: -1; height: 270svh; background: url("/brand/emboss-ivory.webp") center bottom / 560px auto; mask-image: linear-gradient(#0000 12svh, #000 66svh); }
+
+/* ---- Closing: laid over the last screen of the page, then folded shut ---- */
+.closing { position: relative; z-index: 3; height: 270vh; height: 270svh; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.closing .stage[data-shut] .farewell { pointer-events: auto; }
+.signature { position: absolute; inset: 0 0 31%; display: grid; grid-auto-flow: column; place-content: center; align-items: baseline; color: var(--paper); font: 400 clamp(72px, min(18.5vw, 44svh), 360px)/1 var(--heading); letter-spacing: -.02em; white-space: pre; text-shadow: 0 .01em .03em #24090980; }
+.closingSeal { position: absolute; left: 50%; top: 62%; z-index: 4; font-size: clamp(150px, 24svh, 220px); transform: translate(-50%, -50%); }
+.closingSeal > span { margin: 0; }
+.farewell { position: absolute; inset: auto 0 clamp(30px, 6svh, 64px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px 48px; width: min(100% - 2 * var(--gutter), 860px); margin: 0 auto; color: #f6e9dd; }
+.farewell p { text-wrap: balance; text-shadow: 0 1px 6px #240909b3; }
+.footer { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px var(--gutter); background: #3a1413; color: #e6c5b5; font-size: 15px; }
+.footer > a { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.footer > a span { color: #f6e9dd; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .inside { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; padding: 7svh 24px 5svh; }
+  .word { font-size: clamp(44px, min(13.6vw, 9svh), 92px); }
+  .wordLeft { grid-row: 1; text-align: center; }
+  .wordRight { grid-row: 2; }
+  .designs { grid-row: 3; --tall: min(54svh, 112vw); width: calc(var(--tall) * .74); height: var(--tall); margin-top: 3svh; align-self: start; }
+  .designs figure { padding: 5px; border-radius: 24px; }
+  .designs img { border-radius: 19px; }
+}
+@media (max-width: 700px) {
+  .header { grid-template-columns: auto 1fr; height: 76px; }
+  .header > a:first-child { display: none; }
+  .header > a:last-child { justify-self: end; }
+  .brandLogo { width: 178px; }
+  .coverTitle { --size: min(19.6vw, 17svh); inset: 76px 0 210px; line-height: .92; }
+  .coverNote, .farewell { flex-direction: column; text-align: center; }
+  .coverNote p, .farewell p { max-width: 340px; font-size: 16px; }
+  .coverNote .cta, .farewell .cta { width: 100%; }
+  .letter h2 { font-size: 13vw; }
+  .letter p { font-size: 17px; }
+  .how { padding-inline: 24px; }
+  .inside, .how::after { background-size: 100% 100%, 400px auto; }
+  .how::after { background-size: 400px auto; }
+  .signature { inset-block-end: 36%; font-size: 19vw; }
+  .closingSeal { top: 60%; font-size: 150px; }
+  .footer { flex-wrap: wrap; justify-content: center; text-align: center; }
+  .footer > span { order: 3; width: 100%; padding-bottom: 8px; }
+  .footer > a:last-child { display: none; }
+}
+
+/* Reduced motion: the card is simply laid out, page by page. */
+@media (prefers-reduced-motion: reduce) {
+  .opening, .closing { height: auto; margin-top: 0; pointer-events: auto; }
+  .opening > .stage { position: relative; height: auto; overflow: visible; perspective: none; display: grid; }
+  .opening > .stage > .inside { position: relative; inset: auto; order: 2; min-height: 100svh; }
+  .opening > .stage::before { content: ""; order: 1; height: 100svh; }
+  .opening .panel, .opening .sealLayer { bottom: auto; height: 100svh; }
+  .opening .coverNote { inset: auto 0 auto; top: calc(100svh - 26px); transform: translateY(-100%); }
+  .closing > .stage { position: relative; }
+  .panel { transform: none !important; background: var(--wd-oxblood) url("/brand/emboss-still.webp") center bottom / 560px auto; }
+  .left { background-position: right -280px bottom; }
+  .right { background-position: left -280px bottom; }
+  .how { padding-bottom: 120px; }
+  .how::after { content: none; }
+  .cta, .cta svg { transition: none; }
+}

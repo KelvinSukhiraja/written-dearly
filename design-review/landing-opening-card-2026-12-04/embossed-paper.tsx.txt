@@ -1,0 +1,235 @@
+"use client";
+
+import { useEffect, useRef, type RefObject } from "react";
+import s from "./embossed-paper.module.css";
+
+const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+
+/** Lights a sculpted relief: red/green slopes and a cavity map, side by side in one image. */
+const FRAGMENT = `
+precision highp float;
+uniform sampler2D relief;
+uniform vec2 size, lamp;
+uniform float ratio, tile, time, grow, lampOn, fold, depth;
+
+float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+float map(vec2 uv, float k){
+  uv=fract(uv);
+  uv=clamp(uv,vec2(.0006),vec2(.9994));
+  return texture2D(relief,vec2((uv.x+k)/3.,uv.y)).r*2.-1.;
+}
+float slope(float v){ v=clamp(v,-.985,.985); return 1.3*log((1.+v)/(1.-v)); }
+
+void main(){
+  vec2 px=vec2(gl_FragCoord.x, gl_FragCoord.y)/ratio;
+  px.y=size.y-px.y;
+
+  // Two panels hinged on the outer edges swing towards the viewer. Find the spot
+  // on the flat sheet that this screen pixel shows (same maths as CSS perspective).
+  vec2 mid=size*.5;
+  float other=step(mid.x,px.x), xs=mix(px.x,size.x-px.x,other);
+  float co=cos(fold), si=sin(fold), den=co*depth+(xs-mid.x)*si;
+  if(den<=0.){ gl_FragColor=vec4(0.); return; }
+  float along=xs*depth/den;
+  float ink=fold<.001?1.:1.-smoothstep(mid.x-1.2,mid.x+.2,along);
+  if(ink<=0.){ gl_FragColor=vec4(0.); return; }
+  px=vec2(mix(along,size.x-along,other), mid.y+(px.y-mid.y)*(depth-along*si)/depth);
+  vec2 uv=vec2((px.x-size.x*.5)/tile+.5, (px.y-size.y)/(tile*1.328125));
+
+  // The pattern presses up through the sheet, from the foot of the stems to the flowers.
+  float up=1.-px.y/size.y;
+  float edge=grow*1.75-up-noise(px/90.)*.22-abs(px.x/size.x-.5)*.3;
+  float risen=smoothstep(0.,.42,edge);
+  float crest=exp(-pow((edge-.2)/.16,2.))*(1.-smoothstep(.85,1.,grow));
+
+  vec2 g=vec2(slope(map(uv,0.)),slope(map(uv,1.)))*risen*(1.+crest*.7);
+  float hollow=map(uv,2.)*risen;
+  vec3 n=normalize(vec3(-g*.62,1.));
+
+  // A window light that wanders slowly, and a brighter band that passes across.
+  float a=-2.28+.42*sin(time*.21);
+  vec3 l=normalize(vec3(cos(a),sin(a),.62+.1*sin(time*.13)));
+  float light=dot(n,l)/l.z;
+  vec2 q=px/size.y;
+  float at=mod(time*.17,3.4)-.7;
+  float band=exp(-pow((q.x*.8+q.y*.55-at*(size.x/size.y*.8+.55)*.62)/.2,2.))*step(.999,grow);
+
+  vec3 paper=vec3(.294,.106,.102);
+  float tone=1.+(light-1.)*(.42+band*.42+crest*.3)+hollow*.1+band*.12;
+  vec3 c=paper*max(tone,.28);
+  c+=vec3(.2,.105,.085)*max(light-1.25,0.)*(.55+band*.9);
+
+  // The pointer carries a small warm lamp.
+  vec2 d=(lamp-px)/size.y;
+  float near=exp(-dot(d,d)*9.)*lampOn;
+  vec3 m=normalize(vec3(d,.2));
+  c+=vec3(.46,.235,.18)*near*(.1+.62*max(dot(n,m)-m.z*.7,0.));
+
+  c*=1.+(noise(px*1.15)-.5)*.1+(hash(px)-.5)*.055;
+
+  // The join, the cut edge, and the way the light leaves a turning panel.
+  float gap=mid.x-along;
+  c*=1.-.5*exp(-gap*gap/5.);
+  c+=vec3(.1,.05,.045)*exp(-pow(gap-5.,2.)/5.);
+  float glance=exp(-pow((along/mid.x-1.05+fold*.75)/.2,2.))*si;
+  c=c*(1.-.42*si)+vec3(.2,.1,.08)*glance*(.35+.65*max(light-.8,0.));
+  c=mix(c,vec3(.62,.36,.32),smoothstep(3.2,1.2,gap)*step(.004,fold)*.8);
+  gl_FragColor=vec4(c*ink,ink);
+}`;
+
+function program(gl: WebGLRenderingContext) {
+  const result = gl.createProgram()!;
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, VERTEX],
+    [gl.FRAGMENT_SHADER, FRAGMENT],
+  ] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(result, shader);
+  }
+  gl.linkProgram(result);
+  return gl.getProgramParameter(result, gl.LINK_STATUS) ? result : null;
+}
+
+export type Fold = { angle: number };
+
+/** Viewing distance for the fold, shared with the CSS that turns the lettering. */
+export const foldDepth = (width: number) => Math.max(1300, width * 1.5);
+
+/**
+ * Animated embossed sheet. With `fold` it opens down the middle: the angle is read
+ * every frame, in radians. Falls back to the panels' own still image (`data-still`).
+ */
+export function EmbossedPaper({ fold, grown = false, onStill }: { fold: RefObject<Fold>; grown?: boolean; onStill?: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const box = root.current!, view = canvas.current!;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const still = () => { box.toggleAttribute("data-still", true); onStill?.(); };
+    const gl = view.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
+    const shader = gl && program(gl);
+    if (!gl || !shader) return still();
+
+    gl.useProgram(shader);
+    const quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const corner = gl.getAttribLocation(shader, "p");
+    gl.enableVertexAttribArray(corner);
+    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+    const at = (name: string) => gl.getUniformLocation(shader, name);
+    const u = { size: at("size"), lamp: at("lamp"), ratio: at("ratio"), tile: at("tile"), time: at("time"), grow: at("grow"), lampOn: at("lampOn"), fold: at("fold"), depth: at("depth") };
+
+    let frame = 0, last = 0, time = 0, ready = false, seen = true, gone = false;
+    let width = 1, height = 1, ratio = 1, tile = 560, blank = false;
+    const lamp = { x: 0, y: 0, on: 0 }, aim = { x: 0, y: 0, on: 0 };
+    const resize = () => {
+      width = box.clientWidth;
+      height = box.clientHeight;
+      ratio = Math.min(devicePixelRatio || 1, 1.5);
+      view.width = Math.round(width * ratio);
+      view.height = Math.round(height * ratio);
+      gl.viewport(0, 0, view.width, view.height);
+      tile = parseFloat(getComputedStyle(box).getPropertyValue("--tile")) || 560;
+      blank = false;
+      if (ready) paint();
+    };
+    const paint = () => {
+      const angle = fold.current?.angle ?? 0;
+      // Fully open: nothing left to light, so stop working until it moves back.
+      if (angle > 1.56) {
+        if (!blank) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); blank = true; }
+        return;
+      }
+      blank = false;
+      const t = grown ? 1 : Math.min(time / 3.4, 1);
+      gl.uniform2f(u.size, width, height);
+      gl.uniform2f(u.lamp, lamp.x, lamp.y);
+      gl.uniform1f(u.ratio, ratio);
+      gl.uniform1f(u.tile, tile);
+      gl.uniform1f(u.time, time);
+      gl.uniform1f(u.grow, 1 - (1 - t) ** 2.2);
+      gl.uniform1f(u.lampOn, lamp.on);
+      gl.uniform1f(u.fold, angle);
+      gl.uniform1f(u.depth, foldDepth(width));
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw);
+      if (now - last < 15) return;
+      const step = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      time += step;
+      const ease = 1 - Math.exp(-step * 5);
+      lamp.x += (aim.x - lamp.x) * ease;
+      lamp.y += (aim.y - lamp.y) * ease;
+      lamp.on += (aim.on - lamp.on) * ease;
+      paint();
+    };
+    // Only spend power while the hero can be seen.
+    const play = () => {
+      cancelAnimationFrame(frame);
+      if (ready && seen && !document.hidden && !gone) {
+        last = performance.now();
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const area = box.getBoundingClientRect();
+      const x = e.clientX - area.left, y = e.clientY - area.top;
+      if (!aim.on && lamp.on < 0.02) Object.assign(lamp, { x, y });
+      Object.assign(aim, { x, y, on: y > 0 && y < height ? 1 : 0 });
+    };
+    const leave = () => { aim.on = 0; };
+    const lost = (e: Event) => { e.preventDefault(); gone = true; play(); still(); };
+
+    const image = new Image();
+    image.onload = () => {
+      if (gone) return;
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, image);
+      for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
+      for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
+      ready = true;
+      play();
+    };
+    image.onerror = still;
+    image.src = "/brand/emboss-relief.webp";
+
+    resize();
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(box);
+    const sight = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; play(); });
+    sight.observe(box);
+    document.addEventListener("visibilitychange", play);
+    addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
+    view.addEventListener("webglcontextlost", lost);
+    return () => {
+      gone = true;
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      sight.disconnect();
+      document.removeEventListener("visibilitychange", play);
+      removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+      view.removeEventListener("webglcontextlost", lost);
+    };
+  }, [fold, grown, onStill]);
+
+  return (
+    <div ref={root} className={s.paper} aria-hidden="true">
+      <canvas ref={canvas} />
+    </div>
+  );
+}

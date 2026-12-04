@@ -524,4 +524,10 @@ The product is wedding-ready only when the complete personal invitation → RSVP
 
 No automation, background schedule, Figma edit, live database mutation or deployment was created as part of this documentation request.
 
+## Brand and usability refresh — 2 December 2026
 
+Landing, sign-in, workspace and message pages now share the supplied Written Dearly logo and the owner's oxblood/olive palette; the C/M mark stays with that couple's invitation. Landing first screen, real design previews, readable workspace text, RSVP badges, countdown and a phone tab bar added. Local only; invitation templates unchanged. See [brand refresh](brand-refresh-2026-12-02.md).
+
+## Logo-led identity and rebuilt invitation form — 2 December 2026
+
+Custom display typeface drawn from the wordmark, burgundy/olive artwork, and a rebuilt invitation form (cover positioning, nicknames and full names, single dress code, two-way gallery ordering, undo). Local only. See [brand refresh](brand-refresh-2026-12-02.md).

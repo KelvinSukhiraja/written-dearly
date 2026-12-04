@@ -1,0 +1,110 @@
+# Brand and usability refresh — 2 December 2026
+
+Owner asked for a review of the website and design improvements. Local implementation only: not committed, not deployed, no schema, auth or delivery changes. Invitation templates (Classic, Coastal) are unchanged.
+
+## What the review found
+
+- Landing: value statement and signup action were below the first screen at 1440×900; supporting text was 7–10px; no real invitation was shown.
+- The product used the C/M monogram, which belongs to one couple's wedding, as its logo and favicon. The supplied Written Dearly logos in `public/logo` were unused.
+- Landing (paper/olive/Awesome Serif) and sign-in/workspace (blue-grey/Georgia) looked like two products.
+- Workspace: supporting text rendered at about 8px under the 0.7 desktop zoom; primary buttons resembled disabled ones; RSVP states were not colour-distinguished; the sticky phone header took about 133px.
+
+## Direction
+
+Supplied wordmark and W mark. Palette from the logo and the owner's Palette moodboard: oxblood #4a1b19, olive #5f512b, mauve-grey text #675558, blush #e6b9a4, paper #efece1. The moodboard images are references only and are not in the repository; `public/brand/tulip-emboss.svg` is an original drawing. Awesome Serif (via `src/lib/fonts.ts`) for display text, system sans for interface text.
+
+## Changes
+
+- Landing: title, promise and action fit the first screen; wax seal with the W; both real designs shown in phones with fictional names and non-customer photos; three-step "How it works"; embossed oxblood closing. Supporting text is 13px or larger.
+- Sign-in/sign-up: same brand, photo panel, visible password rule. Auth behaviour unchanged.
+- Workspace: near-white canvas and 0.7 zoom kept (owner decisions), with larger text inside that scale and a wider content area. Solid primary buttons, distinct RSVP badges, current/complete setup steps, wedding countdown, replies progress, first-guest button, pagination shown only above 25 results, real design previews in the picker, bottom tab bar below 1024px.
+- Setup step 3 now completes when the invitation is published and at least one guest is marked sent; step 4 when someone has checked in.
+- Branded not-found and error pages. Error "Try again" now uses Next's `retry`, which refetches the page.
+- Favicon and app icons regenerated from the W by `scripts/generate-brand-icons.mjs`.
+
+## Verification
+
+Production build, TypeScript, ESLint (0 errors, existing image warnings) and 17 unit tests pass. Edge checks pass for auth layout/height, guest workflow and simple flow; the auth script's old "two C/M marks" assertion was updated to the new logo. Screens reviewed at 1440 and 390px, with spot checks at 320, 768, 1024, 1366 and 1920px. Workspace checks used fictional fixtures. Signed-in pages with live data, real phones, and the settings, seating, messages and email pages were not visually checked.
+
+## Palette confirmed by the owner — 2 December 2026
+
+The Palette folder is the website's colour palette. Shared tokens live in `src/app/globals.css` (`--wd-*`): oxblood #4b1b1a, olive #5f512b, mauve #7e686b, paper #eae6db (the card's own values), plus blush, olive cloth and darker mauve for small text derived from the images. This supersedes the hex values under Direction. Burgundy title, olive "How it works" section, mauve accents, embossed burgundy sign-in and countdown panels. The workspace canvas stays light, as the owner asked in October. Invitation templates keep their own palettes.
+
+## Logo-led identity and rebuilt invitation form — 2 December 2026
+
+Owner feedback: duplicated dress code, nicknames versus full names, weak form UX (gallery could only move earlier, cover slider did nothing), cover before profile, and a website that should look like the supplied logo and the Palette images. Supersedes the Awesome Serif typography and lighter-sidebar notes above. Local only; nothing committed or deployed; no schema change.
+
+- **Typeface:** "Written Dearly Display" (`src/fonts`), built by `scripts/build-display-font.py`. The logo's ten letters are traced; the rest follow its measurements. Capitals only: `W` is the looped W, `w` the plain one. Latin accents included; other scripts fall back to the system font. Body text stays in the system sans.
+- **Artwork:** original lilies, leaves and curtain from `scripts/build-brand-art.py`. Reference images are not in the repository.
+- **Data (existing theme JSON):** `bride_full_name`, `groom_full_name` (blank falls back to the cover name), `cover_x`, `cover_zoom` beside `cover_position`. `bride_name`/`groom_name` are the cover names.
+- **Dress code:** one place for the whole wedding. Per-event values are no longer read or shown; they seed the section when it is empty, and are dropped on the next save. The Classic design now shows this section too. A cleared note stays cleared.
+- **Cover:** one framing rule (`src/lib/invitations/cover.ts`) for the editor and both designs. The old slider only moved vertically, which does nothing for portrait photos. Coastal no longer opens at a hidden 120% zoom, so its covers show slightly more of the photo than before.
+- **Form:** Cover, Couple, Events, Story, Gallery, Music, Dress code, Gifts, Guest information, Footer, Publish & RSVP. Reorderable cards, undo for removals, warnings for unnamed items that would not be saved, gallery drag plus earlier/later buttons.
+- Coastal crest (`coastal-crest.tsx`): each couple's own initials, groom first as on the cover. Initials C then M keep the original interlocked artwork; no names shows no crest. Review at `/dev/coastal/crest`.
+
+Verification: build, TypeScript, ESLint (0 errors), 17 unit tests, event/theme save checks, auth, guest and simple-flow browser checks, and the new `scripts/verify-editor-form.mjs` pass. Fictional data only: uploads, hosted saving, real phones and the owner's live invitation were not tested.
+
+Hero motion restored at the owner's request (3 December 2026): the original tilted line rise, 3D seal spin, and opposing word drift with the seal turning on scroll, alongside the new flowers.
+
+"From first word to first dance" now shows the owner's eight-step process with line icons on paper (`process-steps.tsx`), replacing the three olive steps. Step 4, "Complete payment", follows the owner's reference; the product has no payment step yet.
+
+The eight steps are now joined by one line of ink, written as the page scrolls (`process-steps.tsx`): cursive loops echo the wordmark, rows continue off the page edge, and the line ends in a heart. Icons become burgundy seals with a small movement when the ink arrives. Text is always visible; reduced motion shows the finished drawing.
+
+## Second hero for review — 3 December 2026
+
+Owner prefers the original hero font and an embossed background, wants it animated, and wants to see it first with the option to switch back. Both heroes are kept. `src/lib/landing-hero.ts` sets the public one ("blooms" for now); compare at `/dev/hero`.
+
+"embossed": the original Awesome Serif title over an original tulip relief (`scripts/build-emboss.py`), lit by a small WebGL shader (`embossed-paper.tsx`). The pattern presses up from the stems, light drifts across it, and the pointer carries a lamp. It pauses when out of view. Without WebGL or with reduced motion, a still of the same relief is shown. The title motion is shared by both. Awaiting the owner's choice.
+
+Header (4 December 2026): the owner disliked the solid band. Navigation now sits directly on the artwork with the links gathered around a larger logo. The lilies hero keeps its band below 1101px, where flowers reach the links.
+
+## One card, opened and closed — 4 December 2026
+
+The owner liked the embossed hero but found the moves between sections awkward: a flat illustrated room, then plain paper, then burgundy. The embossed page (`letter-landing.tsx`) is now a single object. Scrolling releases the wax and the cover opens down the middle on "Wait until they open it"; the letter and the eight steps continue on the same ivory paper (a blind-embossed version of the relief); the cover then folds shut over the page, signed "Yours, dearly" and sealed again.
+
+- Two materials only, and one editorial serif for the page's headings. The logo typeface stays for the logo.
+- The fold is drawn in the relief shader and the lettering turns with CSS 3D using the same perspective (`foldDepth`).
+- Without WebGL the panels fold with a still image. Reduced motion lays the same content out as ordinary pages.
+- `src/lib/landing-hero.ts` is now "embossed", so this is the local homepage. The lilies page is kept unchanged as `studio-landing.tsx`; set "blooms" to return to it.
+- The wax sits on the join, so "Love" and "of" are balanced around it rather than centred as a line.
+
+The owner rejected the opening-card page the same day: an invitation template already uses that concept. The homepage setting is back to "blooms" while a new direction is agreed. Heavy work now needs a yes first.
+
+## Calm page after the embossed hero — 4 December 2026
+
+Chosen by the owner from three options: keep the embossed hero as it was, then plain cream sections in the same serif with soft fades, and a quiet embossed burgundy ending (`calm-landing.tsx`). The opening-card page is archived in `design-review/landing-opening-card-2026-12-04`. Preview at `/dev/hero`; the public setting stays "blooms" until the owner says to switch.
+
+## Through the archway — 4 December 2026
+
+Owner's choice from three options, after rejecting the gradients and asking for the curtains back. The embossed hero wall continues down to an arched doorway pressed from the same sheet. Olive velvet curtains part, the view moves through the arch, and the cream "Wait until they open it" section is the room behind it (`embossed-wall.tsx`, `calm-landing.tsx`). Wall, frame, curtains and tassels are drawn in one shader; the opening is transparent. The rest is plain cream, and the burgundy ending is uncovered with a light parallax and a clean edge. No gradients between sections.
+
+Without WebGL or with reduced motion the sections are stacked normally, without the doorway. Preview at `/dev/hero`; the public setting is still "blooms".
+
+Footer (4 December 2026): the dark strip is gone. The ending carries a footer that mirrors the header, directly on the embossed paper. Also fixed a name clash that ran the hero seal intro on the eight step icons.
+
+## The beach and a normal footer — 4 December 2026
+
+At the owner's request, "Wait until they open it" and "Some days deserve" are now one section: the arch opens onto the owner's beach photograph, with "Your digital invitation, written dearly." on the left and one tilted phone on the right. The phone shows its cover, then its invitation scrolls as the page scrolls. The steps page slides over the pinned photograph.
+
+- `public/landing-index/shoreline.webp` is the supplied photograph. `invitation-scroll.webp` is a capture of the Coastal template with fictional names, parents, venues and date.
+- "Yours, dearly" is replaced by a plain olive footer, three quarters of the screen high, with no embossing.
+- With reduced motion or without WebGL the sections stack and the phone stays on its cover.
+- Preview at `/dev/hero`; the public setting is still "blooms".
+
+## Sign up and log in rebuilt — 4 December 2026
+
+The owner asked for the sign-up page to be redone entirely. It now uses the landing page's doorway: embossed wall, velvet curtains and the beach beside a plain paper form in the editorial serif. On phones and upright tablets the paper itself is the arch. Log in shares it.
+
+- `public/brand/doorway.webp` is a still of the `EmbossedWall` shader (pan 1, part 1) over `shoreline.webp`, so these pages run no WebGL.
+- Added: show/hide password, and typed values are kept after an error.
+- When Supabase requires email confirmation, `signUp` now returns `ok: true` and the form shows "Check your email". It used to appear as a red error naming Supabase. Authentication itself is unchanged.
+- The wall shader no longer leaves a bright hairline between the frame and the curtains.
+- Checked with `scripts/verify-auth-design-browser.mjs`; a real account was not created.
+
+## Dashboard sidebar rebuilt — 4 December 2026
+
+The owner disliked the burgundy sidebar, and "Additional tools" most of all. It is now a paper sidebar (`sidebar.tsx`, `sidebar.module.css`): logo, an embossed arch with the couple's names and date, one list of five sections, and sign out at the foot. The current section is a tab cut from the page beside it.
+
+- "Additional tools" is gone. Seating, messages and email are tabs on Guests (`guest-sections.tsx`); their addresses are unchanged. Their page titles are now plain.
+- The sidebar is drawn at full size although the workspace is zoomed to 70%, so it is 236px wide.
+- Phones: names in the header, five sections in the bottom bar, and sign out at the end of Settings. The "More" menu is gone.
