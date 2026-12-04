@@ -1,0 +1,7 @@
+.paper { --tile: 560px; position: absolute; inset: 0; overflow: hidden; background: #4b1b1a center bottom / var(--tile) auto; pointer-events: none; }
+.paper[data-ready] { background: none; }
+.paper[data-still] { background: #4b1b1a url("/brand/emboss-still.webp") center bottom / var(--tile) auto; }
+.paper canvas { display: block; width: 100%; height: 100%; }
+.paper[data-still] canvas { display: none; }
+@media (max-width: 700px) { .paper { --tile: 400px; } }
+@media (prefers-reduced-motion: reduce) { .paper { background-image: url("/brand/emboss-still.webp"); } .paper canvas { display: none; } }
