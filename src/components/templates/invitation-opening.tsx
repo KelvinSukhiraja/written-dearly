@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/brand";
 import { ArrowIcon } from "@/components/arrow-icon";
 import {
   type ReactNode,
@@ -344,7 +345,7 @@ export function InvitationOpening({
             <span>Open your invitation</span>
             <small>A celebration of love, a lifetime in the making</small>
           </button>
-          <span className="wd-imprint">Written Dearly</span>
+          <span className="wd-imprint" role="img" aria-label="Written Dearly"><BrandLogo /></span>
           <button className="wd-skip" onClick={() => finish()}>
             Skip intro <ArrowIcon />
           </button>

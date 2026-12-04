@@ -56,10 +56,35 @@
   justify-content: space-between;
   z-index: 3;
 }
-.coastal-header > img {
+.coastal-crest {
+  display: block;
+  position: relative;
   width: 41px;
   height: 50px;
+  color: #000;
+}
+.coastal-header-light .coastal-crest {
+  color: #fff;
+}
+.coastal-crest img,
+.coastal-crest svg,
+.coastal-crest-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.coastal-crest img {
   object-fit: contain;
+}
+.coastal-crest-frame {
+  background: currentColor;
+  mask: url("/invitation-art/coastal/crest-frame.png") center / contain
+    no-repeat;
+}
+.coastal-crest text {
+  font-family: var(--coastal-serif);
+  fill: currentColor;
 }
 .coastal-menu-button {
   width: 44px;
@@ -99,6 +124,10 @@
   overflow: hidden;
   z-index: -2;
   background: #b7a78e;
+}
+.coastal-cover-zoom {
+  position: absolute;
+  inset: 0;
 }
 .coastal-cover-photo img {
   width: 100%;

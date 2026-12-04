@@ -150,12 +150,16 @@ export function useCoastalMotion(
             });
 
           // Animate the image inside its clipped frame, not the layout box.
-          // Overscan keeps photo edges covered throughout the full travel.
+          // Start at the framing the couple chose. The photo only drifts down as
+          // the top of its frame leaves the screen, so no edge is uncovered.
+          const isReference = element.classList.contains("coastal-reference");
           select(".coastal-home .coastal-cover-photo img").forEach(
             (image: HTMLElement) => {
               gsap.fromTo(
                 image,
-                { scale: 1.2, yPercent: -6 },
+                isReference
+                  ? { scale: 1.2, yPercent: -6 }
+                  : { yPercent: 0 },
                 {
                   yPercent: 6,
                   ease: "none",

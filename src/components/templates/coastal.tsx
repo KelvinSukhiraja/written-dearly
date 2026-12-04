@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Image from "next/image";
+import { CoastalCrest } from "./coastal-crest";
 import { CoastalAmpersand } from "./coastal-ampersand";
 import {
   useCallback,
@@ -17,6 +18,7 @@ import {
   useCoastalMotion,
 } from "./coastal-motion";
 import type { GuestContext, Invitation } from "@/lib/supabase/types";
+import { coverFraming } from "@/lib/invitations/cover";
 import { parseInvitationTheme } from "@/lib/invitations/theme";
 import { formatInviteDate } from "@/lib/invitations/display";
 import { ClassicCountdown } from "./classic-countdown";
@@ -203,6 +205,7 @@ export function CoastalInvitation({
   const groom = invitation.groom_name || "The groom",
     bride = invitation.bride_name || "The bride";
   const cover = invitation.cover_photo_url;
+  const framing = coverFraming(theme);
   const events = theme.events.filter(
     (e) => !guest?.event_ids?.length || guest.event_ids.includes(e.id),
   );
@@ -299,11 +302,10 @@ export function CoastalInvitation({
         <header
           className={`coastal-header ${!opened ? "coastal-header-light" : ""}`}
         >
-          <img
-            src={art(opened ? "logo-dark.png" : "logo-light.png")}
-            width="41"
-            height="50"
-            alt="C/M wedding monogram"
+          <CoastalCrest
+            groom={invitation.groom_name}
+            bride={invitation.bride_name}
+            light={!opened}
           />
           <button
             type="button"
@@ -327,16 +329,17 @@ export function CoastalInvitation({
           >
             {cover && (
               <div className="coastal-cover-photo">
-                <Photo
-                  src={cover}
-                  alt=""
-                  priority
-                  style={
-                    reference
-                      ? undefined
-                      : { objectPosition: `center ${theme.cover_position}%` }
-                  }
-                />
+                <div
+                  className="coastal-cover-zoom"
+                  style={reference ? undefined : framing.zoom}
+                >
+                  <Photo
+                    src={cover}
+                    alt=""
+                    priority
+                    style={reference ? undefined : framing.image}
+                  />
+                </div>
               </div>
             )}
             <div className="coastal-shade" />
@@ -399,16 +402,17 @@ export function CoastalInvitation({
           >
             {cover && (
               <div className="coastal-cover-photo">
-                <Photo
-                  src={cover}
-                  alt={`${groom} and ${bride}`}
-                  priority
-                  style={
-                    reference
-                      ? undefined
-                      : { objectPosition: `center ${theme.cover_position}%` }
-                  }
-                />
+                <div
+                  className="coastal-cover-zoom"
+                  style={reference ? undefined : framing.zoom}
+                >
+                  <Photo
+                    src={cover}
+                    alt={`${groom} and ${bride}`}
+                    priority
+                    style={reference ? undefined : framing.image}
+                  />
+                </div>
               </div>
             )}
             <div className="coastal-home-title">
@@ -427,13 +431,13 @@ export function CoastalInvitation({
             {[
               {
                 role: "GROOM",
-                name: reference?.groomFullName || groom,
+                name: reference?.groomFullName || theme.groom_full_name || groom,
                 photo: theme.groom_photo,
                 description: theme.groom_description,
               },
               {
                 role: "BRIDE",
-                name: reference?.brideFullName || bride,
+                name: reference?.brideFullName || theme.bride_full_name || bride,
                 photo: theme.bride_photo,
                 description: theme.bride_description,
               },
@@ -524,9 +528,6 @@ export function CoastalInvitation({
                 )}
                 {e.description && <p>{e.description}</p>}
                 {e.instructions && <p>{e.instructions}</p>}
-                {!reference && !theme.dress_code.enabled && e.dress_code && (
-                  <p>Dress code: {e.dress_code}</p>
-                )}
               </article>
             ))}
             {!events.length && (

@@ -8,6 +8,7 @@ import {
   coupleNames,
   formatInviteDate,
 } from "@/lib/invitations/display";
+import { coverFraming } from "@/lib/invitations/cover";
 import { parseInvitationTheme } from "@/lib/invitations/theme";
 import type { Invitation } from "@/lib/supabase/types";
 import type { GuestContext } from "@/lib/supabase/types";
@@ -61,6 +62,7 @@ export function ClassicInvitation({
   const initials = coupleInitials(invitation);
   const dateLabel = formatInviteDate(invitation.wedding_date);
   const theme = parseInvitationTheme(invitation.theme);
+  const framing = coverFraming(theme);
   const heroImage = invitation.cover_photo_url || FALLBACK_HERO;
   const storyImage =
     theme.story_photo_url || invitation.cover_photo_url || FALLBACK_STORY;
@@ -74,7 +76,6 @@ export function ClassicInvitation({
               date: "",
               end_time: "",
               description: "",
-              dress_code: "",
               map_url: "",
               instructions: "",
               title: "The ceremony",
@@ -109,11 +110,10 @@ export function ClassicInvitation({
           <section
             className="hero"
             aria-labelledby="wedding-title"
-            style={{
-              backgroundImage: `url(${heroImage})`,
-              backgroundPosition: `50% ${theme.cover_position}%`,
-            }}
           >
+            <div className="hero-photo" style={framing.zoom}>
+              <img src={heroImage} alt="" style={framing.image} />
+            </div>
             <div className="hero-overlay" />
             <nav className="nav" aria-label="Invitation">
               <a href="#top" className="monogram" aria-label="Back to top">
@@ -174,12 +174,12 @@ export function ClassicInvitation({
               <div className="couple-grid">
                 {[
                   {
-                    name: bride,
+                    name: theme.bride_full_name || bride,
                     photo: theme.bride_photo,
                     description: theme.bride_description,
                   },
                   {
-                    name: groom,
+                    name: theme.groom_full_name || groom,
                     photo: theme.groom_photo,
                     description: theme.groom_description,
                   },
@@ -257,9 +257,6 @@ export function ClassicInvitation({
                       ) : null}
                       {event.end_time && <p>Until {event.end_time}</p>}
                       {event.description && <p>{event.description}</p>}
-                      {event.dress_code && (
-                        <p>Dress code · {event.dress_code}</p>
-                      )}
                       {event.instructions && <p>{event.instructions}</p>}
                       {address ? <p>{address}</p> : null}
                       {address ? (
@@ -280,6 +277,24 @@ export function ClassicInvitation({
             <section className="details section" id="details">
               <SectionHeading eyebrow="Join us" title="The details" />
               <p className="details-empty">Venue details will appear here.</p>
+            </section>
+          )}
+
+          {theme.dress_code.enabled && theme.dress_code.title && (
+            <section className="section dress-code">
+              <SectionHeading eyebrow="What to wear" title="Dress code" />
+              <h3>{theme.dress_code.title}</h3>
+              {theme.dress_code.colors.length > 0 && (
+                <ul aria-label="Suggested colours">
+                  {theme.dress_code.colors.map((c, i) => (
+                    <li key={i}>
+                      <i style={{ backgroundColor: c.color }} />
+                      {c.name}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {theme.dress_code.note && <p>{theme.dress_code.note}</p>}
             </section>
           )}
 

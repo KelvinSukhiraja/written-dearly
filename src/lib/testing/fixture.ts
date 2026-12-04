@@ -16,6 +16,12 @@ export const sampleInvitation: Invitation = {
   published: false,
   created_at: "2026-09-17T00:00:00Z",
   theme: {
+    gallery: [
+      { src: "/landing-index/garden-walk.webp", alt: "Walking through the garden" },
+      { src: "/landing-index/floral-paper.png", alt: "" },
+      { src: "/invitation-art/botanical-linen.webp", alt: "" },
+      { src: "/landing-index/design-coastal.webp", alt: "" },
+    ],
     bride_description:
       "A collector of stories, sunlit mornings and little adventures.",
     groom_description: "Happiest with a camera in hand and Amelia by his side.",

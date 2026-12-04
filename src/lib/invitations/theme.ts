@@ -16,7 +16,6 @@ export type InvitationEvent = {
   venue_name: string | null;
   venue_address: string | null;
   description: string;
-  dress_code: string;
   map_url: string;
   instructions: string;
 };
@@ -27,11 +26,16 @@ export type InvitationTheme = {
   story_heading: string | null;
   events: InvitationEvent[];
   opening_message: string;
+  /** Full names for the couple profiles. Blank uses the cover name. */
+  bride_full_name: string;
+  groom_full_name: string;
   bride_description: string;
   groom_description: string;
   bride_photo: string;
   groom_photo: string;
+  cover_x: number;
   cover_position: number;
+  cover_zoom: number;
   music_url: string;
   music_source: "upload" | "youtube" | "none";
   youtube_url: string;
@@ -65,6 +69,10 @@ const obj = (value: unknown): Record<string, unknown> =>
     : {};
 const list = (value: unknown) =>
   Array.isArray(value) ? value.slice(0, 30) : [];
+const within = (value: unknown, min: number, max: number, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value)
+    ? Math.max(min, Math.min(max, value))
+    : fallback;
 export function parseInvitationTheme(
   theme: Record<string, unknown> | null | undefined,
 ): InvitationTheme {
@@ -72,10 +80,17 @@ export function parseInvitationTheme(
   const dress = obj(s.dress_code),
     gift = obj(s.gift),
     footer = obj(s.footer);
-  const eventDress =
-    list(s.events)
-      .map((e) => str(obj(e).dress_code, 300))
-      .find(Boolean) || "";
+  // Dress codes used to be entered on each event as well. The dress-code
+  // section is now the only place, so carry over anything saved on events.
+  const eventDress = [
+    ...new Set(
+      list(s.events)
+        .map((e) => str(obj(e).dress_code, 300))
+        .filter(Boolean),
+    ),
+  ]
+    .join(" · ")
+    .slice(0, 300);
   return {
     gallery: list(s.gallery).flatMap((value) => {
       const v = obj(value);
@@ -102,7 +117,6 @@ export function parseInvitationTheme(
           venue_name: str(v.venue_name ?? v.venue, 200) || null,
           venue_address: str(v.venue_address ?? v.address, 500) || null,
           description: str(v.description),
-          dress_code: str(v.dress_code, 300),
           map_url: safeUrl(v.map_url) || "",
           instructions: str(v.instructions),
         };
@@ -110,14 +124,15 @@ export function parseInvitationTheme(
       .filter((v) => v.title),
     opening_message:
       str(s.opening_message, 300) || "Together with our families",
+    bride_full_name: str(s.bride_full_name, 200),
+    groom_full_name: str(s.groom_full_name, 200),
     bride_description: str(s.bride_description),
     groom_description: str(s.groom_description),
     bride_photo: safeUrl(s.bride_photo) || "",
     groom_photo: safeUrl(s.groom_photo) || "",
-    cover_position:
-      typeof s.cover_position === "number" && Number.isFinite(s.cover_position)
-        ? Math.max(0, Math.min(100, s.cover_position))
-        : 50,
+    cover_x: within(s.cover_x, 0, 100, 50),
+    cover_position: within(s.cover_position, 0, 100, 50),
+    cover_zoom: within(s.cover_zoom, 1, 3, 1),
     music_url: safeUrl(s.music_url) || "",
     music_source:
       s.music_source === "youtube" || s.music_source === "none"
@@ -140,8 +155,11 @@ export function parseInvitationTheme(
         typeof dress.enabled === "boolean" ? dress.enabled : !!eventDress,
       title: str(dress.title, 300) || eventDress,
       note:
-        str(dress.note, 500) ||
-        "OR BLACK SUIT FOR MEN\n\nWe invite you to incorporate our\nwedding colors into your attire",
+        typeof dress.note === "string"
+          ? str(dress.note, 500)
+          : !s.dress_code
+            ? ""
+            : "OR BLACK SUIT FOR MEN\n\nWe invite you to incorporate our\nwedding colors into your attire",
     },
     gift: {
       enabled: gift.enabled === true,

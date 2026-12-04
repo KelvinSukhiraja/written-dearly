@@ -6,6 +6,7 @@ import {
   type VendorFooter,
 } from "@/lib/invitations/coastal-options";
 import { MediaUpload } from "./media-upload";
+import { Field, Icon, IconButton, Toggle } from "./editor/controls";
 
 export function CoastalPaletteEditor({
   colors,
@@ -22,40 +23,31 @@ export function CoastalPaletteEditor({
       ),
   );
   return (
-    <fieldset className="min-w-0 space-y-4">
-      <legend className="mb-3 font-medium">Dress-code colour palette</legend>
-      <p className="text-sm text-muted">
-        Choose a palette or customise up to six swatches. These colours guide
-        guest attire.
-      </p>
-      <label className="field">
-        Palette
-        <select
-          className="input"
-          aria-label="Palette"
-          value={preset?.name ?? "custom"}
-          onChange={(e) => {
-            const selected = coastalPalettes.find(
-              (p) => p.name === e.target.value,
-            );
-            if (selected) onChange(selected.colors.map((c) => ({ ...c })));
-          }}
-        >
-          {coastalPalettes.map((p) => (
-            <option key={p.name}>{p.name}</option>
-          ))}
-          <option value="custom" disabled>
-            Custom palette
-          </option>
-        </select>
-      </label>
-      {colors.map((c, i) => (
-        <div key={i} className="flex flex-wrap items-end gap-3">
-          <label className="field">
-            Colour {i + 1}
+    <div className="space-y-5">
+      <fieldset className="palette-options">
+        <legend>Suggested colours</legend>
+        {coastalPalettes.map((p) => (
+          <button
+            key={p.name}
+            type="button"
+            aria-pressed={preset?.name === p.name}
+            onClick={() => onChange(p.colors.map((c) => ({ ...c })))}
+          >
+            <span aria-hidden="true">
+              {p.colors.map((c) => (
+                <i key={c.name} style={{ background: c.color }} />
+              ))}
+            </span>
+            {p.name}
+          </button>
+        ))}
+      </fieldset>
+      <ul className="swatch-list">
+        {colors.map((c, i) => (
+          <li key={i}>
             <input
               type="color"
-              className="h-11 w-14 cursor-pointer"
+              aria-label={`Colour ${i + 1}`}
               value={c.color}
               onChange={(e) =>
                 onChange(
@@ -65,11 +57,9 @@ export function CoastalPaletteEditor({
                 )
               }
             />
-          </label>
-          <label className="field min-w-0 flex-1">
-            Colour {i + 1} name
             <input
               className="input"
+              aria-label={`Colour ${i + 1} name`}
               value={c.name}
               maxLength={40}
               onChange={(e) =>
@@ -80,18 +70,15 @@ export function CoastalPaletteEditor({
                 )
               }
             />
-          </label>
-          <button
-            className="btn btn-secondary"
-            type="button"
-            aria-label={`Remove colour ${i + 1}`}
-            disabled={colors.length <= 1}
-            onClick={() => onChange(colors.filter((_, n) => n !== i))}
-          >
-            Remove
-          </button>
-        </div>
-      ))}
+            <IconButton
+              icon="trash"
+              label={`Remove colour ${i + 1}`}
+              disabled={colors.length <= 1}
+              onClick={() => onChange(colors.filter((_, n) => n !== i))}
+            />
+          </li>
+        ))}
+      </ul>
       <button
         className="btn btn-secondary"
         type="button"
@@ -103,9 +90,9 @@ export function CoastalPaletteEditor({
           ])
         }
       >
-        Add colour
+        <Icon name="plus" /> Add colour
       </button>
-    </fieldset>
+    </div>
   );
 }
 
@@ -126,69 +113,56 @@ export function CoastalFooterEditor({
 }) {
   return (
     <div className="space-y-6">
-      <h2>Coastal footer</h2>
-      <p className="text-sm text-muted">
-        The brown footer keeps the reference layout: vendor logo or name,
-        copyright, then WA and IG. Leave a link blank to hide it.
-      </p>
-      <label className="flex items-center gap-3">
-        <input
-          type="checkbox"
-          checked={footer.enabled}
-          onChange={(e) => onChange({ ...footer, enabled: e.target.checked })}
-        />
-        Show vendor identity and social links
-      </label>
-      <label className="field">
-        Vendor name (also used as logo description)
-        <input
-          className="input"
-          value={footer.vendor_name}
-          maxLength={100}
-          onChange={(e) => onChange({ ...footer, vendor_name: e.target.value })}
-        />
-      </label>
-      <fieldset disabled={previewOnly} className="min-w-0">
-        <MediaUpload
-          label="Vendor logo"
-          value={footer.logo_url}
-          onChange={(logo_url) => onChange({ ...footer, logo_url })}
-          userId={userId}
-          invitationId={invitationId}
-          preview="original"
-          imagePurpose="logo"
-          onBusy={onBusy}
-        />
-      </fieldset>
-      <p className="text-sm text-muted">
-        Use a transparent PNG or WebP for a logo on the brown footer. Logo
-        images can be smaller than invitation photos.
-      </p>
-      {(
-        [
-          ["whatsapp_url", "WhatsApp link", "https://wa.me/628123456789"],
-          [
-            "instagram_url",
-            "Instagram link",
-            "https://www.instagram.com/yourvendor/",
-          ],
-        ] as const
-      ).map(([key, label, placeholder]) => (
-        <label key={key} className="field">
-          {label}
-          <input
-            type="url"
-            className="input"
-            value={footer[key]}
-            placeholder={placeholder}
-            onChange={(e) => onChange({ ...footer, [key]: e.target.value })}
+      <Toggle
+        label="Credit a vendor"
+        hint="Shows a name or logo with WhatsApp and Instagram links at the end of the Coastal design. The copyright line always stays."
+        checked={footer.enabled}
+        onChange={(enabled) => onChange({ ...footer, enabled })}
+      />
+      {footer.enabled && (
+        <>
+          <Field
+            label="Vendor name"
+            hint="Also describes the logo to guests using a screen reader."
+            value={footer.vendor_name}
+            maxLength={100}
+            onChange={(vendor_name) => onChange({ ...footer, vendor_name })}
           />
-        </label>
-      ))}
-      <p className="text-sm text-muted">
-        Save the invitation to publish these options. Turning this off hides the
-        vendor and social links while keeping copyright.
-      </p>
+          <fieldset disabled={previewOnly} className="min-w-0">
+            <MediaUpload
+              label="Vendor logo"
+              value={footer.logo_url}
+              onChange={(logo_url) => onChange({ ...footer, logo_url })}
+              userId={userId}
+              invitationId={invitationId}
+              preview="original"
+              imagePurpose="logo"
+              onBusy={onBusy}
+            />
+            <p className="edit-hint mt-2">
+              A transparent PNG or WebP works best on the brown footer.
+            </p>
+          </fieldset>
+          <div className="edit-grid">
+            <Field
+              label="WhatsApp link"
+              type="url"
+              value={footer.whatsapp_url}
+              placeholder="https://wa.me/628123456789"
+              onChange={(whatsapp_url) => onChange({ ...footer, whatsapp_url })}
+            />
+            <Field
+              label="Instagram link"
+              type="url"
+              value={footer.instagram_url}
+              placeholder="https://www.instagram.com/yourvendor/"
+              onChange={(instagram_url) =>
+                onChange({ ...footer, instagram_url })
+              }
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }
