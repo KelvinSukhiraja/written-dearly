@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Written Dearly brand palette, from the owner's Palette moodboard. */
+:root {
+  --wd-oxblood: #4b1b1a;
+  --wd-oxblood-lift: #67302d;
+  --wd-olive: #5f512b;
+  --wd-olive-cloth: #b9ad5c;
+  --wd-mauve: #7e686b;
+  --wd-mauve-deep: #655255;
+  --wd-blush: #dfb29c;
+  --wd-paper: #eae6db;
+  --wd-ink: #2a1a19;
+}
+
 :root {
   --font-geist-sans: 'Aptos', 'Segoe UI', Arial, sans-serif;
   --font-geist-mono: 'Cascadia Code', Consolas, monospace;

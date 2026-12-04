@@ -1,2 +1,18 @@
-'use client';
-export default function ErrorPage({reset}:{reset:()=>void}){return <main className="min-h-[60dvh] grid place-items-center p-6"><div className="card section-card max-w-lg text-center"><h1 className="studio-heading">A moment, please.</h1><p className="my-6 text-muted">We couldn’t load this page. Check your connection and try again. Your saved information is safe.</p><button className="btn btn-primary" onClick={reset}>Try again</button></div></main>;}
+"use client";
+import { BrandMessage, brandActionClass } from "@/components/brand-message";
+
+export default function ErrorPage({ retry }: { retry: () => void }) {
+  return (
+    <BrandMessage
+      title="This page didn’t load"
+      action={
+        <button type="button" className={brandActionClass} onClick={() => retry()}>
+          Try again
+        </button>
+      }
+    >
+      Check your connection and try again. Anything you’ve already saved is
+      safe.
+    </BrandMessage>
+  );
+}

@@ -1,1 +1,10 @@
-export default function MissingInvitation(){return <main className="min-h-dvh grid place-items-center px-6"><div className="max-w-md text-center"><p className="eyebrow-label">Written Dearly</p><h1 className="studio-heading mt-6">A little help finding your invitation</h1><p className="mt-6 text-muted leading-7">This invitation is unavailable or the link is no longer valid. Please check the link you received, or ask the couple for a fresh personal invitation.</p></div></main>;}
+import { BrandMessage } from "@/components/brand-message";
+
+export default function MissingInvitation() {
+  return (
+    <BrandMessage title="We can’t find this invitation">
+      The link may be incomplete or no longer in use. Check the message you
+      received, or ask the couple to send your personal link again.
+    </BrandMessage>
+  );
+}

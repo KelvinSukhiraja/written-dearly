@@ -1,0 +1,12 @@
+.logo {
+  display: block;
+  flex: none;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  pointer-events: none;
+}
+.wordmark { width: 168px; aspect-ratio: 2998 / 329; mask-image: url("/brand/wordmark.png"); }
+.mark { width: 36px; aspect-ratio: 2582 / 2127; mask-image: url("/brand/mark.png"); }
+@media (forced-colors: active) { .logo { forced-color-adjust: none; background-color: CanvasText; } }

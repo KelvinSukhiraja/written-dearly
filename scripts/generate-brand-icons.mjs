@@ -1,16 +1,9 @@
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
 
-// Preserve the supplied artwork's alpha, with the dashboard's slate ink.
-const { data, info } = await sharp('public/invitation-art/cm-monogram.svg', { density: 384 })
-  .resize(440, 440, { fit: 'inside' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-for (let i = 0; i < data.length; i += 4) {
-  data[i] = 52;
-  data[i + 1] = 79;
-  data[i + 2] = 86;
-}
-const mark = await sharp(data, { raw: info }).png().toBuffer();
-const master = await sharp({ create: { width: 512, height: 512, channels: 4, background: '#f4f7fa' } })
+// The supplied Written Dearly "W", in its own oxblood, on the landing page's paper.
+const mark = await sharp('public/brand/mark.png').resize(372, 372, { fit: 'inside' }).png().toBuffer();
+const master = await sharp({ create: { width: 512, height: 512, channels: 4, background: '#eae6db' } })
   .composite([{ input: mark, gravity: 'centre' }]).png().toBuffer();
 await sharp(master).resize(180, 180).png().toFile('src/app/apple-icon.png');
 await sharp(master).resize(192, 192).png().toFile('src/app/icon.png');
@@ -32,4 +25,4 @@ images.forEach((buffer, i) => {
   offset += buffer.length;
 });
 await fs.writeFile('src/app/favicon.ico', Buffer.concat([header, ...images]));
-console.log('Generated C/M favicon (16, 32, 48px), app icon and Apple touch icon.');
+console.log('Generated Written Dearly favicon (16, 32, 48px), app icon and Apple touch icon.');
