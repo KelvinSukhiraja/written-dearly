@@ -5,7 +5,9 @@ import { InvitationEditor } from "@/components/dashboard/invitation-editor";
 import { GuestsTable } from "@/components/dashboard/guests-table";
 import { CheckInView } from "@/components/dashboard/check-in";
 import { Sidebar } from "@/components/dashboard/sidebar";
+import { GuestSections } from "@/components/dashboard/guest-sections";
 import { parseInvitationTheme } from "@/lib/invitations/theme";
+import { dearlyDisplay } from "@/lib/fonts";
 import { DashboardHome } from "@/components/dashboard/home";
 import { DesignPicker } from "@/components/dashboard/design-picker";
 import "@/components/dashboard/workspace.css";
@@ -36,14 +38,15 @@ export default async function Review({
   if (view === "invitation")
     return <ClassicInvitation invitation={sampleInvitation} preview />;
   return (
-    <div className="workspace">
-      <Sidebar coupleName="Amelia & James" />
-      <main id="workspace-content" tabIndex={-1} className="lg:pl-60">
-        <div className="p-5 sm:p-10 max-w-6xl mx-auto">
+    <div className={`${dearlyDisplay.variable} workspace`}>
+      <Sidebar names={view === "long" ? ["Maximiliana", "Christopher"] : ["Amelia", "James"]} date={sampleInvitation.wedding_date} />
+      <main id="workspace-content" tabIndex={-1} className="workspace-main">
+        <div className="workspace-content mx-auto w-full px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
           <p className="notice mb-5">
             Local design fixture · Sample data only · Saving requires
             authentication
           </p>
+          {view?.startsWith("guests") && <GuestSections />}
           {view !== "home" && view !== "empty" && (
             <h1 className="studio-heading mb-7">
               {view?.startsWith("guests")

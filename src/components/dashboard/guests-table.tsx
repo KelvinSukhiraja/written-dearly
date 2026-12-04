@@ -242,7 +242,8 @@ export function GuestsTable({
         <div>
           <h2 className="text-lg font-semibold">Guest list</h2>
           <p className="text-sm text-muted">
-            {guests.length} invitations · One row per guest or family
+            {guests.length}{" "}
+            {guests.length === 1 ? "invitation" : "invitations"} · One row per guest or family
           </p>
         </div>
         <div className="flex gap-2">
@@ -291,6 +292,7 @@ export function GuestsTable({
           </button>
         </div>
       </div>
+      {guests.length > 0 && (
       <div className="guest-toolbar">
         <label className="field">
           Search
@@ -352,6 +354,7 @@ export function GuestsTable({
           </select>
         </label>
       </div>
+      )}
       {message && (
         <p className="notice" role="status">
           {message}
@@ -468,8 +471,19 @@ export function GuestsTable({
               ? "Try another search or filter."
               : "Start with their name, WhatsApp number and companion allowance."}
           </p>
+          {!guests.length && (
+            <button
+              type="button"
+              className="btn btn-primary mt-6"
+              disabled={pending || !!setupIssue}
+              onClick={() => openEditor("new")}
+            >
+              Add guest
+            </button>
+          )}
         </div>
       )}
+      {filtered.length > 25 && (
       <div className="guest-pagination">
         <label className="flex items-center gap-2 text-sm">
           Rows per page
@@ -508,6 +522,7 @@ export function GuestsTable({
           </button>
         </div>
       </div>
+      )}
       <details className="text-xs text-muted">
         <summary className="cursor-pointer">CSV import guide</summary>
         <p className="mt-2">

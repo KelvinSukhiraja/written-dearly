@@ -2,170 +2,95 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/dashboard/actions";
-import { WeddingMark } from "@/components/templates/wedding-mark";
+import { BrandLogo } from "@/components/brand";
+import { editorialItalic, editorialSerif } from "@/lib/fonts";
+import s from "./sidebar.module.css";
+
+/** `also` lists other addresses that belong to the same section. */
 const items = [
-  ["/dashboard", "Home", "home"],
-  ["/dashboard/invitation", "Invitation", "letter"],
-  ["/dashboard/guests", "Guests", "guests"],
-  ["/dashboard/check-in", "Check-in", "scan"],
+  { href: "/dashboard", label: "Home", icon: "home", also: [] },
+  { href: "/dashboard/invitation", label: "Invitation", icon: "letter", also: ["/dashboard/invitation/", "/dashboard/preview"] },
+  { href: "/dashboard/guests", label: "Guests", icon: "guests", also: ["/dashboard/seating", "/dashboard/messages", "/dashboard/emails"] },
+  { href: "/dashboard/check-in", label: "Check-in", icon: "scan", also: [] },
+  { href: "/dashboard/settings", label: "Settings", icon: "settings", also: [] },
 ] as const;
-function NavIcon({ name }: { name: string }) {
+
+const icons = {
+  home: <path d="M4 10.5 12 4l8 6.5V20H4ZM9.5 20v-4.5a2.5 2.5 0 0 1 5 0V20" />,
+  letter: <path d="M3.5 5.5h17v13h-17ZM3.5 6.5 12 13l8.5-6.5" />,
+  guests: <path d="M9 11.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM3 19.5c0-3.3 2.5-5.5 6-5.5s6 2.2 6 5.5M16 5.3a3.1 3.1 0 0 1 0 5.9M17.5 14.4c2.2.7 3.5 2.6 3.5 5.1" />,
+  scan: <path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5M8.2 12.3l2.6 2.6 5-5.4" />,
+  settings: <path d="M4 8h8M17 8h3M4 16h3M12 16h8M14.5 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9.5 18.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />,
+  leave: <path d="M13 4H5v16h8M10 12h10M16.5 8.5 20 12l-3.5 3.5" />,
+};
+
+function Icon({ name }: { name: keyof typeof icons }) {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {name === "home" ? (
-        <>
-          <path d="m3 10 9-7 9 7v10H3Z" />
-          <path d="M9 20v-7h6v7" />
-        </>
-      ) : name === "letter" ? (
-        <>
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="m3 6 9 7 9-7" />
-        </>
-      ) : name === "guests" ? (
-        <>
-          <circle cx="9" cy="8" r="3" />
-          <path d="M3 21v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5" />
-        </>
-      ) : (
-        <>
-          <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10" />
-          <path d="m9 8 3-2 3 2v8l-3 2-3-2Z" />
-        </>
-      )}
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {icons[name]}
     </svg>
   );
 }
-function Brand() {
-  return (
-    <Link
-      href="/dashboard"
-      className="workspace-brand"
-      aria-label="Written Dearly home"
-    >
-      <WeddingMark variant="monogram" />
-      <span>
-        Written Dearly<small>THE WEDDING WORKSPACE</small>
-      </span>
-    </Link>
-  );
-}
-function Navigation() {
+
+function Navigation({ className }: { className: string }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main navigation" className="workspace-navigation">
-      {items.map(([href, label, icon]) => {
-        const active =
-          path === href ||
-          (href === "/dashboard/invitation" &&
-            (path.startsWith(href + "/") || path === "/dashboard/preview"));
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={`nav-item ${active ? "nav-item-active" : ""}`}
-          >
-            <NavIcon name={icon} />
-            <span>{label}</span>
-            <span className="nav-active-dot" aria-hidden="true" />
-          </Link>
-        );
-      })}
+    <nav aria-label="Main navigation" className={className}>
+      {items.map(({ href, label, icon, also }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={path === href ? "page" : also.some((start) => path.startsWith(start)) ? "true" : undefined}
+        >
+          <Icon name={icon} />
+          <span>{label}</span>
+        </Link>
+      ))}
     </nav>
   );
 }
-function MoreTools() {
-  const path = usePathname();
+
+export function SignOut({ className }: { className?: string }) {
   return (
-    <div className="workspace-secondary">
-      <Link
-        className="nav-item"
-        href="/dashboard/settings"
-        aria-current={path === "/dashboard/settings" ? "page" : undefined}
-      >
-        Settings
-      </Link>
-      <details
-        open={[
-          "/dashboard/seating",
-          "/dashboard/messages",
-          "/dashboard/emails",
-        ].includes(path)}
-      >
-        <summary>Additional tools</summary>
-        {[
-          ["seating", "Seating"],
-          ["messages", "Guest messages"],
-          ["emails", "Email invitations"],
-        ].map(([route, label]) => (
-          <Link
-            key={route}
-            className="nav-item"
-            href={`/dashboard/${route}`}
-            aria-current={path === `/dashboard/${route}` ? "page" : undefined}
-          >
-            {label}
-          </Link>
+    <form action={signOut} className={`${s.signOut} ${className ?? ""}`}>
+      <button><Icon name="leave" /> Sign out</button>
+    </form>
+  );
+}
+
+/** The couple's names above an embossed doorway, sized so the longer one fits. */
+function Plaque({ names, date }: { names: string[]; date?: string | null }) {
+  const longest = Math.max(...names.map((name) => name.length), 1);
+  const day = date
+    ? new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    : null;
+  return (
+    <div className={s.plaque}>
+      <p style={{ fontSize: Math.max(17, Math.min(34, 310 / longest)) }}>
+        {names.map((name, i) => (
+          <span key={i}>{i > 0 && <i>&amp; </i>}{name}</span>
         ))}
-      </details>
-      <form action={signOut}>
-        <button className="nav-item w-full text-left">Sign out</button>
-      </form>
+      </p>
+      {day && <small>{day}</small>}
     </div>
   );
 }
-export function Sidebar({ coupleName }: { coupleName: string }) {
-  const path = usePathname();
+
+export function Sidebar({ names, date }: { names: string[]; date?: string | null }) {
+  const fonts = `${editorialSerif.variable} ${editorialItalic.variable}`;
   return (
     <>
-      <a href="#workspace-content" className="workspace-skip">
-        Skip to content
-      </a>
-      <header className="workspace-mobile-header lg:hidden">
-        <div className="workspace-mobile-brand">
-          <Brand />
-          <div key={path} className="workspace-mobile-more">
-            <button type="button" popoverTarget="workspace-more" aria-label="More workspace options" className="workspace-more-trigger">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
-              <span>More</span>
-            </button>
-            <div id="workspace-more" popover="auto">
-              <p className="eyebrow-label">Workspace options</p>
-              <MoreTools />
-            </div>
-          </div>
-        </div>
-        <Navigation />
+      <a href="#workspace-content" className={s.skip}>Skip to content</a>
+      <header className={`${fonts} ${s.top}`}>
+        <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
+        <p>{names.join(" & ")}</p>
       </header>
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-60 flex-col lg:flex">
-        <Brand />
-        <div className="workspace-couple">
-          <span className="eyebrow-label">A celebration for</span>
-          <p>{coupleName}</p>
-        </div>
-        <div className="workspace-nav-section">
-          <p className="eyebrow-label">Your workspace</p>
-          <Navigation />
-        </div>
-        <div className="workspace-sidebar-bottom">
-          <MoreTools />
-          <p className="workspace-brand-note">
-            Thoughtfully planned.
-            <br />
-            Beautifully shared.
-          </p>
-        </div>
+      <Navigation className={s.tabbar} />
+      <aside className={`${fonts} ${s.sidebar}`}>
+        <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
+        <Plaque names={names} date={date} />
+        <Navigation className={s.list} />
+        <SignOut className={s.foot} />
       </aside>
     </>
   );

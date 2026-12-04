@@ -1,3 +1,4 @@
+import { GuestSections } from "@/components/dashboard/guest-sections";
 import { PageHeader } from "@/components/page-header";
 import { GuestsTable } from "@/components/dashboard/guests-table";
 import { getGuests, requireInvitation } from "@/lib/dashboard/session";
@@ -23,6 +24,7 @@ export default async function GuestsPage() {
 
   return (
     <div className="space-y-6">
+      <GuestSections />
       <PageHeader
         title="Guests"
         description="Add guests, set companion allowances, share through WhatsApp and track replies."

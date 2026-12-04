@@ -1,4 +1,5 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
+import { dearlyDisplay } from "@/lib/fonts";
 import { requireInvitation } from "@/lib/dashboard/session";
 import "@/components/dashboard/workspace.css";
 
@@ -14,18 +15,20 @@ export default async function DashboardLayout({
     .from("guests")
     .select("public_token")
     .limit(0);
-  const couple =
-    [invitation.bride_name, invitation.groom_name]
-      .filter(Boolean)
-      .join(" & ") || profile.name;
+  const couple = [invitation.bride_name, invitation.groom_name].filter(
+    (name): name is string => !!name,
+  );
   return (
-    <div className="workspace min-h-dvh bg-background text-foreground">
-      <Sidebar coupleName={couple} />
-      <div className="workspace-main lg:pl-60">
+    <div className={`${dearlyDisplay.variable} workspace min-h-dvh bg-background text-foreground`}>
+      <Sidebar
+        names={couple.length ? couple : [profile.name]}
+        date={invitation.wedding_date}
+      />
+      <div className="workspace-main">
         <main
           id="workspace-content"
           tabIndex={-1}
-          className="workspace-content mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10"
+          className="workspace-content mx-auto w-full px-4 py-6 sm:px-6 lg:px-10 lg:py-10"
         >
           {setupError && (
             <p className="notice notice-error mb-6" role="status">

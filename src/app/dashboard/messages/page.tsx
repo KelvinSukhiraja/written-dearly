@@ -1,4 +1,5 @@
 import { getGuests, requireInvitation } from "@/lib/dashboard/session";
+import { GuestSections } from "@/components/dashboard/guest-sections";
 import { PageHeader } from "@/components/page-header";
 import { formatDateTime } from "@/lib/invitations/display";
 export default async function Messages() {
@@ -8,9 +9,10 @@ export default async function Messages() {
     .sort((a, b) => (b.responded_at || "").localeCompare(a.responded_at || ""));
   return (
     <div className="space-y-6">
+      <GuestSections />
       <PageHeader
-        title="Words to keep"
-        description="Private wishes and messages shared with your guests’ RSVPs. These are visible only in your studio."
+        title="Messages"
+        description="Private wishes and messages shared with your guests’ RSVPs. These are visible only to you."
       />
       <div className="grid gap-5 sm:grid-cols-2">
         {guests.map((g) => (

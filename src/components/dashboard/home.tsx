@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Invitation, Guest } from "@/lib/supabase/types";
 import { guestSummary } from "@/lib/guests/summary";
 import { parseInvitationTheme } from "@/lib/invitations/theme";
-import { WeddingMark } from "@/components/templates/wedding-mark";
+import { DaysToGo } from "./days-to-go";
 
 export function DashboardHome({
   invitation,
@@ -66,65 +66,69 @@ export function DashboardHome({
       href: invitation.published
         ? "/dashboard/guests"
         : "/dashboard/invitation?section=publish",
-      done: false,
+      done:
+        invitation.published && guests.some((g) => !!g.invitation_sent_at),
     },
     {
       title: "Welcome guests",
       text: "Share QR passes, scan and confirm arrivals.",
       href: "/dashboard/check-in",
-      done: false,
+      done: summary.arrived > 0,
     },
   ];
+  const current = steps.findIndex((step) => !step.done);
+  const replied = guests.length - summary.pending;
   return (
     <div className="workspace-home">
       <header className="home-welcome">
         <div>
-          <p className="eyebrow-label">Your wedding workspace</p>
           <h1 className="studio-heading">
             {[invitation.bride_name, invitation.groom_name]
               .filter(Boolean)
               .join(" & ") || "Let's get started"}
           </h1>
-          <p className="mt-3 text-sm text-muted">
-            A little planning. A beautiful beginning.
-          </p>
         </div>
-        <span className="status-pill">
+        <span
+          className={`status-pill ${invitation.published ? "status-pill-live" : ""}`}
+        >
           {invitation.published ? "Invitation published" : "Invitation draft"}
         </span>
       </header>
       <section className="home-feature" aria-label="Your next step">
         <div className="home-feature-content">
-          <p className="eyebrow-label">A little closer to your day</p>
+          <p className="eyebrow-label">Next step</p>
           <h2>{next.title}</h2>
           <p>{next.text}</p>
           <Link className="btn btn-primary shrink-0" href={next.href}>
             {next.label} <ArrowIcon />
           </Link>
         </div>
-        <div className="home-identity" aria-hidden="true">
-          <WeddingMark />
-          <p>
-            Made for
-            <br />
-            your forever
-          </p>
+        <div className="home-identity">
+          {invitation.wedding_date ? (
+            <DaysToGo date={invitation.wedding_date} />
+          ) : (
+            <p className="home-date">
+              Add your wedding date to start the countdown.
+            </p>
+          )}
         </div>
       </section>
       <div className="home-section-title">
         <h2>Your wedding, step by step</h2>
-        <span className="text-sm text-muted">
-          From invitation to celebration
-        </span>
       </div>
       <section aria-label="Invitation progress" className="home-steps">
         {steps.map((step, i) => (
-          <Link className="flow-step" key={step.title} href={step.href}>
+          <Link
+            className={`flow-step ${step.done ? "flow-step-done" : ""}`}
+            key={step.title}
+            href={step.href}
+            aria-current={i === current ? "step" : undefined}
+          >
             <span
               className="step-marker"
               aria-label={step.done ? "Complete" : `Step ${i + 1}`}
             >
-              {step.done ? "✓" : String(i + 1).padStart(2, "0")}
+              {step.done ? "✓" : i + 1}
             </span>
             <h3>{step.title}</h3>
             <p className="mt-2 text-sm leading-6 text-muted">{step.text}</p>
@@ -154,6 +158,25 @@ export function DashboardHome({
             </div>
           ))}
         </dl>
+        {guests.length > 0 && (
+          <div className="home-replies">
+            <div
+              className="home-replies-bar"
+              role="progressbar"
+              aria-label="Replies received"
+              aria-valuemin={0}
+              aria-valuemax={guests.length}
+              aria-valuenow={replied}
+            >
+              <span style={{ width: `${(replied / guests.length) * 100}%` }} />
+            </div>
+            <p>
+              {replied} of {guests.length}{" "}
+              {guests.length === 1 ? "invitation has" : "invitations have"} a
+              reply
+            </p>
+          </div>
+        )}
         {!guests.length && (
           <p className="mt-4 text-sm text-muted">
             Your guest totals will appear here after you add your first guest.
@@ -161,7 +184,6 @@ export function DashboardHome({
         )}
       </section>
       <div className="home-footer">
-        <WeddingMark />
         <p>Wedding day? Scan a pass or find someone by name.</p>
         <Link className="btn btn-secondary" href="/dashboard/check-in">
           Open check-in <ArrowIcon />

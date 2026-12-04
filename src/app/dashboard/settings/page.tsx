@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { PageHeader } from "@/components/page-header";
+import { SignOut } from "@/components/dashboard/sidebar";
 import { SettingsForm } from "@/components/dashboard/settings-form";
 import { requireInvitation } from "@/lib/dashboard/session";
 
@@ -16,13 +17,15 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Settings"
-        description="Account details and the public URL for this invitation."
+        description="Your account details and the address of your invitation."
       />
       <SettingsForm
         profile={profile}
         invitation={invitation}
         publicUrl={publicUrl}
       />
+      {/* On larger screens this sits in the sidebar. */}
+      <SignOut className="-ml-4 lg:hidden" />
     </div>
   );
 }

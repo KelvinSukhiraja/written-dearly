@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { chooseDesign } from "@/app/dashboard/invitation/design-actions";
 import { invitationDesigns, supportedDesign } from "@/lib/invitations/designs";
@@ -58,24 +59,14 @@ export function DesignPicker({
               ];
             return (
               <article className="card overflow-hidden" key={design.id}>
-                <div
-                  className="design-cover"
-                  aria-label={`${info.name} design illustration`}
-                  style={
-                    design.component_key === "coastal"
-                      ? {
-                          background: "#eae2d9",
-                          color: "#402518",
-                          backgroundImage:
-                            "linear-gradient(#eae2d999, #eae2d966), url('/invitation-art/coastal/cover.png')",
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                        }
-                      : undefined
-                  }
-                >
-                  <small>The wedding of</small>
-                  <span>Alex & Jamie</span>
+                <div className="design-cover">
+                  <Image
+                    src={`/landing-index/design-${design.component_key}.webp`}
+                    alt={`${info.name} invitation on a phone, with sample names`}
+                    width={780}
+                    height={1560}
+                    sizes="240px"
+                  />
                 </div>
                 <div className="space-y-4 p-5">
                   <div className="flex items-center justify-between gap-3">
@@ -89,8 +80,15 @@ export function DesignPicker({
                   </p>
                   <form action={action}>
                     <input type="hidden" name="template_id" value={design.id} />
-                    <button disabled={pending} className="btn btn-primary">
-                      {pending ? "Saving…" : "Use this design"}
+                    <button
+                      disabled={pending}
+                      className={`btn ${design.id === selected ? "btn-secondary" : "btn-primary"}`}
+                    >
+                      {pending
+                        ? "Saving…"
+                        : design.id === selected
+                          ? "Keep this design"
+                          : "Use this design"}
                     </button>
                   </form>
                   <Link
@@ -107,12 +105,14 @@ export function DesignPicker({
           })}
         {!designs.some((d) => d.component_key === "coastal") && (
           <article className="card overflow-hidden">
-            <div
-              className="design-cover"
-              style={{ background: "#eae2d9", color: "#402518" }}
-            >
-              <small>The wedding of</small>
-              <span>Alex &amp; Jamie</span>
+            <div className="design-cover">
+              <Image
+                src="/landing-index/design-coastal.webp"
+                alt="Coastal invitation on a phone, with sample names"
+                width={780}
+                height={1560}
+                sizes="240px"
+              />
             </div>
             <div className="space-y-4 p-5">
               <div className="flex items-center justify-between gap-3">

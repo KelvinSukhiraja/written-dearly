@@ -50,13 +50,13 @@ export function SettingsForm({
       </section>
 
       <section className="card p-6" data-hover="card">
-        <h2 className="text-xl font-semibold tracking-tight">Invitation URL</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Invitation link</h2>
         <p className="mt-1 text-sm text-muted">
-          Guests will open this link: {publicUrl}
+          Guests will open <span className="break-all">{publicUrl}</span>
         </p>
         <div className="mt-4">
           <label htmlFor="slug" className="text-sm text-muted">
-            Slug
+            Link ending
           </label>
           <input
             id="slug"

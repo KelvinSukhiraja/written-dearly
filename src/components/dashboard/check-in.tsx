@@ -114,8 +114,8 @@ export function CheckInView({ guests }: { guests: Guest[] }) {
     });
   }
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-      <div className="studio-hero flex flex-wrap gap-5 justify-between items-center">
+    <div className="space-y-5">
+      <div className="studio-hero check-in-hero flex flex-wrap gap-5 justify-between items-center">
         <div>
           <h2 className="text-lg font-semibold">Wedding-day arrivals</h2>
           <p className="mt-2 text-sm text-muted">
@@ -127,16 +127,19 @@ export function CheckInView({ guests }: { guests: Guest[] }) {
           disabled={!online || pending}
           onClick={() => setScanning((v) => !v)}
         >
-          ▣ Scan QR code
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10" />
+          </svg>
+          Scan QR code
         </button>
       </div>
-      <dl className="grid grid-cols-3 gap-3">
+      <dl className="workspace-metrics check-in-metrics grid grid-cols-3">
         {[
           ["RSVP confirmed", totals.confirmed],
           ["Checked in", totals.arrived],
           ["Still expected", totals.remaining],
         ].map(([label, value]) => (
-          <div className="card p-4" key={label}>
+          <div key={label}>
             <dt className="text-xs text-muted">{label}</dt>
             <dd className="stat-number mt-2">{value}</dd>
           </div>
@@ -175,7 +178,7 @@ export function CheckInView({ guests }: { guests: Guest[] }) {
         ].map(([value, label]) => (
           <button
             key={value}
-            className={`btn ${filter === value ? "btn-primary" : "btn-secondary"}`}
+            className="btn btn-secondary filter-chip"
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
           >
@@ -230,8 +233,8 @@ export function CheckInView({ guests }: { guests: Guest[] }) {
             <span
               className={
                 g.checked_in
-                  ? "rounded-full bg-blue-50 px-4 py-2 text-sm"
-                  : "rounded-full bg-surface px-4 py-2 text-sm"
+                  ? "arrival-pill arrival-pill-in"
+                  : "arrival-pill"
               }
             >
               {g.checked_in

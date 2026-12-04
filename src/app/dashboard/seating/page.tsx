@@ -1,6 +1,7 @@
 import { ArrowIcon } from "@/components/arrow-icon";
 import Link from "next/link";
 import { getGuests, requireInvitation } from "@/lib/dashboard/session";
+import { GuestSections } from "@/components/dashboard/guest-sections";
 import { PageHeader } from "@/components/page-header";
 export default async function SeatingPage() {
   const { invitation } = await requireInvitation();
@@ -12,9 +13,10 @@ export default async function SeatingPage() {
   }
   return (
     <div className="space-y-6">
+      <GuestSections />
       <PageHeader
-        title="A place for everyone"
-        description="Plan by party and see the people expected at each table. Edit table assignments in Guests & RSVP."
+        title="Seating"
+        description="Plan by party and see the people expected at each table. Change a party’s table in the guest list."
       />
       <Link className="btn btn-secondary" href="/dashboard/guests">
         Manage assignments <ArrowIcon />
