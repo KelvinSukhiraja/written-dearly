@@ -1,4 +1,4 @@
--- LOCAL PROPOSAL ONLY. Requires the owner's approval before it is applied live.
+-- APPLIED to live Supabase on 8 December 2026 with the owner's approval.
 -- Private invitations: a guest's personal link opens on at most one device per
 -- person invited. Additive: existing links stay open (private_link defaults to false).
 begin;

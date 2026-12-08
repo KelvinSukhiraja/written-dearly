@@ -25,3 +25,11 @@ Owner's request: guests may forward their personal link, which causes confusion.
 Tested against a throwaway local PostgreSQL 18 copy of the relevant tables: open links, link previews, first tap, the same device again, a forwarded device turned away, a party of two with a third device turned away, unknown links and malformed device values, hashing, Unlock, switching off, unpublished invitations, re-running the script, and guests still unable to read the guest table directly.
 
 Previews with fictional data: `/dev/review?view=private-open`, `?view=private-full`, `?view=invite`, `?view=guests`.
+
+## Applied live — 8 December 2026
+
+With the owner's approval, `supabase/proposals/private-invitations.sql` was applied to live Supabase in one transaction (through the ap-southeast-1 session pooler, since the direct database host is IPv6-only). Checks afterwards:
+
+- All 53 existing guests have `private_link = false`, so every link opens exactly as before.
+- A rehearsal on a real published guest, inside a transaction that was rolled back: a link preview did not claim a place, the first tap claimed one, the same device reopened, another device was refused once all places were taken, and a wrong link returned nothing. Nothing was left behind.
+- Through the public API, the anonymous role can call `invitation_device` but still cannot read the `guests` table.
