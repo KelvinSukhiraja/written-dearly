@@ -4,8 +4,11 @@ export function Dialog({
   title,
   onClose,
   children,
+  className,
 }: {
   title: string;
+  /** Extra class on the dialog, for example a wider size. */
+  className?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -25,7 +28,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={className ? `modal ${className}` : "modal"}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();

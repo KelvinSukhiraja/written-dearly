@@ -2,7 +2,7 @@ import { GuestSections } from "@/components/dashboard/guest-sections";
 import { PageHeader } from "@/components/page-header";
 import { GuestsTable } from "@/components/dashboard/guests-table";
 import { getGuests, requireInvitation } from "@/lib/dashboard/session";
-import { parseInvitationTheme } from "@/lib/invitations/theme";
+import { parseInvitationTheme, usesQrCheckin } from "@/lib/invitations/theme";
 import {
   isMissingGuestUpgrade,
   GUEST_UPGRADE_MESSAGE,
@@ -10,13 +10,16 @@ import {
 
 export default async function GuestsPage() {
   const { invitation, supabase } = await requireInvitation();
-  const guests = await getGuests(invitation.id);
-  const { error } = await supabase
-    .from("guests")
-    .select(
-      "phone,email,table_name,notes,dietary,event_ids,version,public_token,checkin_token,checked_in_count,extra_seats,invitation_sent_at",
-    )
-    .limit(0);
+  // Load the list and run the setup check at the same time.
+  const [guests, { error }] = await Promise.all([
+    getGuests(invitation.id),
+    supabase
+      .from("guests")
+      .select(
+        "phone,email,table_name,notes,dietary,event_ids,version,public_token,checkin_token,checked_in_count,extra_seats,invitation_sent_at",
+      )
+      .limit(0),
+  ]);
   if (error && !isMissingGuestUpgrade(error))
     throw new Error(
       "Could not check guest setup. Please refresh and try again.",
@@ -41,6 +44,7 @@ export default async function GuestsPage() {
         }
         events={parseInvitationTheme(invitation.theme).events}
         eventRsvp={parseInvitationTheme(invitation.theme).rsvp_events_enabled}
+        qrCheckin={usesQrCheckin(invitation.theme)}
       />
     </div>
   );

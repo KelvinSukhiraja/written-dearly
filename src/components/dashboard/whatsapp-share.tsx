@@ -1,11 +1,14 @@
 "use client";
 import { ArrowIcon } from "@/components/arrow-icon";
 import { useState, useTransition } from "react";
-import { markInvitationSent } from "@/app/dashboard/guest-actions";
+import { markInvitationSent, setInvitationPrivacy } from "@/app/dashboard/guest-actions";
+import { PRIVATE_NOTE } from "@/lib/email/template";
+import { PrivacySetting } from "./privacy-setting";
 import type { Guest } from "@/lib/supabase/types";
 import { Dialog } from "@/components/ui/dialog";
 import { ReceptionPass } from "@/components/templates/reception-pass";
 import { WhatsAppApi } from "./whatsapp-api";
+import st from "./invite-steps.module.css";
 import {
   invitationLink,
   publicShareOrigin,
@@ -17,6 +20,7 @@ export function WhatsAppShare({
   slug,
   coupleName,
   published,
+  qrCheckin = true,
   onClose,
   onEdit,
   onUpdated,
@@ -25,6 +29,7 @@ export function WhatsAppShare({
   slug: string;
   coupleName: string;
   published: boolean;
+  qrCheckin?: boolean;
   onClose: () => void;
   onEdit?: () => void;
   onUpdated?: (guest: Guest) => void;
@@ -43,10 +48,11 @@ export function WhatsAppShare({
     origin && guest.public_token
       ? invitationLink(origin, slug, guest.public_token, mode === "pass")
       : "";
+  const keep = guest.private_link ? `\n\n${PRIVATE_NOTE}` : "";
   const text =
     mode === "invitation"
-      ? `Hi ${guest.name}, we'd love you to celebrate our wedding with us!\n\n${coupleName}\nWe've reserved ${guest.invited_count} ${guest.invited_count === 1 ? "place" : "places"} for your invitation. Please open your personal link for the details and RSVP:\n${link}\n\nWe hope to see you there!`
-      : `Hi ${guest.name}, we're looking forward to seeing you at our wedding!\n\n${coupleName}\nYour RSVP is for ${guest.rsvp_attending_count} ${guest.rsvp_attending_count === 1 ? "person" : "people"}. Open your QR pass below and show it when you arrive. If your plans have changed, you can update your RSVP using the same invitation.\n${link}`;
+      ? `Hi ${guest.name}, we'd love you to celebrate our wedding with us!\n\n${coupleName}\nWe've reserved ${guest.invited_count} ${guest.invited_count === 1 ? "place" : "places"} for your invitation. Please open your personal link for the details and RSVP:\n${link}\n\nWe hope to see you there!${keep}`
+      : `Hi ${guest.name}, we're looking forward to seeing you at our wedding!\n\n${coupleName}\nYour RSVP is for ${guest.rsvp_attending_count} ${guest.rsvp_attending_count === 1 ? "person" : "people"}. Open your QR pass below and show it when you arrive. If your plans have changed, you can update your RSVP using the same invitation.\n${link}${keep}`;
   const [edited, setEdited] = useState<string | null>(null);
   const message = edited ?? text;
   const href = whatsappUrl(guest.phone ?? "", message);
@@ -69,9 +75,9 @@ export function WhatsAppShare({
     }
   }
   return (
-    <Dialog title={`Prepare invitation · ${guest.name}`} onClose={() => { if (!pending && !apiPending) onClose(); }}>
+    <Dialog title={`Send invitation · ${guest.name}`} onClose={() => { if (!pending && !apiPending) onClose(); }}>
       <div className="space-y-5">
-        <div className="tab-bar" aria-label="Message type">
+        {qrCheckin && <div className="tab-bar" aria-label="Message type">
           <button
             type="button"
             aria-pressed={mode === "invitation"}
@@ -96,20 +102,50 @@ export function WhatsAppShare({
           >
             Wedding-day QR
           </button>
-        </div>
-        {!canPass && (
+        </div>}
+        <section className={st.step}>
+          <h3 className={st.title}><span className={st.num}>1</span>Who can open it</h3>
+        <PrivacySetting
+          guest={guest}
+          disabled={pending || apiPending}
+          onChange={(change) =>
+            start(async () => {
+              try {
+                const result = await setInvitationPrivacy(guest.id, guest.version, change);
+                if (!result.ok || !result.guest) {
+                  setFeedback(result.error ?? "Could not save this change.");
+                  return;
+                }
+                setEdited(null);
+                onUpdated?.(result.guest);
+                setFeedback(
+                  "unlock" in change
+                    ? "Unlocked. The link can now be opened again on new devices."
+                    : result.guest.private_link
+                      ? "Private invitation on. The message below now asks kindly not to forward it."
+                      : "Private invitation off. The link opens on any device.",
+                );
+              } catch {
+                setFeedback("This change could not be confirmed. Refresh before trying again.");
+              }
+            })
+          }
+        />
+        </section>
+        {qrCheckin && !canPass && (
           <p className="text-sm text-muted">
             The wedding-day message becomes available after this guest confirms
             attendance and has a QR pass.
           </p>
         )}
-        <p className="text-sm text-muted">
-          To: {guest.phone || "No phone number saved"}. Review the message, then
-          send it in WhatsApp.
-        </p>
-        <h3 className="font-semibold">Share manually</h3>
+        <section className={st.step}>
+          <h3 className={st.title}><span className={st.num}>2</span>Check the message</h3>
+          <p className={st.hint}>
+            To {guest.phone || "no WhatsApp number yet"}. You can change the
+            words; the personal link must stay in.
+          </p>
         <label className="field">
-          Message
+          <span className="sr-only">Message</span>
           <textarea
             rows={9}
             className="input"
@@ -117,6 +153,14 @@ export function WhatsAppShare({
             onChange={(e) => setEdited(e.target.value)}
           />
         </label>
+        {edited !== null && (
+          <button type="button" className={st.reset} onClick={() => setEdited(null)}>
+            Restore the original message
+          </button>
+        )}
+        </section>
+        <section className={st.step}>
+          <h3 className={st.title}><span className={st.num}>3</span>Send it</h3>
         {issue && (
           <p className="notice" role="status">
             {issue}
@@ -168,11 +212,13 @@ export function WhatsAppShare({
             Copy message
           </button>
         </div>
-        <p className="text-xs text-muted">
-          Opening WhatsApp does not send a message automatically.
+        <p className={st.hint}>
+          WhatsApp opens with the message ready; you press send there.
+          {guest.email ? <> Prefer email? Use the <a className="underline" href="/dashboard/emails">Email tab</a>.</> : null}
         </p>
-        {mode === "invitation" && onUpdated && <div className="guest-form-details space-y-3">
-          <p className="text-sm">{guest.invitation_sent_at ? "You marked this invitation as sent. Delivery is not verified." : "After sending in WhatsApp, mark this invitation as sent to keep track of your list."}</p>
+        </section>
+        {mode === "invitation" && onUpdated && <div className={st.done}>
+          <p className="text-sm">{guest.invitation_sent_at ? "You marked this invitation as sent. Delivery is not verified." : "Sent it? Mark it here so your list shows who still needs an invitation."}</p>
           <button type="button" className="btn btn-secondary" disabled={pending || apiPending || (!guest.invitation_sent_at && !!issue)} onClick={() => start(async () => {
             try {
               const result = await markInvitationSent(guest.id, guest.version, !guest.invitation_sent_at);
@@ -188,7 +234,7 @@ export function WhatsAppShare({
           </p>
         )}
         {mode === "invitation" && (apiRequested ? <WhatsAppApi guestId={guest.id} onBusyChange={setApiPending} /> :
-          <button type="button" className="btn btn-secondary" onClick={() => setApiRequested(true)}>Use WhatsApp Business API</button>)}
+          <button type="button" className={st.reset} onClick={() => setApiRequested(true)}>Advanced: send with the WhatsApp Business API</button>)}
       </div>
     </Dialog>
   );

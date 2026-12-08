@@ -12,7 +12,8 @@ import { saveGuest } from "@/app/dashboard/guest-actions";
 import { Dialog } from "@/components/ui/dialog";
 import { StatusBadge } from "./status-badge";
 import { GuestForm } from "./guest-form";
-import { parseGuestCsv } from "@/lib/guests/csv";
+import { GuestImport } from "./guest-import";
+import s from "./guests.module.css";
 import { WhatsAppShare } from "./whatsapp-share";
 import { guestSummary, arrivedCount } from "@/lib/guests/summary";
 import type { Guest } from "@/lib/supabase/types";
@@ -23,7 +24,6 @@ import {
   permittedEvents,
 } from "@/lib/invitations/event-rsvp";
 
-type ImportRows = ReturnType<typeof parseGuestCsv>;
 export function GuestsTable({
   guests,
   slug = "",
@@ -33,6 +33,7 @@ export function GuestsTable({
   setupIssue = "",
   eventRsvp = false,
   previewOnly = false,
+  qrCheckin = true,
 }: {
   guests: Guest[];
   slug?: string;
@@ -42,6 +43,7 @@ export function GuestsTable({
   setupIssue?: string;
   eventRsvp?: boolean;
   previewOnly?: boolean;
+  qrCheckin?: boolean;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -53,7 +55,7 @@ export function GuestsTable({
   const [editing, setEditing] = useState<Guest | "new" | null>(null);
   const [sharing, setSharing] = useState<Guest | null>(null);
   const [removing, setRemoving] = useState<Guest | null>(null);
-  const [importing, setImporting] = useState<ImportRows | null>(null);
+  const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -106,6 +108,13 @@ export function GuestsTable({
           .join(" · ")}
       </span>
     );
+  const privacy = (g: Guest) =>
+    g.private_link && (
+      <span className="guest-subline">
+        Private · opened on {Math.min(g.device_keys?.length ?? 0, g.invited_count)} of{" "}
+        {g.invited_count}
+      </span>
+    );
   const edit = editing && editing !== "new" ? editing : null;
   function openEditor(guest: Guest | "new") {
     setError("");
@@ -119,7 +128,7 @@ export function GuestsTable({
     if (previewOnly) {
       setMessage("Preview only — no changes were saved.");
       setRemoving(null);
-      setImporting(null);
+      setImporting(false);
       return;
     }
     setError("");
@@ -132,7 +141,7 @@ export function GuestsTable({
         }
         setMessage(success);
         setRemoving(null);
-        setImporting(null);
+        setImporting(false);
         router.refresh();
       } catch {
         setError(
@@ -168,8 +177,40 @@ export function GuestsTable({
       }
     });
   }
+  const details = (g: Guest) =>
+    [
+      g.side === "bride" ? "Bride’s guest" : "Groom’s guest",
+      g.group,
+      g.table_name && `Table ${g.table_name}`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const sentPill = (g: Guest) => (
+    <span className={g.invitation_sent_at ? s.sent : s.unsent}>
+      {g.invitation_sent_at ? "Sent" : "Not sent yet"}
+    </span>
+  );
+  const people = (g: Guest) => (
+    <>
+      <span className={s.peopleMain}>{g.invited_count} invited</span>
+      {g.rsvp_status === "attending" && (
+        <span className="guest-subline">{g.rsvp_attending_count ?? g.invited_count} coming{qrCheckin && arrivedCount(g) > 0 ? ` · ${arrivedCount(g)} arrived` : ""}</span>
+      )}
+    </>
+  );
   const actions = (g: Guest) => (
-    <div className="guest-actions">
+    <div className={`guest-actions ${s.actions}`}>
+      <button
+        className="btn btn-primary"
+        disabled={!!setupIssue}
+        onClick={() => {
+          setError("");
+          setSharing(g);
+        }}
+        aria-label={`${g.invitation_sent_at ? "Send again to" : "Send invitation to"} ${g.name}`}
+      >
+        {g.invitation_sent_at ? "Send again" : "Send"}
+      </button>
       <button
         className="btn btn-secondary"
         disabled={!!setupIssue}
@@ -178,34 +219,73 @@ export function GuestsTable({
       >
         Edit
       </button>
-      <button
-        className="btn btn-primary"
-        disabled={!!setupIssue}
-        onClick={() => {
-          setError("");
-          setSharing(g);
-        }}
-        aria-label={`Prepare invitation for ${g.name}`}
-      >
-        Invite
-      </button>
     </div>
   );
+  const sent = guests.filter((g) => !!g.invitation_sent_at).length;
+  const replied = guests.length - totals.pending;
+  const counts = {
+    all: guests.length,
+    pending: totals.pending,
+    attending: guests.filter((g) => g.rsvp_status === "attending").length,
+    declined: guests.filter((g) => g.rsvp_status === "declined").length,
+  };
+  function focus(next: { status?: string; delivery?: string }) {
+    setStatus(next.status ?? "all");
+    setDelivery(next.delivery ?? "all");
+    setQuery("");
+    setPage(0);
+  }
+  const disabled = pending || !!setupIssue;
   return (
     <div className="space-y-5">
-      <dl className="workspace-metrics grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          ["People invited", totals.reserved],
-          ["People attending", totals.confirmed],
-          ["Invitations awaiting reply", totals.pending],
-          ["People checked in", totals.arrived],
-        ].map(([label, value]) => (
-          <div className="card p-4" key={label}>
-            <dt className="text-xs text-muted">{label}</dt>
-            <dd className="mt-2 text-2xl font-semibold">{value}</dd>
+      <ol className={s.journey} aria-label="Guest list progress">
+        <li data-done={guests.length > 0 || undefined}>
+          <span className={s.stepNo} aria-hidden="true">{guests.length ? "✓" : "1"}</span>
+          <div>
+            <h2>Add guests</h2>
+            <p>
+              {guests.length
+                ? `${guests.length} ${guests.length === 1 ? "invitation" : "invitations"} · ${totals.reserved} ${totals.reserved === 1 ? "person" : "people"}`
+                : "One row per guest or family."}
+            </p>
           </div>
-        ))}
-      </dl>
+        </li>
+        <li data-done={(guests.length > 0 && sent === guests.length) || undefined}>
+          <span className={s.stepNo} aria-hidden="true">{guests.length > 0 && sent === guests.length ? "✓" : "2"}</span>
+          <div>
+            <h2>Send invitations</h2>
+            <p>{guests.length ? `${sent} of ${guests.length} marked sent` : "Share each personal link."}</p>
+            {guests.length > 0 && (
+              <span className={s.bar} aria-hidden="true"><span style={{ width: `${(sent / guests.length) * 100}%` }} /></span>
+            )}
+            {sent < guests.length && (
+              <button type="button" className={s.stepLink} onClick={() => focus({ delivery: "unsent" })}>
+                Show {guests.length - sent} not sent
+              </button>
+            )}
+          </div>
+        </li>
+        <li data-done={(guests.length > 0 && totals.pending === 0) || undefined}>
+          <span className={s.stepNo} aria-hidden="true">{guests.length > 0 && totals.pending === 0 ? "✓" : "3"}</span>
+          <div>
+            <h2>Collect replies</h2>
+            <p>
+              {guests.length
+                ? `${replied} of ${guests.length} replied · ${totals.confirmed} ${totals.confirmed === 1 ? "person" : "people"} attending`
+                : "RSVPs appear here as they arrive."}
+            </p>
+            {guests.length > 0 && (
+              <span className={s.bar} aria-hidden="true"><span style={{ width: `${(replied / guests.length) * 100}%` }} /></span>
+            )}
+            {qrCheckin && totals.arrived > 0 && <p>{totals.arrived} checked in</p>}
+            {totals.pending > 0 && sent > 0 && (
+              <button type="button" className={s.stepLink} onClick={() => focus({ status: "pending" })}>
+                Show {totals.pending} awaiting reply
+              </button>
+            )}
+          </div>
+        </li>
+      </ol>
       {eventRsvp && (
         <section
           aria-label="Event attendance totals"
@@ -232,60 +312,32 @@ export function GuestsTable({
       )}
       {!published && (
         <div className="notice">
-          Your invitation is a draft. You can prepare your guest list now.{" "}
-          <a className="underline" href="/dashboard/invitation">
-            Review and publish your invitation <ArrowIcon />
+          Your invitation is a draft. You can prepare your guest list now and
+          send it once it is published.{" "}
+          <a className="underline" href="/dashboard/invitation?section=publish">
+            Review and publish <ArrowIcon />
           </a>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Guest list</h2>
-          <p className="text-sm text-muted">
-            {guests.length}{" "}
-            {guests.length === 1 ? "invitation" : "invitations"} · One row per guest or family
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <label
-            className="btn btn-secondary"
-            aria-disabled={pending || !!setupIssue}
-          >
-            Import CSV
-            <input
-              className="sr-only"
-              type="file"
-              accept=".csv"
-              disabled={pending || !!setupIssue}
-              onChange={async (event) => {
-                const input = event.currentTarget;
-                const file = input.files?.[0];
-                if (!file) return;
-                setError("");
-                setMessage("");
-                try {
-                  if (file.size > 1024 * 1024)
-                    throw new Error("Please keep CSV files under 1 MB.");
-                  const rows = parseGuestCsv(await file.text());
-                  if (!rows.length || rows.length > 500)
-                    throw new Error(
-                      "Import between 1 and 500 invitations at a time.",
-                    );
-                  setImporting(rows);
-                } catch (e) {
-                  setError(
-                    e instanceof Error
-                      ? e.message
-                      : "Could not read that file.",
-                  );
-                }
-                input.value = "";
-              }}
-            />
-          </label>
+      <div className={s.head}>
+        <h2 className="text-lg font-semibold">Guest list</h2>
+        <div className={s.headActions}>
           <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={disabled}
+            onClick={() => {
+              setError("");
+              setMessage("");
+              setImporting(true);
+            }}
+          >
+            Import from spreadsheet
+          </button>
+          <button
+            type="button"
             className="btn btn-primary"
-            disabled={pending || !!setupIssue}
+            disabled={disabled}
             onClick={() => openEditor("new")}
           >
             + Add guest
@@ -293,67 +345,74 @@ export function GuestsTable({
         </div>
       </div>
       {guests.length > 0 && (
-      <div className="guest-toolbar">
-        <label className="field">
-          Search
-          <input
-            className="input"
-            type="search"
-            placeholder="Name, WhatsApp number or group"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(0);
-            }}
-          />
-        </label>
-        <label className="field">
-          RSVP
-          <select
-            className="input"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="all">All responses</option>
-            <option value="pending">Awaiting reply</option>
-            <option value="attending">Attending</option>
-            <option value="declined">Can’t attend</option>
-          </select>
-        </label>
-        <label className="field">
-          Invitation
-          <select
-            className="input"
-            value={delivery}
-            onChange={(e) => {
-              setDelivery(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="all">All invitations</option>
-            <option value="unsent">Not marked sent</option>
-            <option value="sent">Marked sent</option>
-          </select>
-        </label>
-        <label className="field">
-          Sort
-          <select
-            className="input"
-            value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="name">Name A–Z</option>
-            <option value="name-desc">Name Z–A</option>
-            <option value="size">Largest groups first</option>
-          </select>
-        </label>
-      </div>
+        <div className={s.toolbar}>
+          <label className={s.search}>
+            <span className="sr-only">Search guests</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+            <input
+              className="input"
+              type="search"
+              placeholder="Search name, number or group"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(0);
+              }}
+            />
+          </label>
+          <div className={s.chips} role="group" aria-label="Filter by reply">
+            {(
+              [
+                ["all", "All"],
+                ["pending", "Awaiting"],
+                ["attending", "Attending"],
+                ["declined", "Can’t attend"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={status === value}
+                onClick={() => {
+                  setStatus(value);
+                  setPage(0);
+                }}
+              >
+                {label} <span>{counts[value]}</span>
+              </button>
+            ))}
+          </div>
+          <label className={s.select}>
+            <span className="sr-only">Filter by invitation</span>
+            <select
+              className="input"
+              value={delivery}
+              onChange={(e) => {
+                setDelivery(e.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="all">Sent and not sent</option>
+              <option value="unsent">Not sent yet</option>
+              <option value="sent">Marked sent</option>
+            </select>
+          </label>
+          <label className={s.select}>
+            <span className="sr-only">Sort</span>
+            <select
+              className="input"
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="name">Name A–Z</option>
+              <option value="name-desc">Name Z–A</option>
+              <option value="size">Largest parties first</option>
+            </select>
+          </label>
+        </div>
       )}
       {message && (
         <p className="notice" role="status">
@@ -368,23 +427,15 @@ export function GuestsTable({
       {visible.length ? (
         <>
           <div className="guest-table-wrap">
-            <table className="guest-table">
+            <table className={`guest-table ${s.table}`}>
               <caption className="sr-only">
                 Guest invitations, RSVP responses and attendance
               </caption>
               <thead>
                 <tr>
-                  {[
-                    "Guest / family",
-                    "WhatsApp",
-                    "Invitation",
-                    "RSVP",
-                    "Invited",
-                    "Attending",
-                    "Actions",
-                  ].map((title) => (
-                    <th scope="col" key={title}>
-                      {title}
+                  {["Guest", "WhatsApp", "Invitation", "Reply", "People", ""].map((title, i) => (
+                    <th scope="col" key={i}>
+                      {title || <span className="sr-only">Actions</span>}
                     </th>
                   ))}
                 </tr>
@@ -394,41 +445,21 @@ export function GuestsTable({
                   <tr key={g.id}>
                     <th scope="row">
                       <span className="guest-name">{g.name}</span>
-                      <span className="guest-subline">
-                        {[
-                          g.side === "bride" ? "Bride" : "Groom",
-                          g.group,
-                          g.table_name && `Table ${g.table_name}`,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
+                      <span className="guest-subline">{details(g)}</span>
                     </th>
                     <td className="whitespace-nowrap">
-                      {g.phone || (
-                        <span className="text-muted">Missing number</span>
-                      )}
+                      {g.phone || <span className={s.missing}>Add a number</span>}
                     </td>
                     <td>
-                      <span
-                        className={
-                          g.invitation_sent_at
-                            ? "text-emerald-800"
-                            : "text-muted"
-                        }
-                      >
-                        {g.invitation_sent_at
-                          ? "Marked sent"
-                          : "Not marked sent"}
-                      </span>
+                      {sentPill(g)}
+                      {privacy(g)}
                     </td>
                     <td>
                       <StatusBadge status={g.rsvp_status} />
                       {attendance(g)}
                     </td>
-                    <td className="guest-count">{g.invited_count}</td>
-                    <td className="guest-count">
-                      {g.rsvp_attending_count ?? "—"}
+                    <td className={s.people}>
+                      {people(g)}
                     </td>
                     <td>{actions(g)}</td>
                   </tr>
@@ -438,49 +469,45 @@ export function GuestsTable({
           </div>
           <div className="guest-mobile-list">
             {visible.map((g) => (
-              <article className="card p-4 space-y-3" key={g.id}>
-                <div className="flex justify-between gap-3">
-                  <h3 className="font-semibold break-words">{g.name}</h3>
+              <article className={s.card} key={g.id}>
+                <div className={s.cardTop}>
+                  <div className="min-w-0">
+                    <h3 className="break-words">{g.name}</h3>
+                    <p className="guest-subline">{details(g)}</p>
+                  </div>
                   <StatusBadge status={g.rsvp_status} />
                 </div>
-                <p className="text-sm text-muted">
-                  {g.phone || "Missing WhatsApp number"}
-                </p>
-                <p className="text-xs text-muted">
-                  {g.invited_count} invited · {g.rsvp_attending_count ?? "—"}{" "}
-                  attending · {arrivedCount(g)} checked in
-                </p>
+                <dl className={s.facts}>
+                  <div><dt>WhatsApp</dt><dd>{g.phone || <span className={s.missing}>Add a number</span>}</dd></div>
+                  <div><dt>People</dt><dd>{people(g)}</dd></div>
+                  <div><dt>Invitation</dt><dd>{sentPill(g)}{privacy(g)}</dd></div>
+                </dl>
                 {attendance(g)}
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-xs">
-                    {g.invitation_sent_at ? "Marked sent" : "Not marked sent"}
-                  </span>
-                  {actions(g)}
-                </div>
+                {actions(g)}
               </article>
             ))}
           </div>
         </>
-      ) : (
+      ) : guests.length ? (
         <div className="card empty-state">
-          <h2>
-            {guests.length ? "No matching guests" : "Add your first guest"}
-          </h2>
-          <p>
-            {guests.length
-              ? "Try another search or filter."
-              : "Start with their name, WhatsApp number and companion allowance."}
-          </p>
-          {!guests.length && (
-            <button
-              type="button"
-              className="btn btn-primary mt-6"
-              disabled={pending || !!setupIssue}
-              onClick={() => openEditor("new")}
-            >
-              Add guest
+          <h2>No guests match</h2>
+          <p>Try another search, or show everyone again.</p>
+          <button type="button" className="btn btn-secondary mt-6" onClick={() => focus({})}>
+            Show all guests
+          </button>
+        </div>
+      ) : (
+        <div className={`card ${s.empty}`}>
+          <h2>Start your guest list</h2>
+          <p>Add guests one by one, or bring in a whole list from Excel, Numbers or Google Sheets.</p>
+          <div className={s.emptyActions}>
+            <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => openEditor("new")}>
+              Add a guest
             </button>
-          )}
+            <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => setImporting(true)}>
+              Import from spreadsheet
+            </button>
+          </div>
         </div>
       )}
       {filtered.length > 25 && (
@@ -523,15 +550,6 @@ export function GuestsTable({
         </div>
       </div>
       )}
-      <details className="text-xs text-muted">
-        <summary className="cursor-pointer">CSV import guide</summary>
-        <p className="mt-2">
-          Required columns: name, side (bride/groom), phone (with country code).
-          Other columns: email, group, invited_count. invited_count is the total
-          including the main guest: 3 means invitee +2. Review the preview
-          before importing. Up to 500 invitations per file.
-        </p>
-      </details>
       {editing && (
         <Dialog
           title={edit ? "Edit guest" : "Add guest"}
@@ -573,6 +591,7 @@ export function GuestsTable({
           slug={slug}
           published={published}
           coupleName={coupleName}
+          qrCheckin={qrCheckin}
           onClose={() => setSharing(null)}
           onEdit={() => {
             openEditor(sharing);
@@ -592,8 +611,8 @@ export function GuestsTable({
           }}
         >
           <p className="mb-5">
-            Remove {removing.name}, their RSVP and reception pass? This cannot
-            be undone.
+            Remove {removing.name} and their RSVP? Their personal link will stop
+            working. This cannot be undone.
           </p>
           {error && (
             <p role="alert" className="notice notice-error mb-4">
@@ -621,55 +640,18 @@ export function GuestsTable({
         </Dialog>
       )}
       {importing && (
-        <Dialog
-          title="Review CSV import"
-          onClose={() => {
-            if (!pending) setImporting(null);
-          }}
-        >
-          <p className="text-sm mb-4">
-            {importing.length} invitations ·{" "}
-            {importing.reduce((n, g) => n + g.invited_count, 0)} people invited.
-            Importing adds new records; it does not update existing guests.
-          </p>
-          <div className="max-h-64 overflow-auto border border-border rounded-lg mb-4">
-            {importing.map((row, index) => (
-              <div key={index} className="p-3 border-b border-border text-sm">
-                <strong>{row.name}</strong> · {row.phone} · {row.invited_count}{" "}
-                invited
-              </div>
-            ))}
-          </div>
-          <p className="text-sm text-muted mb-4">
-            Check for duplicates before continuing.
-          </p>
-          {error && (
-            <p role="alert" className="notice notice-error mb-4">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-3">
-            <button
-              className="btn btn-secondary"
-              disabled={pending}
-              onClick={() => setImporting(null)}
-            >
-              Cancel
-            </button>
-            <button
-              className="btn btn-primary"
-              disabled={pending}
-              onClick={() =>
-                run(
-                  () => importGuests(importing),
-                  `Imported ${importing.length} invitations.`,
-                )
-              }
-            >
-              {pending ? "Importing…" : "Import invitations"}
-            </button>
-          </div>
-        </Dialog>
+        <GuestImport
+          guests={guests}
+          pending={pending}
+          error={error}
+          onClose={() => setImporting(false)}
+          onImport={(rows) =>
+            run(
+              () => importGuests(rows),
+              `Added ${rows.length} ${rows.length === 1 ? "invitation" : "invitations"}. Send them when you are ready.`,
+            )
+          }
+        />
       )}
     </div>
   );

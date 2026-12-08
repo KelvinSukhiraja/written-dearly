@@ -1,7 +1,51 @@
 import type { GuestSide } from "@/lib/supabase/types";
 import { normalizeGuestPhone, validGuestEmail, PHONE_ERROR } from "./contact.ts";
+
+export type CsvGuest = {
+  name: string;
+  side: GuestSide;
+  group: string;
+  phone: string;
+  email: string;
+  invited_count: number;
+};
+
+/** One line of the file, ready to import or with the reasons it cannot be. */
+export type CsvLine = {
+  /** The spreadsheet row number, counting the header as row 1. */
+  row: number;
+  name: string;
+  guest: CsvGuest | null;
+  problems: string[];
+};
+
+/** Columns people often name differently. */
+const ALIASES: Record<string, string> = {
+  "full name": "name",
+  "guest name": "name",
+  "guest": "name",
+  whatsapp: "phone",
+  "whatsapp number": "phone",
+  "phone number": "phone",
+  mobile: "phone",
+  "e-mail": "email",
+  "email address": "email",
+  "invited count": "invited_count",
+  invited: "invited_count",
+  people: "invited_count",
+  seats: "invited_count",
+  "party size": "invited_count",
+};
+
+export const CSV_EXAMPLE = [
+  "name,side,phone,email,group,invited_count",
+  "Amara Lestari,bride,+62 812 3456 7890,amara@example.com,University friends,2",
+  "The Wibowo family,groom,+62 813 2222 1111,,Family,4",
+  "Jonas Hartono,groom,+65 9123 4567,jonas@example.com,Work,1",
+].join("\n");
+
 // RFC 4180 quoting, including commas, doubled quotes and multiline fields.
-export function parseGuestCsv(text: string) {
+function splitCsv(text: string) {
   const rows: string[][] = [];
   let row: string[] = [],
     field = "",
@@ -28,38 +72,71 @@ export function parseGuestCsv(text: string) {
     throw new Error("A quoted field is not closed. Check the CSV file.");
   row.push(field);
   if (row.some((v) => v.trim())) rows.push(row);
-  const headers = (rows.shift() ?? []).map((v) =>
-    v
-      .replace(/^\uFEFF/, "")
-      .trim()
-      .toLowerCase(),
-  );
-  if (!["name", "side", "phone"].every((key) => headers.includes(key)))
-    throw new Error("CSV needs name, side and phone columns.");
+  return rows;
+}
+
+/**
+ * Reads every row and reports each one's problems instead of stopping at the
+ * first. Throws only when the file itself cannot be read (missing columns).
+ */
+export function checkGuestCsv(text: string): CsvLine[] {
+  const rows = splitCsv(text);
+  const headers = (rows.shift() ?? []).map((v) => {
+    const key = v.replace(/^﻿/, "").trim().toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ");
+    return ALIASES[key] ?? key.replace(/ /g, "_");
+  });
+  const missing = ["name", "side", "phone"].filter((key) => !headers.includes(key));
+  if (missing.length)
+    throw new Error(
+      `CSV needs name, side and phone columns. This file is missing: ${missing.join(", ")}.`,
+    );
   return rows.map((cols, index) => {
     const get = (key: string) => cols[headers.indexOf(key)]?.trim() ?? "";
+    const row = index + 2;
+    const problems: string[] = [];
+    const name = get("name");
     const side = get("side").toLowerCase();
-    const count = Number(get("invited_count") || 1);
-    if (
-      !get("name") ||
-      !["bride", "groom"].includes(side) ||
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > 100
-    )
-      throw new Error(
-        `Check the name, side and seat count on row ${index + 2}.`,
-      );
+    const countText = get("invited_count");
+    const count = Number(countText || 1);
+    if (!name) problems.push("Add a name.");
+    else if (name.length > 200) problems.push("Shorten the name to 200 characters or fewer.");
+    if (!["bride", "groom"].includes(side))
+      problems.push(`Side must be “bride” or “groom”${side ? `, not “${get("side")}”` : ""}.`);
+    if (!Number.isInteger(count) || count < 1 || count > 100)
+      problems.push(`People invited must be a whole number from 1 to 100${countText ? `, not “${countText}”` : ""}.`);
     const phone = normalizeGuestPhone(get("phone"));
-    if (!phone) throw new Error(`Row ${index + 2}: ${PHONE_ERROR}`);
-    if (!validGuestEmail(get("email"))) throw new Error(`Row ${index + 2}: enter a valid email address.`);
+    if (!phone) problems.push(get("phone") ? PHONE_ERROR : "Add a WhatsApp number with country code.");
+    const email = get("email");
+    if (!validGuestEmail(email)) problems.push("Enter a valid email address, or leave it empty.");
     return {
-      name: get("name"),
-      side: side as GuestSide,
-      group: get("group"),
-      phone,
-      email: get("email"),
-      invited_count: count,
+      row,
+      name,
+      problems,
+      guest: problems.length
+        ? null
+        : {
+            name,
+            side: side as GuestSide,
+            group: get("group"),
+            phone: phone!,
+            email,
+            invited_count: count,
+          },
     };
+  });
+}
+
+/** Strict version: every row must be valid. */
+export function parseGuestCsv(text: string): CsvGuest[] {
+  return checkGuestCsv(text).map((line) => {
+    if (line.guest) return line.guest;
+    const [first] = line.problems;
+    throw new Error(
+      first === PHONE_ERROR || first.startsWith("Add a WhatsApp")
+        ? `Row ${line.row}: ${PHONE_ERROR}`
+        : first.startsWith("Enter a valid email")
+          ? `Row ${line.row}: enter a valid email address.`
+          : `Check the name, side and seat count on row ${line.row}.`,
+    );
   });
 }
