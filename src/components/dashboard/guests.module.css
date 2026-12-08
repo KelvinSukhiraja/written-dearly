@@ -203,3 +203,10 @@
   .select { flex-basis: 240px; }
   .sent, .unsent { font-size: 15px; }
 }
+
+/* "Import from spreadsheet" becomes "Import list" where two buttons share a phone row. */
+.shortLabel { display: none; }
+@media (max-width: 640px) {
+  .longLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .shortLabel { display: inline; }
+}

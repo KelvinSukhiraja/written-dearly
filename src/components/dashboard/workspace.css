@@ -557,3 +557,17 @@
     animation: none !important;
   }
 }
+
+/* Phones: calmer controls. Buttons, pop-up titles and the editor save bar
+   were sized for desktop and crowded small screens. */
+@media (max-width: 640px) {
+  .workspace .btn { font-size: 15px; padding: 9px 14px 8px; min-height: 40px; }
+  .workspace .guest-actions .btn { font-size: 14px; min-height: 36px; }
+  .workspace .modal { padding: 18px 16px; border-radius: 16px; }
+  .workspace .modal-heading { margin-bottom: 16px; align-items: flex-start; }
+  .workspace .modal-heading h2 { font-size: 21px; line-height: 1.25; }
+  .workspace .modal-heading .btn { min-height: 36px; padding: 6px 12px; }
+  /* Check-in filters stay on one swipeable line. */
+  .workspace .arrival-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  .workspace .arrival-filters .btn { flex: none; font-size: 13.5px; min-height: 36px; padding: 7px 12px 6px; }
+}

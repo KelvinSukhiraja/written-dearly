@@ -178,11 +178,15 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
   .edit-card-actions .btn { flex: 1 1 130px; }
   .edit-card-actions .edit-remove { flex-basis: 100%; margin: 0; }
   .editor-savebar-row p span { display: none; }
-  .workspace .editor-savebar { padding: 10px 12px; }
-  .workspace .editor-savebar-row .btn { padding-inline: 14px; }
+  .workspace .editor-savebar { padding: 8px 10px; gap: 8px; }
+  .workspace .editor-savebar .editor-savebar-row { gap: 10px; }
+  .editor-savebar-row p { min-width: 0; }
+  .editor-savebar-row p strong { font-size: 13px; line-height: 1.2; }
+  .editor-savebar-row > div { gap: 6px; }
+  .workspace .editor-savebar-row .btn { font-size: 13.5px; min-height: 36px; padding: 7px 11px 6px; white-space: nowrap; }
   .workspace .editor-steps .btn { min-width: 0; padding-inline: 12px; }
 }
 @media (max-width: 360px) {
   .editor-savebar-row > div { gap: 6px; }
-  .workspace .editor-savebar-row .btn { padding-inline: 9px; font-size: 16px; }
+  .workspace .editor-savebar-row .btn { padding-inline: 8px; font-size: 12.5px; }
 }

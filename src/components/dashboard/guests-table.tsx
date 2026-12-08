@@ -332,7 +332,8 @@ export function GuestsTable({
               setImporting(true);
             }}
           >
-            Import from spreadsheet
+            <span className={s.longLabel}>Import from spreadsheet</span>
+            <span className={s.shortLabel} aria-hidden="true">Import list</span>
           </button>
           <button
             type="button"

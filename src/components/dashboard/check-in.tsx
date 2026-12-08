@@ -170,7 +170,7 @@ export function CheckInView({ guests }: { guests: Guest[] }) {
           autoComplete="off"
         />
       </label>
-      <div className="flex flex-wrap gap-2" aria-label="Arrival filters">
+      <div className="arrival-filters flex flex-wrap gap-2" aria-label="Arrival filters">
         {[
           ["all", "All guests"],
           ["expected", "Still expected"],
