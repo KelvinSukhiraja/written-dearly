@@ -43,11 +43,12 @@
 .row { display: flex; align-items: center; justify-content: center; gap: .1em; white-space: nowrap; }
 .row > span:not(.sealSpace) { display: block; overflow: hidden; padding: .04em .06em .12em; margin: -.04em 0 -.1em; }
 .row > span > span[data-line] { display: block; }
-.sealSpace { position: relative; display: block; width: .68em; height: .68em; margin: -.1em .07em 0; perspective: 800px; }
+.sealSpace { position: relative; display: block; width: .62em; height: .68em; margin: -.1em .07em 0; perspective: 800px; }
 .sealMove { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
-.seal { display: block; width: 100%; height: 100%; padding: .085em; border-radius: 47% 53% 50% 50% / 52% 47% 53% 48%; background: radial-gradient(circle at 32% 24%, #d3c877 0%, #a69a46 26%, #7d7230 60%, #5a5121 100%); box-shadow: inset .012em .014em .02em #efe7a9aa, inset -.02em -.024em .04em #3b350f99, .02em .05em .09em #22090980; transform: rotate(-12deg) rotateY(-18deg); }
-.sealFace { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 66% 74%, #a1954a, #857933 62%); box-shadow: inset .014em .018em .03em #3b350fb3, inset -.008em -.01em .012em #d9cf8a88; }
-.sealMark { width: 56%; color: #645a25; filter: drop-shadow(1px 1px 0 #d5ca83); }
+.seal { display: block; width: 100%; height: 100%; padding: 6%; border-radius: 50%; background: linear-gradient(125deg, #d9cbb1 2%, #b4a383 17%, #e6d8bb 36%, #9a8b6a 64%, #c9b997 83%, #e5d6b7); box-shadow: inset 1px 1px 2px #fff9df, inset -5px -3px 5px #6b6244, 6px 12px 12px #2b302a29; transform: rotate(-12deg) rotateY(-18deg); }
+.sealFace { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #776c4e; outline: 1px solid #efe3c67a; outline-offset: .013em; border-radius: 50%; background: radial-gradient(ellipse at 30% 20%, #ddd0b27a, transparent 70%); }
+.sealMark { width: 52%; height: auto; color: #5b543d; opacity: .85; filter: drop-shadow(.6px .6px 0 #f3e9cf); }
+.sealFace > span { font: .026em/1 Arial, sans-serif; letter-spacing: .17em; margin-top: .026em; color: #5b543d; }
 .note { display: flex; align-items: center; justify-content: center; gap: 24px 48px; width: min(100%, 780px); color: #f6e9dd; }
 .note p { max-width: 440px; text-wrap: balance; text-shadow: 0 1px 6px #240909b3; }
 .note em { color: var(--wd-blush); font-size: 1.22em; line-height: 1; letter-spacing: .015em; word-spacing: .08em; }

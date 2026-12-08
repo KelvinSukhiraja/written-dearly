@@ -83,7 +83,7 @@ export function CalmLanding() {
             <span className={s.row} aria-hidden="true">
               <span data-drift-right><span data-line>Love</span></span>
               <span className={s.sealSpace}><span className={s.sealMove} data-seal-turn><span className={s.seal} data-wax>
-                <span className={s.sealFace}><BrandLogo variant="mark" className={s.sealMark} /></span>
+                <span className={s.sealFace}><BrandLogo variant="mark" className={s.sealMark} /><span>WITH LOVE</span></span>
               </span></span></span>
               <span data-drift-right><span data-line>of</span></span>
             </span>
