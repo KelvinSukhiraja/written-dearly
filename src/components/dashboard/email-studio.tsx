@@ -1,4 +1,5 @@
 "use client";
+import { usesQrCheckin } from "@/lib/invitations/theme";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { sendInvitationEmail } from "@/app/dashboard/email-actions";
@@ -171,6 +172,8 @@ export function EmailStudio({
                 couple: coupleNames(invitation),
                 date: formatInviteDate(invitation.wedding_date) ?? "",
                 url: "https://example.invalid/invitation-preview",
+                privateLink: preview.private_link === true,
+                qrPass: usesQrCheckin(invitation.theme),
               }).html
             }
             className="w-full h-[55dvh] border-0"

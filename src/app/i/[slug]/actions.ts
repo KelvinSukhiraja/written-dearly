@@ -1,6 +1,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import {
+  canOpen,
+  deviceAccess,
+  DEVICE_COOKIE,
+  DEVICE_PATTERN,
+} from "@/lib/invitations/device";
 import { eventResponseMap } from "@/lib/invitations/event-rsvp";
 import type { EventResponses } from "@/lib/supabase/types";
 export type RsvpResult =
@@ -39,6 +47,13 @@ export async function submitRsvp(
     return { ok: false, error: "Please shorten your message." };
   try {
     const supabase = await createClient();
+    const device = (await cookies()).get(DEVICE_COOKIE)?.value;
+    if (!canOpen(await deviceAccess(supabase, slug, token, device)))
+      return {
+        ok: false,
+        error:
+          "This private invitation is open on its guest's own devices. Please contact the couple if it was meant for you.",
+      };
     const params = {
       p_slug: slug,
       p_token: token,
@@ -146,4 +161,29 @@ export async function submitRsvp(
         "Your response could not be saved. Check your connection and try again.",
     };
   }
+}
+
+/**
+ * The guest taps "Open my invitation": this browser takes one of the link's
+ * places, so it can open the invitation again later.
+ */
+export async function openPrivateInvitation(form: FormData) {
+  const slug = String(form.get("slug") ?? "");
+  const token = String(form.get("token") ?? "");
+  if (!/^[a-z0-9-]{1,100}$/i.test(slug) || !DEVICE_PATTERN.test(token))
+    redirect("/");
+  const jar = await cookies();
+  let device = jar.get(DEVICE_COOKIE)?.value;
+  if (!device || !DEVICE_PATTERN.test(device)) {
+    device = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
+    jar.set(DEVICE_COOKIE, device, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 400,
+    });
+  }
+  await deviceAccess(await createClient(), slug, token, device, true);
+  redirect(`/i/${encodeURIComponent(slug)}?guest=${token}`);
 }

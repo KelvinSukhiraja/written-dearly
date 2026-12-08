@@ -1,4 +1,5 @@
 "use server";
+import { usesQrCheckin } from "@/lib/invitations/theme";
 import { requireInvitation } from "@/lib/dashboard/session";
 import { emailConfigured, deliverEmail } from "@/lib/email/provider";
 import { invitationEmail } from "@/lib/email/template";
@@ -58,6 +59,8 @@ export async function sendInvitationEmail(guestId: string, test = false) {
     name: test ? "A preview for you" : guest.name,
     couple: coupleNames(invitation),
     date: formatInviteDate(invitation.wedding_date) ?? "",
+    privateLink: !test && guest.private_link === true,
+    qrPass: usesQrCheckin(invitation.theme),
     url: test
       ? new URL("/i/" + invitation.slug, origin).href
       : new URL(

@@ -5,6 +5,8 @@ import { InvitationEditor } from "@/components/dashboard/invitation-editor";
 import { GuestsTable } from "@/components/dashboard/guests-table";
 import { CheckInView } from "@/components/dashboard/check-in";
 import { Sidebar } from "@/components/dashboard/sidebar";
+import { PrivateInvitation } from "@/components/invitation/private-invitation";
+import { InvitePreview } from "./invite-preview";
 import { GuestSections } from "@/components/dashboard/guest-sections";
 import { parseInvitationTheme } from "@/lib/invitations/theme";
 import { dearlyDisplay } from "@/lib/fonts";
@@ -35,6 +37,15 @@ export default async function Review({
         preview
       />
     );
+  if (view === "private-open" || view === "private-full")
+    return (
+      <PrivateInvitation
+        state={view === "private-open" ? "unclaimed" : "full"}
+        names={["Amelia", "James"]}
+        slug={sampleInvitation.slug}
+        token={"1".repeat(64)}
+      />
+    );
   if (view === "invitation")
     return <ClassicInvitation invitation={sampleInvitation} preview />;
   return (
@@ -55,6 +66,9 @@ export default async function Review({
                   ? "Check-in"
                   : "Your invitation"}
             </h1>
+          )}
+          {view === "invite" && (
+            <InvitePreview />
           )}
           {view === "loading" ? <WorkspaceLoading /> : view === "home" ? (
             <DashboardHome

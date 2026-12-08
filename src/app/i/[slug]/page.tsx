@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { PrivateInvitation } from "@/components/invitation/private-invitation";
+import { deviceAccess, DEVICE_COOKIE } from "@/lib/invitations/device";
 import { PageReveal } from "@/components/motion/page-reveal";
 import { InvitationTemplate } from "@/components/templates";
 import { coupleNames } from "@/lib/invitations/display";
@@ -71,6 +74,25 @@ export default async function PublicInvitationPage({
   if (token) {
     if (!/^[a-f0-9]{64}$/.test(token)) notFound();
     const supabase = await createClient();
+    // A private link opens only on the devices that claimed it.
+    const access = await deviceAccess(
+      supabase,
+      slug,
+      token,
+      (await cookies()).get(DEVICE_COOKIE)?.value,
+    );
+    if (!access) notFound();
+    if (access === "unclaimed" || access === "full")
+      return (
+        <PrivateInvitation
+          state={access}
+          names={[loaded.invitation.bride_name, loaded.invitation.groom_name]
+            .map((name) => name?.trim())
+            .filter((name): name is string => !!name)}
+          slug={slug}
+          token={token}
+        />
+      );
     const { data, error } = await supabase.rpc("guest_context", {
       p_slug: slug,
       p_token: token,

@@ -165,6 +165,44 @@ export async function markInvitationSent(
   return { ok: true, guest: data as Guest };
 }
 
+/**
+ * Turns a guest's private invitation on or off, or (unlock) lets it be opened
+ * again on new devices. Replies are kept either way.
+ */
+export async function setInvitationPrivacy(
+  id: string,
+  expectedVersion: number,
+  change: { private: boolean } | { unlock: true },
+) {
+  const { supabase, invitation } = await requireInvitation();
+  if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0)
+    return { ok: false, error: "Refresh this guest before changing their link." };
+  const { data, error } = await supabase
+    .from("guests")
+    .update({
+      ...("unlock" in change
+        ? { device_keys: [] }
+        : { private_link: change.private === true }),
+      version: expectedVersion + 1,
+    })
+    .eq("id", id)
+    .eq("invitation_id", invitation.id)
+    .eq("version", expectedVersion)
+    .select("*")
+    .maybeSingle();
+  if (error || !data)
+    return {
+      ok: false,
+      error: error
+        ? /private_link|device_keys/.test(error.message ?? "") || error.code === "42703"
+          ? "Private invitations need a database update before they can be used."
+          : guestDatabaseError(error)
+        : "This guest changed in another session. Refresh before trying again.",
+    };
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, guest: data as Guest };
+}
+
 export async function confirmArrival(
   id: string,
   expectedVersion: number,

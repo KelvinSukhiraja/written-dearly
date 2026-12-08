@@ -99,4 +99,7 @@ export const sampleGuests: Guest[] = [
   checked_in_count: i === 2 ? 2 : 0,
   extra_seats: 0,
   version: 0,
+  // The family's link is private and has been opened on two of its four devices.
+  private_link: i === 0,
+  device_keys: i === 0 ? ["a".repeat(64), "b".repeat(64)] : [],
 }));

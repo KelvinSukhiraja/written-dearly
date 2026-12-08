@@ -53,6 +53,10 @@ export type Guest = {
   version: number;
   invitation_sent_at?: string | null;
   event_responses?: EventResponses;
+  /** Opens only on as many devices as people invited. Absent before the database update. */
+  private_link?: boolean;
+  /** Hashes of the devices that have opened a private link. */
+  device_keys?: string[];
 };
 
 export type GuestContext = Pick<
