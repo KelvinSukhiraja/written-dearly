@@ -5,9 +5,9 @@ import s from "./sidebar.module.css";
 
 const sections = [
   ["/dashboard/guests", "Guest list"],
-  ["/dashboard/seating", "Seating"],
-  ["/dashboard/messages", "Messages"],
+  ["/dashboard/messages", "Wishes"],
   ["/dashboard/emails", "Email"],
+  ["/dashboard/seating", "Seating"],
 ] as const;
 
 /** Everything about guests lives together, one tab each. */
@@ -16,7 +16,10 @@ export function GuestSections() {
   return (
     <nav aria-label="Guests" className={s.sections}>
       {sections.map(([href, label]) => (
-        <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
+        <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>
+          {label}
+          {href === "/dashboard/seating" && <span className={s.soon}>Soon</span>}
+        </Link>
       ))}
     </nav>
   );

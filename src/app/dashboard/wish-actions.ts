@@ -17,7 +17,7 @@ export async function setWishHidden(id: string, hidden: boolean) {
       ok: false as const,
       error: "This wish could not be updated. Please reload and try again.",
     };
-  revalidatePath("/dashboard/invitation");
+  revalidatePath("/dashboard/messages");
   revalidatePath(`/i/${invitation.slug}`);
   revalidatePath(`/preview/${invitation.slug}`);
   return { ok: true as const };
