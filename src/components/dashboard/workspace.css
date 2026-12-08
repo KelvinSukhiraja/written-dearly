@@ -133,8 +133,8 @@
   box-shadow: 0 1px 5px #452f2e10;
 }
 .workspace .editor-savebar {
-  background: #fffffff5;
-  backdrop-filter: blur(12px);
+  /* Solid instead of a blur: a blur behind a fixed bar is redrawn on every scroll frame. */
+  background: #fffefc;
   border-radius: 12px;
   box-shadow: 0 -4px 24px #452f2e06;
 }
@@ -144,8 +144,7 @@
   padding: clamp(20px, 4vw, 32px);
 }
 .workspace .modal::backdrop {
-  background: #2b1d1c88;
-  backdrop-filter: blur(5px);
+  background: #2b1d1caa;
 }
 .workspace .modal-heading h2 {
   font:

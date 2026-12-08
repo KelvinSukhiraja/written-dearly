@@ -197,7 +197,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .empty-state { padding:50px 24px; text-align:center; color:var(--muted); }
 .empty-state h2 { font-size:28px; color:var(--foreground); margin-bottom:10px; }
 .modal { border:1px solid var(--border); border-radius:20px; padding:28px; width:min(680px,calc(100vw - 24px)); max-height:90dvh; margin:auto; background:var(--background); color:var(--foreground); }
-.modal::backdrop { background:#20281dcc; backdrop-filter:blur(4px); }
+.modal::backdrop { background:#20281dcc; }
 .modal-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:16px; }
 .modal-heading h2 { font-size:30px; }
 .studio-hero { border-radius:20px; background:linear-gradient(110deg,#eaeadd,#f4efe5); padding:clamp(24px,4vw,48px); position:relative; overflow:hidden; }

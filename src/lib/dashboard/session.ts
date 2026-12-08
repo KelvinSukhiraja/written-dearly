@@ -1,8 +1,12 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Guest, Invitation, Profile } from "@/lib/supabase/types";
 
-export async function requireCouple() {
+// Wrapped in React `cache` so the layout, the page and getGuests share one
+// answer while a page is drawn, instead of each asking the database again.
+// The memory lasts for a single request only, so saved changes are never stale.
+export const requireCouple = cache(async function requireCouple() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -39,9 +43,9 @@ export async function requireCouple() {
   }
 
   return { supabase, user, profile };
-}
+});
 
-export async function requireInvitation() {
+export const requireInvitation = cache(async function requireInvitation() {
   const ctx = await requireCouple();
   const { supabase, user } = ctx;
 
@@ -85,7 +89,7 @@ export async function requireInvitation() {
   }
 
   return { ...ctx, invitation: created as Invitation };
-}
+});
 
 export async function getGuests(invitationId: string) {
   const { supabase } = await requireCouple();
