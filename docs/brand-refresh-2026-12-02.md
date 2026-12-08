@@ -108,3 +108,24 @@ The owner disliked the burgundy sidebar, and "Additional tools" most of all. It 
 - "Additional tools" is gone. Seating, messages and email are tabs on Guests (`guest-sections.tsx`); their addresses are unchanged. Their page titles are now plain.
 - The sidebar is drawn at full size although the workspace is zoomed to 70%, so it is 236px wide.
 - Phones: names in the header, five sections in the bottom bar, and sign out at the end of Settings. The "More" menu is gone.
+
+## Embossed page is the homepage — 7 December 2026
+
+At the owner's request, `src/lib/landing-hero.ts` is now "embossed". The lilies page is kept; set "blooms" to return to it. The beach photograph now loads straight away, as Next.js recommended.
+
+## Olive sidebar — 7 December 2026
+
+The owner still disliked the paper sidebar and chose the recommended direction: a deep olive panel, the colour of the landing page's footer and curtains. The couple's names and date sit at the top in the editorial serif (the burgundy arch is gone); the links are cream with icons, and the current section is a cream pill. The phone header and tab bar use the same olive.
+
+## 8 December 2026 — Wishes, seating, QR choice and guest flow
+
+- **Wishes:** one Wishes tab (replaces Messages) shows public wishes with Show/Hide, plus older private RSVP messages. The duplicate box in the Invitation editor is gone.
+- **Seating:** marked "Soon" in the Guests tabs; the page is a friendly coming-soon card.
+- **QR check-in choice:** stored as `theme.checkin` (`"qr" | "none" | ""`), so no database change. Asked on Home until answered; changeable in Settings, on the Check-in page and in the editor (Publish & RSVP → Check-in). When off: no pass on invitations (classic and coastal), no pass wording in emails, no Wedding-day QR tab in the Invite window, no Check-in nav item or checked-in metric. An editor opened before the choice keeps the saved choice (`mergeInvitationTheme`).
+- **Guest import:** a two-step window. Step 1 gives a downloadable example, a column table in plain words, and a file picker or drop zone. Step 2 checks every row (`checkGuestCsv`), lists rows that will be left out with reasons, flags possible duplicates by WhatsApp number (skipped by default) and imports the rest. Common column names such as "Full name", "WhatsApp" and "people" are accepted. `parseGuestCsv` keeps its strict behaviour for existing callers and tests.
+- **Guests page:** progress strip (Add guests → Send invitations → Collect replies) with shortcuts to the not-sent and awaiting lists; a one-line toolbar with search, reply chips with counts, a sent filter and sort; rows with Sent / Not sent yet pills, people invited and coming, and Send / Edit buttons; a two-way empty state.
+- **Invite window:** three numbered steps: who can open it, check the message (with restore), send it; then mark as sent. The Business API sits behind an "Advanced" link.
+- **QR choice at publish (follow-up):** the editor's Publish & RSVP step now asks "How will guests arrive?" with the same two cards, listed as a third item to finish before publishing. The publish switch stays locked until a choice is made, and the server refuses a first publish without one. Invitations already live are not blocked. The old Check-in toggle in that step is gone. Home still shows the question until it is answered; Settings can change it later.
+- **Import window size:** the Import guests window is wider and taller on desktop (`Dialog` takes an optional `className`).
+- **QR choice, final placement:** asked once, in the Publish step (required for a first publish). Home no longer shows a question card. Until the couple decides, Home's last step reads "Choose QR check-in or a simple RSVP when you publish" and links to the Publish step, and the checked-in figures are hidden. Settings and the Check-in page can change it later. Invitations published before this existed count as QR on, and Settings now shows them that way.
+- **Speed:** `requireCouple` and `requireInvitation` are wrapped in React `cache`, so a dashboard page asks for the user, profile and invitation once per request instead of up to three times. Home goes from about 10 database calls in a row to about 4. The Guests page loads the list and runs its setup check at the same time. All `backdrop-filter` blurs (editor save bar, pop-up backdrops) are replaced with solid colours to keep scrolling smooth.
