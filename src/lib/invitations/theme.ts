@@ -45,6 +45,8 @@ export type InvitationTheme = {
   rsvp_deadline: string;
   wishes_enabled: boolean;
   public_wishes_visible: boolean;
+  /** QR check-in at the venue. "" means the couple has not chosen yet (treated as on). */
+  checkin: "qr" | "none" | "";
   dress_code: {
     enabled: boolean;
     title: string;
@@ -149,6 +151,7 @@ export function parseInvitationTheme(
         : "",
     wishes_enabled: s.wishes_enabled !== false,
     public_wishes_visible: s.public_wishes_visible !== false,
+    checkin: s.checkin === "qr" || s.checkin === "none" ? s.checkin : "",
     dress_code: {
       colors: parseDressColours(dress.colors),
       enabled:
@@ -207,5 +210,12 @@ export function mergeInvitationTheme(
     ...incoming,
     dress_code: { ...obj(current?.dress_code), ...obj(incoming.dress_code) },
     footer: { ...obj(current?.footer), ...obj(incoming.footer) },
+    // An editor opened before the couple chose keeps their later choice.
+    checkin: incoming.checkin || current?.checkin,
   });
+}
+
+/** QR passes and venue check-in are on unless the couple chose to go without. */
+export function usesQrCheckin(theme: { checkin?: string } | null | undefined) {
+  return theme?.checkin !== "none";
 }

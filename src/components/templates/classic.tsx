@@ -9,7 +9,7 @@ import {
   formatInviteDate,
 } from "@/lib/invitations/display";
 import { coverFraming } from "@/lib/invitations/cover";
-import { parseInvitationTheme } from "@/lib/invitations/theme";
+import { parseInvitationTheme, usesQrCheckin } from "@/lib/invitations/theme";
 import type { Invitation } from "@/lib/supabase/types";
 import type { GuestContext } from "@/lib/supabase/types";
 import { ReceptionPass } from "./reception-pass";
@@ -356,6 +356,7 @@ export function ClassicInvitation({
             </div>
           </section>
           {guest &&
+            usesQrCheckin(theme) &&
             guest.rsvp_status === "attending" &&
             guest.checkin_token && (
               <section className="section pass-section" id="reception-pass">

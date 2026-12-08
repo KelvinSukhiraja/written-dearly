@@ -1,0 +1,100 @@
+.card {
+  border: 1px solid color-mix(in srgb, var(--wd-mauve) 30%, transparent);
+  border-radius: 18px;
+  background: #fffdf9;
+  padding: 22px;
+  margin-top: 24px;
+}
+.heading {
+  font-family: var(--font-display, Georgia), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  font-size: 22px;
+  color: var(--wd-oxblood);
+}
+.intro {
+  margin-top: 6px;
+  color: var(--wd-mauve-deep);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.options {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.option {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--wd-mauve) 35%, transparent);
+  border-radius: 14px;
+  padding: 16px;
+  background: transparent;
+  color: var(--wd-ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.option:hover:not(:disabled) {
+  border-color: var(--wd-oxblood);
+}
+.option:focus-visible {
+  outline: 2px solid var(--wd-oxblood);
+  outline-offset: 2px;
+}
+.option[aria-checked="true"] {
+  border-color: var(--wd-oxblood);
+  background: color-mix(in srgb, var(--wd-blush) 22%, transparent);
+}
+.option:disabled {
+  cursor: progress;
+}
+.option strong {
+  display: block;
+  font-size: 15px;
+}
+.text {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--wd-mauve-deep);
+}
+.dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 1.5px solid var(--wd-mauve);
+  border-radius: 50%;
+}
+.option[aria-checked="true"] .dot {
+  border-color: var(--wd-oxblood);
+  box-shadow: inset 0 0 0 4px #fffdf9;
+  background: var(--wd-oxblood);
+}
+.status {
+  min-height: 1.5em;
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: var(--wd-mauve-deep);
+}
+
+@media (min-width: 640px) {
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The dashboard renders at 70% from 1024px, so desktop text is set larger. */
+@media (min-width: 1024px) {
+  .card { padding: 30px; }
+  .heading { font-size: 30px; }
+  .intro { font-size: 18px; }
+  .option { padding: 22px; }
+  .option strong { font-size: 19px; }
+  .text { font-size: 17px; }
+  .status { font-size: 17px; }
+  .dot { width: 22px; height: 22px; }
+}

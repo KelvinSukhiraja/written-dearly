@@ -19,7 +19,7 @@ import {
 } from "./coastal-motion";
 import type { GuestContext, Invitation } from "@/lib/supabase/types";
 import { coverFraming } from "@/lib/invitations/cover";
-import { parseInvitationTheme } from "@/lib/invitations/theme";
+import { parseInvitationTheme, usesQrCheckin } from "@/lib/invitations/theme";
 import { formatInviteDate } from "@/lib/invitations/display";
 import { ClassicCountdown } from "./classic-countdown";
 import { ClassicRsvp } from "./classic-rsvp";
@@ -762,7 +762,7 @@ export function CoastalInvitation({
               <YouTubeMusic url={theme.youtube_url} title={theme.music_title} />
             </section>
           )}
-          {guest?.rsvp_status === "attending" && guest.checkin_token && (
+          {usesQrCheckin(theme) && guest?.rsvp_status === "attending" && guest.checkin_token && (
             <section
               className="coastal-pass-section"
               id="reception-pass"

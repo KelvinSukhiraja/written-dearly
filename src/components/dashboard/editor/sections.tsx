@@ -4,6 +4,7 @@ import { YouTubeMusic } from "@/components/templates/youtube-music";
 import type { InvitationTheme } from "@/lib/invitations/theme";
 import { youtubeVideoId } from "@/lib/invitations/youtube";
 import { CoastalPaletteEditor } from "../coastal-settings";
+import { CheckinOptions } from "../checkin-choice";
 import { Field, Group, Icon, Toggle } from "./controls";
 
 type Props = {
@@ -182,23 +183,47 @@ export function PublishSection({
           [
             ["Both names", hasNames],
             ["Wedding date", hasDate],
+            ["How guests arrive", theme.checkin !== ""],
           ] as const
         ).map(([label, done]) => (
           <li key={label}>
             {done ? <Icon name="check" /> : <span aria-hidden="true" />}
             {label}
-            {!done && (
+            {!done && label !== "How guests arrive" && (
               <button type="button" className="edit-link" onClick={onFix}>
                 Add under Cover
               </button>
             )}
+            {!done && label === "How guests arrive" && (
+              <a className="edit-link" href="#guest-arrival">
+                Choose below
+              </a>
+            )}
           </li>
         ))}
       </ul>
+      <section className="edit-group" id="guest-arrival" aria-labelledby="guest-arrival-title">
+        <h3 id="guest-arrival-title">How will guests arrive?</h3>
+        <p className="edit-hint">
+          Choose before you publish. With QR check-in, the pass appears on the
+          invitation and in emails once a guest accepts. You can change this
+          later.
+        </p>
+        <CheckinOptions
+          value={theme.checkin}
+          onChange={(v) => setting("checkin", v)}
+          labelledBy="guest-arrival-title"
+        />
+      </section>
       <Toggle
         label="Make invitation available to guests"
-        hint="Takes effect when you save. Guests need their personal link, from the Guests page, to reply."
+        hint={
+          !published && theme.checkin === ""
+            ? "Choose how guests will arrive above, then you can publish."
+            : "Takes effect when you save. Guests need their personal link, from the Guests page, to reply."
+        }
         checked={published}
+        disabled={!published && theme.checkin === ""}
         onChange={onPublished}
       />
       <Group title="Replies">

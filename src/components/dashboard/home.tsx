@@ -2,7 +2,7 @@ import { ArrowIcon } from "@/components/arrow-icon";
 import Link from "next/link";
 import type { Invitation, Guest } from "@/lib/supabase/types";
 import { guestSummary } from "@/lib/guests/summary";
-import { parseInvitationTheme } from "@/lib/invitations/theme";
+import { parseInvitationTheme, usesQrCheckin } from "@/lib/invitations/theme";
 import { DaysToGo } from "./days-to-go";
 
 export function DashboardHome({
@@ -14,6 +14,9 @@ export function DashboardHome({
 }) {
   const summary = guestSummary(guests);
   const theme = parseInvitationTheme(invitation.theme);
+  const qr = usesQrCheckin(theme);
+  // New couples answer this in the Publish step; until then the last step points there.
+  const undecided = theme.checkin === "" && !invitation.published;
   const detailsReady = !!(
     invitation.bride_name &&
     invitation.groom_name &&
@@ -69,12 +72,26 @@ export function DashboardHome({
       done:
         invitation.published && guests.some((g) => !!g.invitation_sent_at),
     },
-    {
-      title: "Welcome guests",
-      text: "Share QR passes, scan and confirm arrivals.",
-      href: "/dashboard/check-in",
-      done: summary.arrived > 0,
-    },
+    undecided
+      ? {
+          title: "Welcome guests",
+          text: "Choose QR check-in or a simple RSVP when you publish.",
+          href: "/dashboard/invitation?section=publish",
+          done: false,
+        }
+      : qr
+      ? {
+          title: "Welcome guests",
+          text: "Share QR passes, scan and confirm arrivals.",
+          href: "/dashboard/check-in",
+          done: summary.arrived > 0,
+        }
+      : {
+          title: "Gather replies",
+          text: "Follow RSVPs and wishes as they arrive.",
+          href: "/dashboard/guests",
+          done: guests.length > 0 && summary.pending === 0,
+        },
   ];
   const current = steps.findIndex((step) => !step.done);
   const replied = guests.length - summary.pending;
@@ -145,12 +162,12 @@ export function DashboardHome({
             Manage guests
           </Link>
         </div>
-        <dl className="workspace-metrics grid grid-cols-2 sm:grid-cols-4">
+        <dl className={`workspace-metrics grid grid-cols-2 ${qr && !undecided ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
           {[
             ["People invited", summary.reserved],
             ["People attending", summary.confirmed],
             ["Invitations awaiting reply", summary.pending],
-            ["People checked in", summary.arrived],
+            ...(qr && !undecided ? [["People checked in", summary.arrived]] : []),
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-xs text-muted">{label}</dt>
@@ -183,12 +200,12 @@ export function DashboardHome({
           </p>
         )}
       </section>
-      <div className="home-footer">
+      {qr && !undecided && <div className="home-footer">
         <p>Wedding day? Scan a pass or find someone by name.</p>
         <Link className="btn btn-secondary" href="/dashboard/check-in">
           Open check-in <ArrowIcon />
         </Link>
-      </div>
+      </div>}
     </div>
   );
 }

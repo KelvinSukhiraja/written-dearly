@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/page-header";
 import { SignOut } from "@/components/dashboard/sidebar";
 import { SettingsForm } from "@/components/dashboard/settings-form";
 import { requireInvitation } from "@/lib/dashboard/session";
+import { CheckinChoice } from "@/components/dashboard/checkin-choice";
+import { parseInvitationTheme } from "@/lib/invitations/theme";
 
 export default async function SettingsPage() {
   const { profile, invitation } = await requireInvitation();
@@ -17,12 +19,21 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Settings"
-        description="Your account details and the address of your invitation."
+        description="Your account, the address of your invitation and how guests arrive on the day."
       />
       <SettingsForm
         profile={profile}
         invitation={invitation}
         publicUrl={publicUrl}
+      />
+      <CheckinChoice
+        current={
+          // Invitations published before this choice existed already use QR.
+          parseInvitationTheme(invitation.theme).checkin ||
+          (invitation.published ? "qr" : "")
+        }
+        heading="QR check-in at the venue"
+        intro="Choose whether guests receive a QR pass to show at the door. You can change this any time."
       />
       {/* On larger screens this sits in the sidebar. */}
       <SignOut className="-ml-4 lg:hidden" />

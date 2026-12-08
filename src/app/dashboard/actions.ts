@@ -149,6 +149,17 @@ export async function updateInvitation(
           "Per-event RSVP needs its database update before it can be enabled.",
       };
   }
+  // Asked once, when first publishing. Invitations already live keep working.
+  if (
+    formData.get("published") === "on" &&
+    !invitation.published &&
+    !theme.checkin
+  )
+    return {
+      ok: false,
+      error:
+        "Choose how guests will arrive (with or without QR check-in) before publishing.",
+    };
   if (
     formData.get("published") === "on" &&
     (!asString(formData.get("bride_name")) ||
@@ -181,6 +192,22 @@ export async function updateInvitation(
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/invitation");
+  revalidatePath(`/i/${invitation.slug}`);
+  return { ok: true };
+}
+
+/** QR check-in at the venue: "qr" turns passes and scanning on, "none" hides them. */
+export async function setCheckinMode(mode: "qr" | "none"): Promise<ActionResult> {
+  if (mode !== "qr" && mode !== "none")
+    return { ok: false, error: "Please choose an option." };
+  const { supabase, invitation } = await requireInvitation();
+  const { error } = await supabase
+    .from("invitations")
+    .update({ theme: mergeInvitationTheme(invitation.theme, { checkin: mode }) })
+    .eq("id", invitation.id);
+  if (error)
+    return { ok: false, error: "Your choice could not be saved. Please try again." };
+  revalidatePath("/dashboard", "layout");
   revalidatePath(`/i/${invitation.slug}`);
   return { ok: true };
 }
