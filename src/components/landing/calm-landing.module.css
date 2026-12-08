@@ -45,10 +45,11 @@
 .row > span > span[data-line] { display: block; }
 .sealSpace { position: relative; display: block; width: .62em; height: .68em; margin: -.1em .07em 0; perspective: 800px; }
 .sealMove { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
-.seal { display: block; width: 100%; height: 100%; padding: 6%; border-radius: 50%; background: linear-gradient(125deg, #d9cbb1 2%, #b4a383 17%, #e6d8bb 36%, #9a8b6a 64%, #c9b997 83%, #e5d6b7); box-shadow: inset 1px 1px 2px #fff9df, inset -5px -3px 5px #6b6244, 6px 12px 12px #2b302a29; transform: rotate(-12deg) rotateY(-18deg); }
-.sealFace { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #776c4e; outline: 1px solid #efe3c67a; outline-offset: .013em; border-radius: 50%; background: radial-gradient(ellipse at 30% 20%, #ddd0b27a, transparent 70%); }
-.sealMark { width: 52%; height: auto; color: #5b543d; opacity: .85; filter: drop-shadow(.6px .6px 0 #f3e9cf); }
-.sealFace > span { font: .026em/1 Arial, sans-serif; letter-spacing: .17em; margin-top: .026em; color: #5b543d; }
+.seal { display: block; width: 100%; height: 100%; padding: 9px; border-radius: 50%; background: linear-gradient(125deg, #d9cbb1 2%, #b4a383 17%, #e6d8bb 36%, #9a8b6a 64%, #c9b997 83%, #e5d6b7); box-shadow: inset 1px 1px 2px #fff9df, inset -5px -3px 5px #6b6244, 6px 12px 12px #2b302a29; transform: rotate(-12deg) rotateY(-18deg); }
+.sealFace { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #776c4e; outline: 1px solid #efe3c67a; outline-offset: 3px; border-radius: 50%; background: radial-gradient(ellipse at 30% 20%, #ddd0b27a, transparent 70%); }
+/* The same finish the monogram image had: its ink colour, multiplied into the metal at 80%. */
+.sealMark { width: 60%; height: auto; color: #4a1b19; mix-blend-mode: multiply; opacity: .8; }
+.sealFace > span { font: 6px/1 Arial, sans-serif; letter-spacing: .17em; margin-top: 6px; color: #5b543d; }
 .note { display: flex; align-items: center; justify-content: center; gap: 24px 48px; width: min(100%, 780px); color: #f6e9dd; }
 .note p { max-width: 440px; text-wrap: balance; text-shadow: 0 1px 6px #240909b3; }
 .note em { color: var(--wd-blush); font-size: 1.22em; line-height: 1; letter-spacing: .015em; word-spacing: .08em; }
@@ -89,6 +90,9 @@
   .phone { --tall: min(62svh, 78vw); right: 6%; top: 57%; }
 }
 @media (max-width: 700px) {
+  .seal { padding: 5px; }
+  .sealFace { outline-offset: 1px; }
+  .sealFace > span { font-size: 3px; letter-spacing: .08em; margin-top: 3px; }
   .header { grid-template-columns: auto 1fr; height: 76px; }
   .header > a:first-child { display: none; }
   .header > a:last-child { justify-self: end; }
