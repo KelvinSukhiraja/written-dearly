@@ -6,4 +6,4 @@ export type LandingHero = "blooms" | "embossed";
  *   "embossed" embossed tulip hero in the original serif, then calm cream sections
  * Compare them in development at /dev/hero.
  */
-export const landingHero: LandingHero = "blooms";
+export const landingHero: LandingHero = "embossed";

@@ -32,11 +32,11 @@ function Icon({ name }: { name: keyof typeof icons }) {
   );
 }
 
-function Navigation({ className }: { className: string }) {
+function Navigation({ className, checkin }: { className: string; checkin: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main navigation" className={className}>
-      {items.map(({ href, label, icon, also }) => (
+      {items.filter((item) => checkin || item.href !== "/dashboard/check-in").map(({ href, label, icon, also }) => (
         <Link
           key={href}
           href={href}
@@ -58,15 +58,14 @@ export function SignOut({ className }: { className?: string }) {
   );
 }
 
-/** The couple's names above an embossed doorway, sized so the longer one fits. */
-function Plaque({ names, date }: { names: string[]; date?: string | null }) {
-  const longest = Math.max(...names.map((name) => name.length), 1);
+/** The couple's names and wedding date, set in the editorial serif. */
+function Couple({ names, date }: { names: string[]; date?: string | null }) {
   const day = date
     ? new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
   return (
-    <div className={s.plaque}>
-      <p style={{ fontSize: Math.max(17, Math.min(34, 310 / longest)) }}>
+    <div className={s.couple}>
+      <p>
         {names.map((name, i) => (
           <span key={i}>{i > 0 && <i>&amp; </i>}{name}</span>
         ))}
@@ -76,7 +75,7 @@ function Plaque({ names, date }: { names: string[]; date?: string | null }) {
   );
 }
 
-export function Sidebar({ names, date }: { names: string[]; date?: string | null }) {
+export function Sidebar({ names, date, checkin = true }: { names: string[]; date?: string | null; checkin?: boolean }) {
   const fonts = `${editorialSerif.variable} ${editorialItalic.variable}`;
   return (
     <>
@@ -85,11 +84,11 @@ export function Sidebar({ names, date }: { names: string[]; date?: string | null
         <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
         <p>{names.join(" & ")}</p>
       </header>
-      <Navigation className={s.tabbar} />
+      <Navigation className={s.tabbar} checkin={checkin} />
       <aside className={`${fonts} ${s.sidebar}`}>
         <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
-        <Plaque names={names} date={date} />
-        <Navigation className={s.list} />
+        <Couple names={names} date={date} />
+        <Navigation className={s.list} checkin={checkin} />
         <SignOut className={s.foot} />
       </aside>
     </>

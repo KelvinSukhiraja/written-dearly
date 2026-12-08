@@ -98,7 +98,7 @@ export function CalmLanding() {
         <section className={s.room} aria-labelledby="room-title">
           <div className={s.view} data-room>
             <div className={s.shore} data-shore>
-              <Image src="/landing-index/shoreline.webp" alt="A couple standing together in the shallow waves of a quiet beach" width={1333} height={2000} sizes="(max-width: 700px) 180vw, 100vw" quality={75} />
+              <Image src="/landing-index/shoreline.webp" alt="A couple standing together in the shallow waves of a quiet beach" width={1333} height={2000} sizes="(max-width: 700px) 180vw, 100vw" quality={75} loading="eager" />
             </div>
             <div className={s.words} data-words>
               <h2 id="room-title">Your digital invitation, written dearly.</h2>

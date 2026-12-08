@@ -1,6 +1,7 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { dearlyDisplay } from "@/lib/fonts";
 import { requireInvitation } from "@/lib/dashboard/session";
+import { usesQrCheckin } from "@/lib/invitations/theme";
 import "@/components/dashboard/workspace.css";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function DashboardLayout({
       <Sidebar
         names={couple.length ? couple : [profile.name]}
         date={invitation.wedding_date}
+        checkin={usesQrCheckin(invitation.theme)}
       />
       <div className="workspace-main">
         <main
