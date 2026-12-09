@@ -16,14 +16,19 @@ export async function GET(request: Request) {
   const next = getSafeRedirectPath(searchParams.get("next"));
 
   if (!isSupabaseConfigured() || !code) {
-    return NextResponse.redirect(`${origin}/login?error=auth`);
+    return NextResponse.redirect(
+      next === "/reset-password" ? `${origin}/forgot-password?error=expired` : `${origin}/login?error=auth`,
+    );
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return NextResponse.redirect(`${origin}/login?error=auth`);
+    // A reset link that no longer works goes back to the reset form with an explanation.
+    return NextResponse.redirect(
+      next === "/reset-password" ? `${origin}/forgot-password?error=expired` : `${origin}/login?error=auth`,
+    );
   }
 
   return NextResponse.redirect(`${origin}${next}`);

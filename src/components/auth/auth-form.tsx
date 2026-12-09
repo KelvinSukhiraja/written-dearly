@@ -72,7 +72,10 @@ export function AuthForm({
           <input {...bind("email")} type="email" autoComplete="email" />
         </div>
         <div className={styles.field}>
-          <label htmlFor="password">Password</label>
+          <div className={styles.labelRow}>
+            <label htmlFor="password">Password</label>
+            {signup ? null : <Link href="/forgot-password" className={styles.forgot}>Forgot password?</Link>}
+          </div>
           <div className={styles.password}>
             <input
               {...bind("password")}

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireInvitation } from "@/lib/dashboard/session";
@@ -81,6 +82,62 @@ export async function signIn(
   redirect(
     next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard",
   );
+}
+
+/**
+ * Sends a password reset link. The reply is the same whether or not the email
+ * has an account, so the form never reveals who has signed up.
+ */
+export async function requestPasswordReset(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const email = asString(formData.get("email"));
+  if (!email) return { ok: false, error: "Please enter your email." };
+
+  const head = await headers();
+  const host = head.get("x-forwarded-host") ?? head.get("host");
+  const proto = head.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${proto}://${host}/auth/callback?next=/reset-password`,
+  });
+
+  if (error?.status === 429) {
+    return { ok: false, error: "Too many reset emails have been sent. Please wait a few minutes and try again." };
+  }
+  if (error && error.status && error.status >= 500) {
+    return { ok: false, error: "We couldn't send the email just now. Please try again in a moment." };
+  }
+  return { ok: true };
+}
+
+/** Sets a new password for the person who arrived from a reset link. */
+export async function updatePassword(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const password = asString(formData.get("password"));
+  if (password.length < 6) {
+    return { ok: false, error: "Please use at least 6 characters." };
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) {
+    return { ok: false, error: "This reset link has expired. Please ask for a new one." };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return {
+      ok: false,
+      error: error.code === "same_password"
+        ? "That's your current password. Please choose a new one."
+        : error.message,
+    };
+  }
+  redirect("/dashboard");
 }
 
 export async function signOut() {

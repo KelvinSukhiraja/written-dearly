@@ -129,3 +129,11 @@ The owner still disliked the paper sidebar and chose the recommended direction: 
 - **Import window size:** the Import guests window is wider and taller on desktop (`Dialog` takes an optional `className`).
 - **QR choice, final placement:** asked once, in the Publish step (required for a first publish). Home no longer shows a question card. Until the couple decides, Home's last step reads "Choose QR check-in or a simple RSVP when you publish" and links to the Publish step, and the checked-in figures are hidden. Settings and the Check-in page can change it later. Invitations published before this existed count as QR on, and Settings now shows them that way.
 - **Speed:** `requireCouple` and `requireInvitation` are wrapped in React `cache`, so a dashboard page asks for the user, profile and invitation once per request instead of up to three times. Home goes from about 10 database calls in a row to about 4. The Guests page loads the list and runs its setup check at the same time. All `backdrop-filter` blurs (editor save bar, pop-up backdrops) are replaced with solid colours to keep scrolling smooth.
+
+## Forgotten passwords — 9 December 2026
+
+Couples can now reset their own password. The login page has a "Forgot password?" link to `/forgot-password`, which sends a Supabase reset email. The reply is the same whether or not the email has an account. The link returns through `/auth/callback?next=/reset-password`, where they choose a new password and go straight to the dashboard. An expired or reused link goes back to the form with an explanation.
+
+- Links only work in the browser where they were requested (Supabase's secure code check).
+- Production needs `https://written-dearly.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback` for development) in Supabase → Authentication → URL Configuration → Redirect URLs.
+- Emails come from Supabase's built-in sender, which allows only a few per hour. Moving to our own sender is a delivery change and needs the owner's approval.

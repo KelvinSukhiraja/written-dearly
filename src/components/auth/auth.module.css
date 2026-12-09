@@ -37,6 +37,9 @@
 .password .input { padding-right: 64px; }
 .password button { position: absolute; right: 0; top: 2px; min-width: 52px; height: 44px; border: 0; background: none; color: var(--wd-oxblood); font: inherit; font-size: 15px; text-align: right; cursor: pointer; }
 .password button:hover { text-decoration: underline; text-underline-offset: 5px; }
+.labelRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.forgot { color: var(--wd-mauve-deep); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.forgot:hover { color: var(--wd-oxblood); }
 .hint { margin-top: 8px; color: var(--wd-mauve-deep); font-size: 14px; }
 .error { padding-left: 14px; border-left: 2px solid #a33a2a; color: #8a2d20; font-size: 15px; overflow-wrap: anywhere; }
 
