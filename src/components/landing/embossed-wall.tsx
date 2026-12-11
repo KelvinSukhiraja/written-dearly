@@ -5,12 +5,11 @@ import s from "./embossed-wall.module.css";
 
 const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
-/** Lights a sculpted relief: red/green slopes and a cavity map, side by side in one image. */
+/** Lights a plain pressed sheet of burgundy card, with an arched, curtained doorway below. */
 const FRAGMENT = `
 precision highp float;
-uniform sampler2D relief;
 uniform vec2 size, lamp;
-uniform float ratio, tile, time, grow, lampOn, camY, zoom, part;
+uniform float ratio, time, grow, lampOn, camY, zoom, part;
 uniform vec2 door; // half width, height
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -18,12 +17,6 @@ float noise(vec2 p){
   vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
 }
-float map(vec2 uv, float k){
-  uv=fract(uv);
-  uv=clamp(uv,vec2(.0006),vec2(.9994));
-  return texture2D(relief,vec2((uv.x+k)/3.,uv.y)).r*2.-1.;
-}
-float slope(float v){ v=clamp(v,-.985,.985); return 1.3*log((1.+v)/(1.-v)); }
 
 // Velvet: folds that gather towards a tie, with the soft bright edge of a pile fabric.
 vec4 curtain(vec2 at, float side){
@@ -104,17 +97,8 @@ void main(){
     gl_FragColor=vec4(cloth.rgb*cloth.a,cloth.a);
     return;
   }
-  vec2 uv=vec2((px.x-size.x*.5)/tile+.5, (px.y-size.y)/(tile*1.328125));
-
-  // The pattern presses up through the sheet, from the foot of the stems to the flowers.
-  float up=1.-px.y/size.y;
-  float edge=grow*1.75-up-noise(px/90.)*.22-abs(px.x/size.x-.5)*.3;
-  float risen=smoothstep(0.,.42,edge);
-  float crest=exp(-pow((edge-.2)/.16,2.))*(1.-smoothstep(.85,1.,grow));
-
-  vec2 g=vec2(slope(map(uv,0.)),slope(map(uv,1.)))*risen*(1.+crest*.7);
-  float hollow=map(uv,2.)*risen;
-  vec3 n=normalize(vec3(-g*.62,1.));
+  // The sheet itself is plain: the lilies in the corners are the only ornament.
+  vec3 n=vec3(0.,0.,1.);
 
   // A window light that wanders slowly, and a brighter band that passes across.
   float a=-2.28+.42*sin(time*.21);
@@ -125,7 +109,7 @@ void main(){
   float band=exp(-pow((q.x*.8+q.y*.55-at*(size.x/size.y*.8+.55)*.62)/.2,2.))*step(.999,grow);
 
   vec3 paper=vec3(.294,.106,.102);
-  float tone=1.+(light-1.)*(.42+band*.42+crest*.3)+hollow*.1+band*.12;
+  float tone=1.+(light-1.)*(.42+band*.42)+band*.12;
   vec3 c=paper*max(tone,.28);
   c+=vec3(.2,.105,.085)*max(light-1.25,0.)*(.55+band*.9);
 
@@ -188,7 +172,7 @@ export function doorway(width: number, height: number) {
 }
 
 /**
- * The embossed wall, with an arched, curtained doorway one screen further down.
+ * The burgundy wall, with an arched, curtained doorway one screen further down.
  * The opening is transparent, so whatever sits behind the canvas shows through it.
  */
 export function EmbossedWall({ camera, onStill }: { camera: RefObject<Camera>; onStill: () => void }) {
@@ -211,10 +195,10 @@ export function EmbossedWall({ camera, onStill }: { camera: RefObject<Camera>; o
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     const at = (name: string) => gl.getUniformLocation(shader, name);
-    const u = { size: at("size"), lamp: at("lamp"), ratio: at("ratio"), tile: at("tile"), time: at("time"), grow: at("grow"), lampOn: at("lampOn"), camY: at("camY"), zoom: at("zoom"), part: at("part"), door: at("door") };
+    const u = { size: at("size"), lamp: at("lamp"), ratio: at("ratio"), time: at("time"), grow: at("grow"), lampOn: at("lampOn"), camY: at("camY"), zoom: at("zoom"), part: at("part"), door: at("door") };
 
     let frame = 0, last = 0, time = 0, ready = false, seen = true, gone = false;
-    let width = 1, height = 1, ratio = 1, tile = 560, blank = false;
+    let width = 1, height = 1, ratio = 1, blank = false;
     const lamp = { x: 0, y: 0, on: 0 }, aim = { x: 0, y: 0, on: 0 };
     const resize = () => {
       width = box.clientWidth;
@@ -223,7 +207,6 @@ export function EmbossedWall({ camera, onStill }: { camera: RefObject<Camera>; o
       view.width = Math.round(width * ratio);
       view.height = Math.round(height * ratio);
       gl.viewport(0, 0, view.width, view.height);
-      tile = parseFloat(getComputedStyle(box).getPropertyValue("--tile")) || 560;
       if (ready) paint();
     };
     const paint = () => {
@@ -244,7 +227,6 @@ export function EmbossedWall({ camera, onStill }: { camera: RefObject<Camera>; o
       gl.uniform2f(u.size, width, height);
       gl.uniform2f(u.lamp, lamp.x, lamp.y);
       gl.uniform1f(u.ratio, ratio);
-      gl.uniform1f(u.tile, tile);
       gl.uniform1f(u.time, time);
       gl.uniform1f(u.grow, 1 - (1 - t) ** 2.2);
       gl.uniform1f(u.lampOn, lamp.on);
@@ -280,21 +262,10 @@ export function EmbossedWall({ camera, onStill }: { camera: RefObject<Camera>; o
     const leave = () => { aim.on = 0; };
     const lost = (e: Event) => { e.preventDefault(); gone = true; play(); still(); };
 
-    const image = new Image();
-    image.onload = () => {
-      if (gone) return;
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, image);
-      for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
-      for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
-      ready = true;
-      box.toggleAttribute("data-ready", true);
-      play();
-    };
-    image.onerror = still;
-    image.src = "/brand/emboss-relief.webp";
-
+    ready = true;
+    box.toggleAttribute("data-ready", true);
     resize();
+    play();
     const sizes = new ResizeObserver(resize);
     sizes.observe(box);
     const sight = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; play(); });

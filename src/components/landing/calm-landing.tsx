@@ -14,6 +14,19 @@ import s from "./calm-landing.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Calla lily sprays that frame the title, one in each corner. */
+const lilies = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
+
+/** The site's call to action: a quiet label with the arrow in its own disc. */
+function Cta({ solid = false }: { solid?: boolean }) {
+  return (
+    <Link href="/signup" className={`${s.cta} ${solid ? s.ctaSolid : ""}`}>
+      <span>Create your invitation</span>
+      <span className={s.ctaDisc}><ArrowIcon direction="up-right" /></span>
+    </Link>
+  );
+}
+
 export function CalmLanding() {
   const root = useRef<HTMLDivElement>(null);
   const camera = useRef<Camera>({ pan: 0, part: 0, zoom: 0 });
@@ -27,6 +40,7 @@ export function CalmLanding() {
       gsap.timeline({ defaults: { ease: "power4.out" } })
         .from("[data-line]", { yPercent: 115, rotate: 4, duration: 1.65, stagger: 0.14 })
         .from("[data-wax]", { scale: 0.15, rotationY: -160, rotationZ: -20, opacity: 0, duration: 2 }, 0.35)
+        .from("[data-lily]", { opacity: 0, scale: 0.82, duration: 2.4, stagger: 0.12, ease: "power2.out" }, 0.2)
         .from("[data-note] > *", { opacity: 0, y: 12, duration: 1.1, stagger: 0.08 }, 0.85);
       if (!still) {
         // Down the wall, the curtains part, and on through the arch.
@@ -37,6 +51,8 @@ export function CalmLanding() {
           .to("[data-drift-left]", { xPercent: -14, duration: 1 }, 0)
           .to("[data-drift-right]", { xPercent: 14, duration: 1 }, 0)
           .to("[data-seal-turn]", { rotationY: 155, rotationZ: 20, duration: 1 }, 0)
+          // The lilies belong to the wall, so they leave at its pace.
+          .to("[data-lilies]", { y: () => -innerHeight, duration: 1.05 }, 0)
           // The lettering is nearer than the wall, so it leaves a little faster.
           .to("[data-title]", { y: () => innerHeight * -1.3, duration: 1.05 }, 0)
           .to("[data-note]", { y: () => innerHeight * -1.12, duration: 1.05 }, 0)
@@ -55,6 +71,8 @@ export function CalmLanding() {
           // The next page slides over while this one drifts up more slowly.
           .to("[data-room]", { y: () => innerHeight * -0.22, duration: 1 }, 5.1);
       }
+      // A slow breath in the stems, never enough to notice on its own.
+      gsap.to("[data-lily] img", { rotate: (i) => (i % 2 ? -1.4 : 1.4), duration: 7, ease: "sine.inOut", yoyo: true, repeat: -1 });
       gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => {
         gsap.from(el, { y: 28, opacity: 0, duration: 1.3, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
@@ -78,6 +96,13 @@ export function CalmLanding() {
         <div className={s.stage}>
         <section className={s.hero} aria-labelledby="hero-title">
           <div className={s.wall}><EmbossedWall camera={camera} onStill={markStill} /></div>
+          <div className={s.lilies} data-lilies aria-hidden="true">
+            {lilies.map((corner) => (
+              <span key={corner} className={s[corner]} data-lily>
+                <Image src={`/landing-index/lilies/${corner}.webp`} alt="" width={720} height={630} sizes="(max-width: 700px) 44vw, 17vw" priority />
+              </span>
+            ))}
+          </div>
           <h1 id="hero-title" className={s.title} data-title aria-label="For the love of a lifetime.">
             <span className={s.row} aria-hidden="true"><span data-drift-left><span data-line>For the</span></span></span>
             <span className={s.row} aria-hidden="true">
@@ -90,8 +115,19 @@ export function CalmLanding() {
             <span className={s.row} aria-hidden="true"><span data-drift-left><span data-line>a lifetime.</span></span></span>
           </h1>
           <div className={s.note} data-note>
-            <p>Digital wedding invitations, <em>every bit as personal as paper.</em> With your guest list and replies in one place.</p>
-            <Link href="/signup" className={s.cta}>Create your invitation <ArrowIcon direction="up-right" /></Link>
+            <div className={s.noteText}>
+              <p className={s.noteLabel}>Digital wedding invitations</p>
+              <p className={s.noteLine}>Every bit as personal <em>as paper.</em></p>
+              <p className={s.noteSub}>With your guest list and replies in one place.</p>
+            </div>
+            <div className={s.scrollCue} aria-hidden="true"><span>Scroll</span><i /></div>
+            <Link href="/signup" className={s.badge} aria-label="Create your invitation">
+              <svg className={s.badgeRing} viewBox="0 0 120 120" aria-hidden="true">
+                <path id="cta-ring" d="M60 60m-47 0a47 47 0 1 1 94 0a47 47 0 1 1-94 0" fill="none" />
+                <text><textPath href="#cta-ring">Create your invitation · Create your invitation · </textPath></text>
+              </svg>
+              <span className={s.badgeDisc}><ArrowIcon direction="up-right" /></span>
+            </Link>
           </div>
         </section>
 
@@ -122,11 +158,16 @@ export function CalmLanding() {
         </div>
       </main>
       <footer className={s.footer}>
-        <div className={s.footerTop}>
-          <div>
-            <p className={s.footerLine}>A beautiful beginning is only a few words away.</p>
-            <Link href="/signup" className={s.cta}>Create your invitation <ArrowIcon direction="up-right" /></Link>
+        <div className={s.invite}>
+          <p className={s.eyebrow}>Begin yours</p>
+          <p className={s.footerLine}>A beautiful beginning is <em>only a few words away.</em></p>
+          <div className={s.inviteAction}>
+            <p>Choose a design, add your names and photographs, and share it with every guest.</p>
+            <Cta solid />
           </div>
+        </div>
+        <div className={s.footerTop}>
+          <p className={s.footerAbout}>Written Dearly<br />Digital wedding invitations</p>
           <nav aria-label="Footer">
             <div>
               <h2>Explore</h2>

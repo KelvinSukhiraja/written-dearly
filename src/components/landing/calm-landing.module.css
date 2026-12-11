@@ -26,10 +26,14 @@
 .header > a:first-child { justify-self: end; }
 .brand { display: grid; place-items: center; min-height: 44px; color: var(--wd-blush); }
 .brandLogo { width: clamp(210px, 19vw, 286px); }
-.cta { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 58px; padding: 14px 30px; border-radius: 30px; background: var(--wd-olive-cloth); color: var(--wd-oxblood); font-size: 16px; font-weight: 600; white-space: nowrap; transition: background-color .3s; }
-.cta:hover { background: #cbc076; }
-.cta svg { transition: transform .35s; }
-.cta:hover svg { transform: translate(3px, -3px); }
+/* Call to action: a hairline pill with small spaced capitals, the arrow in its own disc. */
+.cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 58px; padding: 6px 6px 6px 28px; border: 1px solid #f6e9dd66; border-radius: 999px; color: #f6e9dd; font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; transition: background-color .45s cubic-bezier(.2, .7, .2, 1), color .45s, border-color .45s; }
+.ctaDisc { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--wd-olive-cloth); color: var(--wd-oxblood); font-size: 17px; letter-spacing: 0; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.cta:hover { border-color: #f6e9dd; background: #f6e9dd; color: var(--wd-oxblood); }
+.cta:hover .ctaDisc { transform: rotate(45deg); }
+.ctaSolid { border-color: #f0ebda; background: #f0ebda; color: #3f3a1c; }
+.ctaSolid .ctaDisc { background: var(--wd-oxblood); color: #f0ebda; }
+.ctaSolid:hover { border-color: #f0ebda; background: transparent; color: #f0ebda; }
 .page .cta:focus-visible { outline-color: #f6e9dd; }
 
 /* Pinned while the view travels down the wall and through the arch. The cream room sits
@@ -39,20 +43,52 @@
 .hero { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: clamp(20px, 3.4vh, 40px); min-height: 100vh; min-height: 100svh; padding: 104px var(--gutter) clamp(26px, 5svh, 54px); }
 .hero a { pointer-events: auto; }
 .wall { position: absolute; inset: 0; z-index: -1; }
+/* Calla lilies in the corners: small, so the title keeps the room. */
+.lilies { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lilies > span { position: absolute; width: clamp(150px, 16vw, 290px); }
+.lilies img { display: block; width: 100%; height: auto; opacity: .94; }
+.top-left { top: 0; left: 0; }
+.top-right { top: 0; right: 0; }
+.bottom-left { bottom: 0; left: 0; }
+.bottom-right { bottom: 0; right: 0; }
+.top-left img, .top-left { transform-origin: 0 0; }
+.top-right img, .top-right { transform-origin: 100% 0; }
+.bottom-left img, .bottom-left { transform-origin: 0 100%; }
+.bottom-right img, .bottom-right { transform-origin: 100% 100%; }
 .title { --size: clamp(72px, min(17.6vw, 26.2svh), 330px); margin: auto 0; color: var(--paper); font: 400 var(--size)/.84 var(--heading); letter-spacing: -.012em; word-spacing: .04em; text-transform: uppercase; text-shadow: 0 .012em .03em #24090980; }
 .row { display: flex; align-items: center; justify-content: center; gap: .1em; white-space: nowrap; }
 .row > span:not(.sealSpace) { display: block; overflow: hidden; padding: .04em .06em .12em; margin: -.04em 0 -.1em; }
 .row > span > span[data-line] { display: block; }
-.sealSpace { position: relative; display: block; width: .62em; height: .68em; margin: -.1em .07em 0; perspective: 800px; }
+/* Centred on the capitals of LOVE and OF, not on the line box. */
+.sealSpace { position: relative; top: .055em; display: block; width: .62em; height: .68em; margin: 0 .07em; perspective: 800px; }
 .sealMove { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
 .seal { display: block; width: 100%; height: 100%; padding: 9px; border-radius: 50%; background: linear-gradient(125deg, #d9cbb1 2%, #b4a383 17%, #e6d8bb 36%, #9a8b6a 64%, #c9b997 83%, #e5d6b7); box-shadow: inset 1px 1px 2px #fff9df, inset -5px -3px 5px #6b6244, 6px 12px 12px #2b302a29; transform: rotate(-12deg) rotateY(-18deg); }
 .sealFace { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #776c4e; outline: 1px solid #efe3c67a; outline-offset: 3px; border-radius: 50%; background: radial-gradient(ellipse at 30% 20%, #ddd0b27a, transparent 70%); }
 /* The same finish the monogram image had: its ink colour, multiplied into the metal at 80%. */
 .sealMark { width: 60%; height: auto; color: #4a1b19; mix-blend-mode: multiply; opacity: .8; }
 .sealFace > span { font: 6px/1 Arial, sans-serif; letter-spacing: .17em; margin-top: 6px; color: #5b543d; }
-.note { display: flex; align-items: center; justify-content: center; gap: 24px 48px; width: min(100%, 780px); color: #f6e9dd; }
-.note p { max-width: 440px; text-wrap: balance; text-shadow: 0 1px 6px #240909b3; }
-.note em { color: var(--wd-blush); font-size: 1.22em; line-height: 1; letter-spacing: .015em; word-spacing: .08em; }
+/* Under the title: a small editorial caption, a scroll cue, and a turning seal of a button. */
+.note { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px 40px; width: min(100%, 66vw, 1000px); color: #f6e9dd; text-shadow: 0 1px 6px #24090999; }
+.noteText { display: grid; gap: 8px; justify-items: start; }
+.noteLabel { display: flex; align-items: center; gap: 12px; color: #e9c9b6; font-size: 11.5px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; }
+.noteLabel::before { content: ""; width: 32px; height: 1px; background: currentColor; opacity: .7; }
+.noteLine { font: 400 clamp(22px, 1.9vw, 30px)/1.15 var(--heading); letter-spacing: -.005em; }
+.noteLine em { color: var(--wd-blush); }
+.noteSub { color: #e7d9cc; font-size: 14px; line-height: 1.5; opacity: .85; }
+.scrollCue { display: grid; justify-items: center; gap: 10px; color: #e9c9b6; font-size: 10.5px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; }
+.scrollCue i { position: relative; width: 1px; height: 46px; overflow: hidden; background: #f6e9dd33; }
+.scrollCue i::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #f6e9dd; animation: cue 2.4s cubic-bezier(.6, 0, .3, 1) infinite; }
+@keyframes cue { to { top: 100%; } }
+.badge { position: relative; display: grid; place-items: center; justify-self: end; width: clamp(112px, 9vw, 138px); aspect-ratio: 1; border-radius: 50%; color: #f6e9dd; text-shadow: none; }
+.badgeRing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: turn 24s linear infinite; }
+/* Spaced so the two phrases close the circle exactly. */
+.badgeRing text { fill: currentColor; font-size: 9.6px; font-weight: 500; letter-spacing: .108em; text-transform: uppercase; }
+.badgeDisc { display: grid; place-items: center; width: 50%; aspect-ratio: 1; border-radius: 50%; background: var(--wd-olive-cloth); color: var(--wd-oxblood); font-size: 22px; box-shadow: 0 10px 24px #1d060640; transition: transform .5s cubic-bezier(.2, .7, .2, 1), background-color .4s; }
+.badge:hover .badgeDisc { transform: scale(1.14); background: #f6e9dd; }
+.badge:hover .badgeDisc svg { transform: rotate(45deg); }
+.badgeDisc svg { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.page .badge:focus-visible { outline-offset: 4px; }
+@keyframes turn { to { transform: rotate(1turn); } }
 
 .room { position: absolute; inset: 0; overflow: hidden; background: #d6d0c8; }
 .view { position: absolute; inset: 0; }
@@ -73,9 +109,16 @@
 
 
 
-.footer { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 64px; min-height: 75vh; min-height: 75svh; padding: clamp(56px, 6vw, 96px) var(--gutter) 30px; background: var(--wd-olive); color: #f0ebda; }
-.footerTop { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 48px 80px; }
-.footerLine { max-width: 12em; margin-bottom: 30px; font: 400 clamp(32px, 3.5vw, 60px)/1.1 var(--heading); word-spacing: .05em; text-wrap: balance; }
+.footer { position: relative; z-index: 2; display: flex; flex-direction: column; gap: clamp(56px, 8vw, 120px); padding: clamp(72px, 9vw, 140px) var(--gutter) 30px; background: var(--wd-olive); color: #f0ebda; }
+.invite { display: grid; gap: clamp(28px, 3.4vw, 48px); }
+.eyebrow { display: flex; align-items: center; gap: 14px; color: #d9cfa6; font-size: 12px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 40px; height: 1px; background: currentColor; }
+.inviteAction { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px; padding-top: clamp(24px, 2.6vw, 36px); border-top: 1px solid #f0ebda33; }
+.inviteAction p { max-width: 400px; color: #e0d8bd; font-size: 16px; text-wrap: pretty; }
+.footerTop { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 40px 80px; }
+.footerAbout { color: #d9cfa6; font-size: 14px; line-height: 1.7; }
+.footerLine { max-width: 15em; font: 400 clamp(40px, 6vw, 104px)/1.02 var(--heading); letter-spacing: -.01em; word-spacing: .05em; text-wrap: balance; }
+.footerLine em { color: var(--wd-olive-cloth); }
 .footer nav { display: flex; gap: clamp(48px, 7vw, 120px); }
 .footer nav h2 { margin-bottom: 10px; color: #d9cfa6; font-size: 15px; font-family: inherit; letter-spacing: 0; }
 .footer nav a { display: flex; align-items: center; width: max-content; min-height: 44px; text-decoration: underline transparent; text-underline-offset: 6px; transition: text-decoration-color .25s; }
@@ -99,9 +142,17 @@
   .brandLogo { width: 178px; }
   .hero { padding-top: 76px; }
   .title { --size: min(21.5vw, 17svh); line-height: .92; }
-  .note { flex-direction: column; text-align: center; }
-  .note p { max-width: 340px; font-size: 16px; }
-  .note .cta { width: 100%; }
+  .note { grid-template-columns: 1fr auto; width: 100%; gap: 20px; }
+  .scrollCue { display: none; }
+  .badge { width: 104px; }
+  .noteLine { font-size: 21px; }
+  .noteLabel { font-size: 9.5px; letter-spacing: .16em; white-space: nowrap; }
+  .noteLabel::before { display: none; }
+  .lilies > span { width: 40vw; }
+  .top-left, .top-right { top: 62px; }
+  .bottom-left, .bottom-right { display: none; }
+  .cta { width: 100%; }
+  .inviteAction .cta { width: 100%; }
   .how { padding-inline: 24px; }
   .shore img { object-position: 79% 50%; }
   .words { left: 24px; right: 24px; top: 8svh; width: auto; transform: none; }
@@ -110,7 +161,9 @@
   .phone { --tall: min(58svh, 106vw); right: 6%; top: auto; bottom: 5svh; margin: 0; }
   .footer nav { gap: 72px; }
 }
-@media (prefers-reduced-motion: reduce) { .cta, .cta svg, .header > a { transition: none !important; } }
+@media (max-width: 700px) and (max-height: 740px) { .lilies > span { width: 29vw; } .top-left, .top-right { top: 58px; } }
+@media (prefers-reduced-motion: reduce) { .cta, .ctaDisc, .badgeDisc, .badgeDisc svg, .header > a { transition: none !important; } .badgeRing, .scrollCue i::after { animation: none; } }
+@media (min-width: 701px) and (max-width: 1100px) { .note { grid-template-columns: 1fr auto; width: min(100%, 72vw); } .scrollCue { display: none; } }
 
 /* No WebGL: one section after another. */
 .flat .journey, .flat .stage { height: auto; overflow: visible; }
