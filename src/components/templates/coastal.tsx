@@ -775,6 +775,7 @@ export function CoastalInvitation({
               bride={bride}
               groom={groom}
               artist={theme.music_source === "none" ? "" : theme.music_artist}
+              song={theme.music_source === "none" ? "" : theme.music_title}
               className="coastal-credits"
             />
           </footer>

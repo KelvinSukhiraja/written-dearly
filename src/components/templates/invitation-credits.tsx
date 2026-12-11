@@ -9,13 +9,25 @@ export function InvitationCredits({
   bride,
   groom,
   artist,
+  song,
   className,
 }: {
   bride: string;
   groom: string;
   artist?: string;
+  /** The song's title; the editor's placeholder title is not shown. */
+  song?: string;
   className?: string;
 }) {
+  const title = song && song !== "Our soundtrack" ? song.trim() : "";
+  const songLine =
+    title && artist
+      ? `Song: “${title}” by ${artist}`
+      : artist
+        ? `Song by ${artist}`
+        : title
+          ? `Song: “${title}”`
+          : "";
   return (
     <div className={`invitation-credits ${className ?? ""}`}>
       <a
@@ -28,7 +40,7 @@ export function InvitationCredits({
         <span>Made by</span>
         <BrandLogo className="invitation-credits-logo" />
       </a>
-      {artist ? <p>Song by {artist}</p> : null}
+      {songLine ? <p>{songLine}</p> : null}
       <p>
         © {new Date().getFullYear()} {bride} &amp; {groom}. All Rights Reserved.
       </p>

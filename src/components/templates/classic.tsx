@@ -393,6 +393,7 @@ export function ClassicInvitation({
               bride={bride}
               groom={groom}
               artist={theme.music_source === "none" ? "" : theme.music_artist}
+              song={theme.music_source === "none" ? "" : theme.music_title}
               className="classic-credits"
             />
           </footer>

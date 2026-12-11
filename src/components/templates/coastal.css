@@ -730,6 +730,9 @@
   position: relative;
   padding: 69px 51px;
   isolation: isolate;
+  /* The paper art is taller than a short wishes list; without this it paints over the
+     footer that follows. */
+  overflow: clip;
 }
 .coastal-wishes-paper {
   position: absolute;
@@ -838,9 +841,10 @@
   white-space: normal;
 }
 .coastal-footer {
-  background: #493022;
+  background: #665a4b;
   color: #eae2d9;
-  padding: 34px 24px 30px;
+  /* Extra room below so the floating music button never sits on the credits. */
+  padding: 34px 24px calc(84px + env(safe-area-inset-bottom, 0px));
   display: flex;
   justify-content: center;
 }
