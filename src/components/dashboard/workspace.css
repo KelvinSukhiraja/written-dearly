@@ -571,3 +571,14 @@
   .workspace .arrival-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
   .workspace .arrival-filters .btn { flex: none; font-size: 13.5px; min-height: 36px; padding: 7px 12px 6px; }
 }
+
+/* Guest form: which events a party is invited to. */
+.workspace .guest-events { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.workspace .guest-events legend { margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+.workspace .guest-events-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.workspace .guest-event { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border, #ddd6cc); border-radius: 12px; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.workspace .guest-event:has(input:checked) { border-color: var(--accent, #6d2c29); background: #fbf7f1; }
+.workspace .guest-event input { margin-top: 3px; accent-color: var(--accent, #6d2c29); }
+.workspace .guest-event span { display: grid; gap: 2px; min-width: 0; }
+.workspace .guest-event strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.workspace .guest-event small { color: var(--muted, #6b6258); font-size: 12.5px; }

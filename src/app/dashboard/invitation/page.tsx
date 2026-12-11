@@ -11,7 +11,14 @@ export default async function InvitationPage({
   searchParams: Promise<{ section?: string }>;
 }) {
   const { invitation, user, supabase } = await requireInvitation();
-  const eventSetupReady = await eventRsvpReady(supabase, invitation.id);
+  const [eventSetupReady, { data: template }] = await Promise.all([
+    eventRsvpReady(supabase, invitation.id),
+    supabase
+      .from("templates")
+      .select("component_key")
+      .eq("id", invitation.template_id)
+      .maybeSingle(),
+  ]);
   const { section } = await searchParams;
 
   return (
@@ -37,6 +44,7 @@ export default async function InvitationPage({
       <InvitationEditor
         key={section ?? "essentials"}
         invitation={invitation}
+        design={template?.component_key === "coastal" ? "coastal" : "classic"}
         userId={user.id}
         eventSetupReady={eventSetupReady}
         initialTab={section === "publish" ? 6 : 0}

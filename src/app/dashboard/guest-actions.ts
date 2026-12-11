@@ -7,7 +7,7 @@ import type { Guest } from "@/lib/supabase/types";
 import { guestDatabaseError } from "@/lib/guests/errors";
 import { normalizeGuestPhone, PHONE_ERROR } from "@/lib/guests/contact";
 import { parseInvitationTheme } from "@/lib/invitations/theme";
-import { eventChoices, permittedEvents } from "@/lib/invitations/event-rsvp";
+import { eventAccessFromForm, eventChoices, permittedEvents } from "@/lib/invitations/event-rsvp";
 import type { EventResponses } from "@/lib/supabase/types";
 
 export async function saveGuest(id: string, form: FormData) {
@@ -41,12 +41,9 @@ export async function saveGuest(id: string, form: FormData) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { ok: false, error: "Enter a valid email address." };
   const theme = parseInvitationTheme(invitation.theme);
-  const access = form.getAll("event_ids").map(String);
-  if (access.some((id) => !theme.events.some((e) => e.id === id)))
-    return {
-      ok: false,
-      error: "The invitation events changed. Reload before editing this guest.",
-    };
+  const chosen = eventAccessFromForm(form, theme.events);
+  if ("error" in chosen) return { ok: false, error: chosen.error };
+  const access = chosen.ids;
   let eventUpdate: { event_responses?: EventResponses } = {};
   if (theme.rsvp_events_enabled) {
     const { data: current, error: readError } = await supabase
@@ -275,4 +272,59 @@ export async function findReceptionGuest(value: string) {
       error: "This code is invalid or belongs to another wedding.",
     };
   return { ok: true, guest: data as Guest };
+}
+
+/**
+ * Invite many parties to the same events at once. Ticking every event stores an empty
+ * list ("all events"). Each row's version is bumped so an edit form left open elsewhere
+ * cannot quietly put the old events back.
+ */
+export async function setGuestEvents(guestIds: string[], eventIds: string[]) {
+  const { supabase, invitation } = await requireInvitation();
+  const ids = [...new Set(guestIds.map(String))];
+  const chosen = [...new Set(eventIds.map(String))];
+  if (!ids.length || ids.length > 2000)
+    return { ok: false, error: "Choose the guests to update." };
+  const events = parseInvitationTheme(invitation.theme).events;
+  if (chosen.some((id) => !events.some((e) => e.id === id)))
+    return {
+      ok: false,
+      error: "The invitation events changed. Reload before trying again.",
+    };
+  if (!chosen.length)
+    return { ok: false, error: "Choose at least one event." };
+  const access = chosen.length >= events.length ? [] : chosen;
+  const { data: rows, error: readError } = await supabase
+    .from("guests")
+    .select("id, version")
+    .eq("invitation_id", invitation.id)
+    .in("id", ids);
+  if (readError || !rows || rows.length !== ids.length)
+    return {
+      ok: false,
+      error: "Some of these guests changed. Refresh and try again.",
+    };
+  const byVersion = new Map<number, string[]>();
+  for (const row of rows as { id: string; version: number }[])
+    byVersion.set(row.version, [...(byVersion.get(row.version) ?? []), row.id]);
+  let updated = 0;
+  for (const [version, group] of byVersion) {
+    const { data, error } = await supabase
+      .from("guests")
+      .update({ event_ids: access, version: version + 1 })
+      .eq("invitation_id", invitation.id)
+      .eq("version", version)
+      .in("id", group)
+      .select("id");
+    if (error)
+      return { ok: false, error: guestDatabaseError(error), updated };
+    updated += data?.length ?? 0;
+  }
+  revalidatePath("/dashboard", "layout");
+  if (updated !== ids.length)
+    return {
+      ok: false,
+      error: `Updated ${updated} of ${ids.length}. The rest changed in another session; refresh and try them again.`,
+    };
+  return { ok: true, updated };
 }

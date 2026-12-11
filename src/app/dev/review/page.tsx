@@ -113,6 +113,7 @@ export default async function Review({
           ) : (
             <InvitationEditor
               invitation={sampleInvitation}
+              design={view === "editor-coastal" ? "coastal" : "classic"}
               userId={sampleInvitation.user_id}
             />
           )}

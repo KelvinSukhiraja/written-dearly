@@ -96,6 +96,7 @@ export function CoastalGalleryViewer({
         : null;
     const overflow = document.body.style.overflow;
     node?.showModal();
+    node?.focus();
     document.body.style.overflow = "hidden";
     return () => {
       node?.close();
@@ -105,6 +106,7 @@ export function CoastalGalleryViewer({
   }, []);
   return (
     <dialog
+            tabIndex={-1}
       ref={dialog}
       className="coastal-viewer"
       aria-label="Wedding photo gallery"

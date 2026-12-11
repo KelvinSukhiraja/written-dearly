@@ -36,7 +36,11 @@ export function GuestForm({
   const rawPhone = country ? country + number.replace(/^0/, "") : number;
   const phone = normalizeGuestPhone(rawPhone);
   const [count, setCount] = useState(String(guest?.rsvp_attending_count || 1));
-  const [access, setAccess] = useState(guest?.event_ids ?? []);
+  // Ticked = invited. A party with no limit is invited to every event.
+  const [access, setAccess] = useState(() =>
+    guest?.event_ids?.length ? guest.event_ids : events.map((e) => e.id),
+  );
+  const choosingEvents = events.length > 1;
   const [choices, setChoices] = useState(() =>
     events
       .filter(
@@ -58,6 +62,7 @@ export function GuestForm({
           setPhoneError(PHONE_ERROR);
           return;
         }
+        if (choosingEvents && !access.length) return;
         const form = new FormData(event.currentTarget);
         form.set("phone", phone);
         const submitter = (event.nativeEvent as SubmitEvent)
@@ -188,6 +193,46 @@ export function GuestForm({
               : "Enter 0 if the invitee is coming alone."}
           </span>
         </label>
+        {choosingEvents && (
+          <fieldset className="guest-events">
+            <legend>Invited to *</legend>
+            <p className="text-xs text-muted">
+              Untick any event this party is not invited to. Their invitation and RSVP
+              will only show the events ticked here.
+            </p>
+            <input type="hidden" name="event_access" value="on" />
+            <div className="guest-events-list">
+              {events.map((item) => (
+                <label key={item.id} className="guest-event">
+                  <input
+                    type="checkbox"
+                    name="event_ids"
+                    value={item.id}
+                    checked={access.includes(item.id)}
+                    onChange={(e) =>
+                      setAccess((current) =>
+                        e.target.checked
+                          ? [...current, item.id]
+                          : current.filter((id) => id !== item.id),
+                      )
+                    }
+                  />
+                  <span>
+                    <strong>{item.title || "Untitled event"}</strong>
+                    {[item.date, item.time].filter(Boolean).length > 0 && (
+                      <small>{[item.date, item.time].filter(Boolean).join(" · ")}</small>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </div>
+            {!access.length && (
+              <p className="text-sm text-red-700" role="alert">
+                Choose at least one event this party is invited to.
+              </p>
+            )}
+          </fieldset>
+        )}
         <details className="guest-form-details">
           <summary>Additional details</summary>
           <div className="form-grid mt-4">
@@ -219,31 +264,6 @@ export function GuestForm({
               />
             </label>
           </div>
-          {guest && events.length > 0 && (
-            <fieldset className="mt-4 space-y-2">
-              <legend className="text-sm mb-2">
-                Event access — leave all unchecked for all events
-              </legend>
-              {events.map((item) => (
-                <label key={item.id} className="flex gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    name="event_ids"
-                    value={item.id}
-                    checked={access.includes(item.id)}
-                    onChange={(e) =>
-                      setAccess((current) =>
-                        e.target.checked
-                          ? [...current, item.id]
-                          : current.filter((id) => id !== item.id),
-                      )
-                    }
-                  />
-                  {item.title}
-                </label>
-              ))}
-            </fieldset>
-          )}
         </details>
         {guest && (
           <section className="guest-form-details">
@@ -301,7 +321,7 @@ export function GuestForm({
                   Event attendance
                 </legend>
                 <p className="text-xs text-muted">
-                  Event access above controls who is invited. These choices
+                  "Invited to" above controls which events this party sees. These choices
                   record the guest’s reply. Changing only contact details leaves
                   pending event replies unchanged.
                 </p>

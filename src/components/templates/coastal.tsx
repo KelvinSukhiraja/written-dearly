@@ -5,6 +5,7 @@
 import Image from "next/image";
 import { CoastalCrest } from "./coastal-crest";
 import { CoastalAmpersand } from "./coastal-ampersand";
+import { InvitationCredits } from "./invitation-credits";
 import {
   useCallback,
   useEffect,
@@ -187,20 +188,12 @@ export function CoastalInvitation({
   const [menu, setMenu] = useState(false);
   const [photo, setPhoto] = useState<number | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
-  const [failedVendorLogo, setFailedVendorLogo] = useState("");
   const [musicPlaying, setMusicPlaying] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
   const closingMenu = useRef(false);
   const menuExit = useRef<ReturnType<typeof closeCoastalMenu>>(undefined);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const vendorLogoRef = useRef<HTMLImageElement>(null);
   const homeRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    // An image can fail before hydration attaches its error handler.
-    const logo = vendorLogoRef.current;
-    if (logo?.complete && !logo.naturalWidth)
-      setFailedVendorLogo(theme.footer.logo_url);
-  }, [theme.footer.logo_url]);
   const date = formatInviteDate(invitation.wedding_date)?.toUpperCase() ?? "";
   const groom = invitation.groom_name || "The groom",
     bride = invitation.bride_name || "The bride";
@@ -232,6 +225,7 @@ export function CoastalInvitation({
         ? document.activeElement
         : null;
     dialog?.showModal();
+    dialog?.focus();
     closingMenu.current = false;
     const revertMotion = dialog ? animateCoastalMenu(dialog) : undefined;
     const overflow = document.body.style.overflow;
@@ -777,63 +771,12 @@ export function CoastalInvitation({
             </section>
           )}
           <footer className="coastal-footer">
-            {reference ? (
-              <p className="coastal-footer-vendor">LOGO VENDOR</p>
-            ) : (
-              theme.footer.enabled &&
-              (theme.footer.logo_url &&
-              failedVendorLogo !== theme.footer.logo_url ? (
-                <img
-                  ref={vendorLogoRef}
-                  className="coastal-footer-logo"
-                  src={theme.footer.logo_url}
-                  alt={theme.footer.vendor_name || "Vendor logo"}
-                  onError={() => setFailedVendorLogo(theme.footer.logo_url)}
-                />
-              ) : (
-                theme.footer.vendor_name && (
-                  <p className="coastal-footer-vendor">
-                    {theme.footer.vendor_name}
-                  </p>
-                )
-              ))
-            )}
-            <p>Copyright © {new Date().getFullYear()}. All rights reserved.</p>
-            {reference ? (
-              <div className="coastal-footer-socials" aria-hidden="true">
-                <span>WA</span>
-                <span>IG</span>
-              </div>
-            ) : (
-              theme.footer.enabled &&
-              (theme.footer.whatsapp_url || theme.footer.instagram_url) && (
-                <nav
-                  className="coastal-footer-socials"
-                  aria-label="Vendor social links"
-                >
-                  {theme.footer.whatsapp_url && (
-                    <a
-                      href={theme.footer.whatsapp_url}
-                      aria-label="Vendor WhatsApp"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      WA
-                    </a>
-                  )}
-                  {theme.footer.instagram_url && (
-                    <a
-                      href={theme.footer.instagram_url}
-                      aria-label="Vendor Instagram"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      IG
-                    </a>
-                  )}
-                </nav>
-              )
-            )}
+            <InvitationCredits
+              bride={bride}
+              groom={groom}
+              artist={theme.music_source === "none" ? "" : theme.music_artist}
+              className="coastal-credits"
+            />
           </footer>
         </div>
         {theme.music_source === "upload" && theme.music_url && (
@@ -873,6 +816,7 @@ export function CoastalInvitation({
         )}
         {menu && (
           <dialog
+            tabIndex={-1}
             ref={menuRef}
             className="coastal-menu"
             aria-label="Invitation navigation"

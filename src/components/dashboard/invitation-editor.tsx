@@ -10,7 +10,6 @@ import {
   type InvitationTheme,
 } from "@/lib/invitations/theme";
 import type { Invitation } from "@/lib/supabase/types";
-import { CoastalFooterEditor } from "./coastal-settings";
 import { MediaUpload } from "./media-upload";
 import { CardList, Field, Group, Icon, Toggle } from "./editor/controls";
 import { CoverPositioner } from "./editor/cover-positioner";
@@ -32,7 +31,7 @@ const COVER = 0,
   MUSIC = 5,
   PUBLISH = 6,
   DRESS = 7,
-  FOOTER = 8,
+  // 8 was the vendor footer; every invitation now ends with the same credits.
   COUPLE = 9,
   GIFTS = 10;
 
@@ -50,12 +49,15 @@ const HIDDEN = [
 
 export function InvitationEditor({
   invitation,
+  design = "classic",
   userId,
   initialTab = COVER,
   eventSetupReady = false,
   previewOnly = false,
 }: {
   invitation: Invitation;
+  /** The chosen design, so the cover preview is drawn like it. */
+  design?: "classic" | "coastal";
   userId: string;
   initialTab?: number;
   eventSetupReady?: boolean;
@@ -167,7 +169,6 @@ export function InvitationEditor({
     { id: DRESS, label: "Dress code", group: "For your guests", done: theme.dress_code.enabled && !!theme.dress_code.title },
     { id: GIFTS, label: "Gifts", group: "For your guests", done: theme.gift.enabled && giftReady },
     { id: INFORMATION, label: "Guest information", group: "For your guests", done: theme.details.length > 0 },
-    { id: FOOTER, label: "Footer", group: "Finish", done: theme.footer.enabled },
     { id: PUBLISH, label: "Publish & RSVP", group: "Finish", done: draft.published },
   ];
   const groups = [...new Set(sections.map((s) => s.group))];
@@ -263,7 +264,10 @@ export function InvitationEditor({
                   <CoverPositioner
                     key={draft.cover_photo_url}
                     src={draft.cover_photo_url ?? ""}
-                    names={[bride, groom].filter(Boolean)}
+                    design={design}
+                    bride={bride}
+                    groom={groom}
+                    eyebrow={theme.opening_message}
                     date={formatInviteDate(draft.wedding_date) ?? ""}
                     value={{
                       cover_x: theme.cover_x,
@@ -546,22 +550,6 @@ export function InvitationEditor({
             </>
           )}
 
-          {tab === FOOTER && (
-            <>
-              <header>
-                <h2>Footer</h2>
-                <p>Credit your planner, photographer or stationer.</p>
-              </header>
-              <CoastalFooterEditor
-                footer={theme.footer}
-                onChange={(footer) => setting("footer", footer)}
-                userId={userId}
-                invitationId={invitation.id}
-                previewOnly={previewOnly}
-                onBusy={onBusy}
-              />
-            </>
-          )}
 
           {tab === PUBLISH && (
             <PublishSection

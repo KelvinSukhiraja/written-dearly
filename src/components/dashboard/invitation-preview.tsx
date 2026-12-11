@@ -3,7 +3,8 @@ import { ArrowIcon } from "@/components/arrow-icon";
 import { useState, useRef, useEffect } from "react";
 import type { Invitation } from "@/lib/supabase/types";
 export function InvitationPreview({ invitation }: { invitation: Invitation }) {
-  const [width, setWidth] = useState(0),
+  // Opens at phone size: that is how most guests will see it.
+  const [width, setWidth] = useState(390),
     [revision, setRevision] = useState(0),
     [available, setAvailable] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
@@ -22,7 +23,6 @@ export function InvitationPreview({ invitation }: { invitation: Invitation }) {
       <div className="preview-toolbar">
         <div className="tab-bar" role="group" aria-label="Preview screen size">
           {[
-            [0, "Fit screen"],
             [390, "Phone"],
             [768, "Tablet"],
             [1280, "Desktop"],

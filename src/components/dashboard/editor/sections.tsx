@@ -79,6 +79,14 @@ export function MusicSection({ theme, setting, upload }: Props & { upload: React
           onChange={(v) => setting("music_title", v)}
         />
       )}
+      {theme.music_source !== "none" && (
+        <Field
+          label="Artist"
+          hint={'Shown at the end of your invitation as "Song by …". Leave empty to hide it.'}
+          value={theme.music_artist}
+          onChange={(v) => setting("music_artist", v)}
+        />
+      )}
     </>
   );
 }

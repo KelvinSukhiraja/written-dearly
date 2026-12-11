@@ -40,6 +40,7 @@ export type InvitationTheme = {
   music_source: "upload" | "youtube" | "none";
   youtube_url: string;
   music_title: string;
+  music_artist: string;
   rsvp_closed: boolean;
   rsvp_events_enabled: boolean;
   rsvp_deadline: string;
@@ -142,6 +143,7 @@ export function parseInvitationTheme(
         : "upload",
     youtube_url: youtubeUrl(s.youtube_url),
     music_title: str(s.music_title, 100) || "Our soundtrack",
+    music_artist: str(s.music_artist, 100),
     rsvp_closed: s.rsvp_closed === true,
     rsvp_events_enabled: s.rsvp_events_enabled === true,
     rsvp_deadline:

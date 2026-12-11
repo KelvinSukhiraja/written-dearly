@@ -281,3 +281,19 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .btn-secondary:hover:not(:disabled) { background:var(--surface); }
 :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 @media(max-width:640px) { .next-step { align-items:flex-start; flex-direction:column; padding:20px; } .next-step .btn { width:100%; } .workspace .guest-row .row-meta { gap:12px; } }
+
+/* No grey flash when tapping on phones. */
+html { -webkit-tap-highlight-color: transparent; }
+/* Typing fields show focus with their own line rather than a box drawn around them. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):focus-visible {
+  outline: none;
+  box-shadow: inset 0 -1.5px 0 currentColor;
+}
+/* A pop-up holds focus itself when it opens, so its close button is not ringed until tabbed to. */
+dialog:focus { outline: none; }
+
+/* Invitation credits: "Made by" and the Written Dearly logo, in the footer's own text colour. */
+.invitation-credits-maker { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.invitation-credits-maker > span { font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; opacity: .75; }
+.invitation-credits .invitation-credits-logo { width: 150px; }
+.invitation-credits-maker:hover .invitation-credits-logo { opacity: .8; }

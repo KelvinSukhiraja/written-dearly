@@ -137,3 +137,19 @@ Couples can now reset their own password. The login page has a "Forgot password?
 - Links only work in the browser where they were requested (Supabase's secure code check).
 - Production needs `https://written-dearly.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback` for development) in Supabase → Authentication → URL Configuration → Redirect URLs.
 - Emails come from Supabase's built-in sender, which allows only a few per hour. Moving to our own sender is a delivery change and needs the owner's approval.
+
+## Calla lily hero and agency-style calls to action — 10 December 2026
+
+The owner's partner disliked the embossed tulip wallpaper. The hero wall is now plain burgundy card, still lit by the slow light band and pointer lamp, and the curtained arch journey is unchanged. Four small calla lily corner sprays from the owner's art nouveau set (`WD_FlowersAsset` 01, 03, 07, 09, rasterised to `public/landing-index/lilies/*.webp`, about 37 KB each) frame the title. They grow in on load, sway very slightly and leave with the wall on scroll. Phones show only the top pair. The tulip relief image is no longer loaded.
+
+The buttons are a hairline pill with small spaced capitals and the arrow in its own disc (cream and solid in the footer). Under the title, between the lilies: a small "Digital wedding invitations" label with a serif line and a short sentence on the left, a scroll cue in the middle (desktop only), and on the right a round button whose ring of text ("Create your invitation") turns slowly around a gold arrow disc. The coin is lowered by .055em so it sits on the middle of the capitals. The footer's call to action is a full-width block: a small "Begin yours" label, a large line with an olive italic second half, then a rule with a short sentence and the button.
+
+## Invitation fixes and event invitations — 11 December 2026
+
+- Coastal cover: the names, ampersand and date keep their original font, size, colour and position. On the cover the photograph now starts below the names (290px down) and fades in from the paper, so the lettering never sits across the couple.
+- Every invitation ends with permanent credits (`invitation-credits.tsx`): "Made by" with the Written Dearly logo drawn in the footer's own text colour (linked to writtendearly.com), "Song by …" when music is on and the optional Artist field is filled, and "© year Bride & Groom. All Rights Reserved." There is no setting for it: the editor's Footer step and the vendor logo/links are removed (old `theme.footer` data is left untouched and simply unused).
+- Preview opens at phone size; "Fit screen" is gone.
+- Focus: typing fields show focus with a line under the text instead of an outline box; pop-ups focus themselves when they open, so the X is only ringed when tabbed to; no tap flash on phones.
+- Event invitations, one party: the guest form shows "Invited to" with every event ticked when an invitation has two or more events. Unticking limits the party; ticking all stores an empty list (all events, including ones added later). The guest list shows "Only …" for limited parties.
+- Event invitations, many parties: "Set events for guests" on the guest list opens a window: tick the events, then pick guests by side, by family/group, by search ("Select all" / "Select N shown") or one by one, and apply once. `setGuestEvents` updates them in a few queries and bumps each row's version so an open edit form cannot restore the old events. Uses the existing `event_ids` column; no database change.
+- Editor cover preview: drawn like the chosen design (Classic: white Georgia names, gold rule, shaded full photo; Coastal: brown names on paper, photo fading in from 290px), as a scale model of a 390px phone. Dragging measures the photo's own area, so framing matches the live cover. The editor page looks up the design's `component_key`; `dev/review?view=editor-coastal` shows the Coastal version.

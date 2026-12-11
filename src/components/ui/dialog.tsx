@@ -17,6 +17,7 @@ export function Dialog({
     const el = ref.current;
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     el?.showModal();
+    el?.focus();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -30,6 +31,7 @@ export function Dialog({
       ref={ref}
       className={className ? `modal ${className}` : "modal"}
       aria-label={title}
+      tabIndex={-1}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

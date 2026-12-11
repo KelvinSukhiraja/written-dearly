@@ -129,6 +129,14 @@
   position: absolute;
   inset: 0;
 }
+/* On the cover the photograph starts below the names and fades in from the paper, so the
+   lettering never sits across the couple. The names keep their place and style. */
+.coastal-invitation:not(.coastal-reference) .coastal-home .coastal-cover-photo {
+  top: 290px;
+  background: transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%);
+}
 .coastal-cover-photo img {
   width: 100%;
   height: 100%;
@@ -832,45 +840,21 @@
 .coastal-footer {
   background: #493022;
   color: #eae2d9;
-  padding: 18px 20px 17px;
-  min-height: 111px;
+  padding: 34px 24px 30px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 18px;
-  font-size: 12px;
-  line-height: 13px;
 }
-.coastal-footer-vendor {
-  color: #fff;
-  overflow-wrap: anywhere;
+.coastal-credits {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 15px;
 }
-.coastal-footer-logo {
-  max-width: min(160px, 100%);
-  max-height: 48px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-.coastal-footer-socials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  color: #fff;
-}
-.coastal-footer-socials > span {
-  min-width: 44px;
-}
-.coastal-footer a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
+.coastal-credits .invitation-credits-maker {
   min-height: 44px;
-  margin-block: -15.5px;
-  text-underline-offset: 4px;
+  margin-bottom: 6px;
 }
 .coastal-menu {
   margin: auto;

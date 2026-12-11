@@ -90,16 +90,46 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
 .cover-positioner { display: grid; gap: 20px; justify-items: center; }
 .cover-frame { position: relative; width: 100%; aspect-ratio: 390 / 780; overflow: hidden; border: 7px solid var(--wd-ink); border-radius: 36px; background: var(--wd-paper); cursor: grab; touch-action: none; user-select: none; }
 .cover-frame[data-dragging] { cursor: grabbing; }
+.cover-frame { container-type: inline-size; }
+/* Scale model of the design's own cover: 1 unit is 1px on a 390px-wide phone. */
+.cover-frame > * { --u: calc(100cqw / 390); }
+.cover-frame-photo { position: absolute; inset: 0; overflow: hidden; }
 .cover-frame-zoom { position: absolute; inset: 0; }
 .cover-frame-zoom img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.cover-frame-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 60px 16px 30px; color: #fff; text-align: center; text-shadow: 0 1px 12px #0009; background: linear-gradient(#0006, #0000 45%, #0004); pointer-events: none; transition: opacity .2s; }
-.cover-frame-text span { font: 400 36px/1.1 var(--font-display); letter-spacing: .02em; overflow-wrap: anywhere; }
-.cover-frame-text small { margin-top: auto; font-size: 14px; }
+.cover-frame-empty { position: absolute; inset: 45% 24px auto; margin: 0; color: var(--muted); font-size: 15px; text-align: center; }
+.cover-frame-text { position: absolute; inset: 0; pointer-events: none; transition: opacity .2s; }
 .cover-frame[data-dragging] .cover-frame-text { opacity: .25; }
+
+/* Coastal: names in dark brown on the paper, the photograph fading in below them. */
+.cover-frame[data-design="coastal"] { background: #eae2d9; }
+.cover-frame[data-design="coastal"] .cover-frame-photo { top: calc(290 * var(--u)); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%); mask-image: linear-gradient(to bottom, transparent, #000 22%); }
+.cover-frame[data-design="coastal"] .cover-frame-photo:has(.cover-frame-empty) { -webkit-mask-image: none; mask-image: none; background: #ddd3c7; }
+.cover-frame[data-design="coastal"] .cover-frame-empty { inset: 40% 24px auto; color: #6b5a4c; }
+.cover-coastal-title { position: absolute; top: calc(116 * var(--u)); width: 100%; padding: 0 calc(24 * var(--u)); color: #402518; text-align: center; }
+.cover-coastal-title p { margin: 0; font: 400 calc(12 * var(--u))/1.1 Gotham, Arial, sans-serif; }
+.cover-coastal-names { margin-top: calc(9 * var(--u)); font: 400 calc(50 * var(--u))/calc(80 * var(--u)) "Awesome Serif", Georgia, serif; letter-spacing: calc(2.5 * var(--u)); overflow-wrap: anywhere; }
+.cover-coastal-names span { display: block; }
+.cover-coastal-names em { display: block; font-size: calc(35 * var(--u)); font-style: normal; line-height: 0; }
+.cover-frame .coastal-ampersand { display: inline-block; width: .82em; height: .85em; overflow: visible; vertical-align: -.03em; }
+.cover-coastal-date { position: absolute; bottom: calc(65 * var(--u)); width: 100%; margin: 0; padding: 0 calc(25 * var(--u)); color: #eae2d9; font: 400 calc(12 * var(--u))/1.1 Gotham, Arial, sans-serif; text-align: center; }
+
+/* Classic: full photograph under a soft shade, white Georgia names with a gold rule. */
+.cover-frame[data-design="classic"] { background: #3c3835; }
+.cover-frame[data-design="classic"] .cover-frame-empty { color: #f7f4efb3; }
+.cover-frame[data-design="classic"] .cover-frame-text { display: flex; background: linear-gradient(180deg, #211c1985, #211c1926 42%, #211c1994); color: #fff; }
+.cover-frame[data-design="classic"] .cover-frame-text[data-empty] { background: none; }
+.cover-classic-content { margin: auto; padding: calc(60 * var(--u)) calc(20 * var(--u)) calc(40 * var(--u)); text-align: center; font-family: Arial, Helvetica, sans-serif; }
+.cover-classic-eyebrow { margin: 0; color: #ffffffc7; font-size: calc(10 * var(--u)); letter-spacing: .22em; text-transform: uppercase; }
+.cover-classic-names { margin: calc(24 * var(--u)) 0 calc(20 * var(--u)); font: 400 calc(52 * var(--u))/.82 Georgia, "Times New Roman", serif; letter-spacing: -.07em; overflow-wrap: anywhere; }
+.cover-classic-names span { display: block; }
+.cover-classic-names em { display: block; color: #e6cfc7; font-size: .34em; font-style: normal; line-height: 1.35; letter-spacing: 0; }
+.cover-classic-rule { display: block; width: calc(64 * var(--u)); height: 1px; margin: 0 auto calc(18 * var(--u)); background: #b89b72; }
+.cover-classic-date { margin: 0; font-size: calc(11 * var(--u)); letter-spacing: .3em; text-transform: uppercase; }
+
+@font-face { font-family: "Awesome Serif"; src: url("/fonts/awesome-serif-desktop-fonts/Awesome Serif Desktop Fonts/Regular Fonts/Regular/AwesomeSerif-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: Gotham; src: url("/fonts/gotham/Gotham/Gotham Book/Gotham Book.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
 .cover-controls { display: grid; justify-items: start; gap: 14px; width: 100%; }
 .workspace .edit-link:disabled { opacity: .45; }
-.cover-frame-empty { position: absolute; inset: 45% 24px auto; color: var(--muted); font-size: 16px; text-align: center; }
-.cover-frame-text[data-empty] { background: none; color: var(--accent); text-shadow: none; }
 .cover-controls label { display: grid; grid-template-columns: auto 1fr 52px; align-items: center; gap: 16px; width: 100%; font-weight: 600; }
 .cover-controls input { width: 100%; min-width: 0; height: 32px; }
 .cover-controls output { font-variant-numeric: tabular-nums; font-weight: 400; color: var(--muted); }

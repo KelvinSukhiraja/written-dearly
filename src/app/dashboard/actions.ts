@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireInvitation } from "@/lib/dashboard/session";
-import { mergeInvitationTheme } from "@/lib/invitations/theme";
+import { mergeInvitationTheme, parseInvitationTheme } from "@/lib/invitations/theme";
+import { eventAccessFromForm } from "@/lib/invitations/event-rsvp";
 import { vendorSocialUrl } from "@/lib/invitations/coastal-options";
 import { eventRsvpReady } from "@/lib/invitations/event-rsvp-setup";
 import { safeUrl, seatCount } from "@/lib/invitations/validation";
@@ -296,6 +297,11 @@ export async function addGuest(
   if (!phone) return { ok: false, error: PHONE_ERROR };
   if (!validGuestEmail(email))
     return { ok: false, error: "Enter a valid email address." };
+  const access = eventAccessFromForm(
+    formData,
+    parseInvitationTheme(invitation.theme).events,
+  );
+  if ("error" in access) return { ok: false, error: access.error };
 
   const { data, error } = await supabase
     .from("guests")
@@ -310,6 +316,8 @@ export async function addGuest(
       phone,
       table_name: asString(formData.get("table_name")) || null,
       notes: asString(formData.get("notes")) || null,
+      // Only sent when the party is limited to some events, so older databases are unaffected.
+      ...(access.ids.length ? { event_ids: access.ids } : {}),
     })
     .select("*")
     .single();

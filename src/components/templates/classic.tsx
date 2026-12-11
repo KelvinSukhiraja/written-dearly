@@ -1,6 +1,7 @@
 import { ArrowIcon } from "@/components/arrow-icon";
 import "./classic.css";
 import { ClassicCountdown } from "@/components/templates/classic-countdown";
+import { InvitationCredits } from "@/components/templates/invitation-credits";
 import { ClassicRsvp } from "@/components/templates/classic-rsvp";
 import { InvitationOpening } from "@/components/templates/invitation-opening";
 import {
@@ -388,6 +389,12 @@ export function ClassicInvitation({
               {[dateLabel, invitation.venue_name].filter(Boolean).join(" · ") ||
                 names}
             </span>
+            <InvitationCredits
+              bride={bride}
+              groom={groom}
+              artist={theme.music_source === "none" ? "" : theme.music_artist}
+              className="classic-credits"
+            />
           </footer>
         </div>
       </InvitationMotion>

@@ -1,25 +1,36 @@
 "use client";
 import { useRef, useState, type PointerEvent } from "react";
 import { coverFraming, type CoverFraming } from "@/lib/invitations/cover";
+import { CoastalAmpersand } from "@/components/templates/coastal-ampersand";
 
 const clamp = (v: number, min = 0, max = 100) =>
   Math.max(min, Math.min(max, v));
 
-/** Drag-to-position preview. Uses the same framing rule as the invitation. */
+/**
+ * Drag-to-position preview. Drawn like the chosen design's own cover (scaled from a
+ * 390px-wide phone) and uses the same framing rule, so what you frame is what guests see.
+ */
 export function CoverPositioner({
   src,
-  names,
+  design = "classic",
+  bride,
+  groom,
+  eyebrow = "",
   date,
   value,
   onChange,
 }: {
   src: string;
-  names: string[];
+  design?: "classic" | "coastal";
+  bride: string;
+  groom: string;
+  eyebrow?: string;
   date: string;
   value: CoverFraming;
   onChange: (value: CoverFraming) => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
+  const photoBox = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const drag = useRef<{ x: number; y: number; start: CoverFraming } | null>(
     null,
@@ -29,7 +40,8 @@ export function CoverPositioner({
 
   /** How far the photo extends past the frame, in pixels, at a zoom level. */
   function spare() {
-    const box = frame.current,
+    // Coastal's photo starts below the names, so measure the photo's own area.
+    const box = photoBox.current,
       img = image.current;
     if (!box || !img?.naturalWidth) return null;
     const w = box.clientWidth,
@@ -83,6 +95,7 @@ export function CoverPositioner({
       <div
         ref={frame}
         className="cover-frame"
+        data-design={design}
         data-dragging={dragging || undefined}
         role="application"
         aria-label="Cover preview. Use the arrow keys to move the photo."
@@ -103,35 +116,56 @@ export function CoverPositioner({
           shift(value, step[0], step[1]);
         }}
       >
-        {src ? (
-          <div className="cover-frame-zoom" style={style.zoom}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              ref={image}
-              src={src}
-              alt=""
-              draggable={false}
-              style={style.image}
-            />
+        <div ref={photoBox} className="cover-frame-photo">
+          {src ? (
+            <div className="cover-frame-zoom" style={style.zoom}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                ref={image}
+                src={src}
+                alt=""
+                draggable={false}
+                style={style.image}
+              />
+            </div>
+          ) : (
+            <p className="cover-frame-empty">
+              Your cover photo goes here. Portrait photos fill a phone best.
+            </p>
+          )}
+        </div>
+        {design === "coastal" ? (
+          <div className="cover-frame-text" aria-hidden="true">
+            <div className="cover-coastal-title">
+              <p>THE WEDDING OF</p>
+              <div className="cover-coastal-names">
+                <span>{groom || "Groom"}</span>
+                <em>
+                  <CoastalAmpersand />
+                </em>
+                <span>{bride || "Bride"}</span>
+              </div>
+            </div>
+            {date && <p className="cover-coastal-date">{date.toUpperCase()}</p>}
           </div>
         ) : (
-          <p className="cover-frame-empty">
-            Your cover photo goes here. Portrait photos fill a phone best.
-          </p>
+          <div
+            className="cover-frame-text"
+            data-empty={!src || undefined}
+            aria-hidden="true"
+          >
+            <div className="cover-classic-content">
+              {eyebrow && <p className="cover-classic-eyebrow">{eyebrow}</p>}
+              <div className="cover-classic-names">
+                <span>{bride || "Bride"}</span>
+                <em>&amp;</em>
+                <span>{groom || "Groom"}</span>
+              </div>
+              <i className="cover-classic-rule" />
+              {date && <p className="cover-classic-date">{date}</p>}
+            </div>
+          </div>
         )}
-        <div
-          className="cover-frame-text"
-          data-empty={!src || undefined}
-          aria-hidden="true"
-        >
-          {names.map((name, i) => (
-            <span key={i}>
-              {i ? "& " : ""}
-              {name}
-            </span>
-          ))}
-          {date && <small>{date}</small>}
-        </div>
       </div>
       {src && (
         <div className="cover-controls">

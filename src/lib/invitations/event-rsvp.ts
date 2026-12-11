@@ -50,3 +50,20 @@ export function eventChoices(
     ]),
   );
 }
+
+/**
+ * Which events a party is invited to, from the guest form. Ticking every event is
+ * stored as an empty list, which has always meant "all events", so new events added
+ * later reach them too.
+ */
+export function eventAccessFromForm(
+  form: FormData,
+  events: { id: string }[],
+): { ids: string[] } | { error: string } {
+  const ids = [...new Set(form.getAll("event_ids").map(String))];
+  if (ids.some((id) => !events.some((e) => e.id === id)))
+    return { error: "The invitation events changed. Reload before saving this guest." };
+  if (form.get("event_access") === "on" && events.length > 1 && !ids.length)
+    return { error: "Choose at least one event this party is invited to." };
+  return { ids: ids.length >= events.length ? [] : ids };
+}

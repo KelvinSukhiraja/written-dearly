@@ -8,11 +8,12 @@ import {
   importGuests,
   type ActionResult,
 } from "@/app/dashboard/actions";
-import { saveGuest } from "@/app/dashboard/guest-actions";
+import { saveGuest, setGuestEvents } from "@/app/dashboard/guest-actions";
 import { Dialog } from "@/components/ui/dialog";
 import { StatusBadge } from "./status-badge";
 import { GuestForm } from "./guest-form";
 import { GuestImport } from "./guest-import";
+import { GuestEventsDialog } from "./guest-events-dialog";
 import s from "./guests.module.css";
 import { WhatsAppShare } from "./whatsapp-share";
 import { guestSummary, arrivedCount } from "@/lib/guests/summary";
@@ -56,6 +57,7 @@ export function GuestsTable({
   const [sharing, setSharing] = useState<Guest | null>(null);
   const [removing, setRemoving] = useState<Guest | null>(null);
   const [importing, setImporting] = useState(false);
+  const [assigning, setAssigning] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -129,6 +131,7 @@ export function GuestsTable({
       setMessage("Preview only — no changes were saved.");
       setRemoving(null);
       setImporting(false);
+      setAssigning(false);
       return;
     }
     setError("");
@@ -142,6 +145,7 @@ export function GuestsTable({
         setMessage(success);
         setRemoving(null);
         setImporting(false);
+        setAssigning(false);
         router.refresh();
       } catch {
         setError(
@@ -182,6 +186,9 @@ export function GuestsTable({
       g.side === "bride" ? "Bride’s guest" : "Groom’s guest",
       g.group,
       g.table_name && `Table ${g.table_name}`,
+      g.event_ids?.length && events.length > 1
+        ? `Only ${permittedEvents(events, g.event_ids).map((e) => e.title).join(" & ")}`
+        : null,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -335,6 +342,21 @@ export function GuestsTable({
             <span className={s.longLabel}>Import from spreadsheet</span>
             <span className={s.shortLabel} aria-hidden="true">Import list</span>
           </button>
+          {events.length > 1 && guests.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={disabled}
+              onClick={() => {
+                setError("");
+                setMessage("");
+                setAssigning(true);
+              }}
+            >
+              <span className={s.longLabel}>Set events for guests</span>
+              <span className={s.shortLabel} aria-hidden="true">Set events</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-primary"
@@ -420,7 +442,7 @@ export function GuestsTable({
           {message}
         </p>
       )}
-      {error && !editing && !removing && !importing && (
+      {error && !editing && !removing && !importing && !assigning && (
         <p className="notice notice-error" role="alert">
           {error}
         </p>
@@ -639,6 +661,21 @@ export function GuestsTable({
             </button>
           </div>
         </Dialog>
+      )}
+      {assigning && (
+        <GuestEventsDialog
+          guests={guests}
+          events={events}
+          pending={pending}
+          error={error}
+          onClose={() => setAssigning(false)}
+          onApply={(ids, eventIds) =>
+            run(
+              () => setGuestEvents(ids, eventIds),
+              `Updated events for ${ids.length} ${ids.length === 1 ? "party" : "parties"}.`,
+            )
+          }
+        />
       )}
       {importing && (
         <GuestImport

@@ -3,10 +3,8 @@
 import {
   coastalPalettes,
   type DressColour,
-  type VendorFooter,
 } from "@/lib/invitations/coastal-options";
-import { MediaUpload } from "./media-upload";
-import { Field, Icon, IconButton, Toggle } from "./editor/controls";
+import { Icon, IconButton } from "./editor/controls";
 
 export function CoastalPaletteEditor({
   colors,
@@ -92,77 +90,6 @@ export function CoastalPaletteEditor({
       >
         <Icon name="plus" /> Add colour
       </button>
-    </div>
-  );
-}
-
-export function CoastalFooterEditor({
-  footer,
-  onChange,
-  userId,
-  invitationId,
-  previewOnly,
-  onBusy,
-}: {
-  footer: VendorFooter;
-  onChange: (footer: VendorFooter) => void;
-  userId: string;
-  invitationId: string;
-  previewOnly: boolean;
-  onBusy: (busy: boolean) => void;
-}) {
-  return (
-    <div className="space-y-6">
-      <Toggle
-        label="Credit a vendor"
-        hint="Shows a name or logo with WhatsApp and Instagram links at the end of the Coastal design. The copyright line always stays."
-        checked={footer.enabled}
-        onChange={(enabled) => onChange({ ...footer, enabled })}
-      />
-      {footer.enabled && (
-        <>
-          <Field
-            label="Vendor name"
-            hint="Also describes the logo to guests using a screen reader."
-            value={footer.vendor_name}
-            maxLength={100}
-            onChange={(vendor_name) => onChange({ ...footer, vendor_name })}
-          />
-          <fieldset disabled={previewOnly} className="min-w-0">
-            <MediaUpload
-              label="Vendor logo"
-              value={footer.logo_url}
-              onChange={(logo_url) => onChange({ ...footer, logo_url })}
-              userId={userId}
-              invitationId={invitationId}
-              preview="original"
-              imagePurpose="logo"
-              onBusy={onBusy}
-            />
-            <p className="edit-hint mt-2">
-              A transparent PNG or WebP works best on the brown footer.
-            </p>
-          </fieldset>
-          <div className="edit-grid">
-            <Field
-              label="WhatsApp link"
-              type="url"
-              value={footer.whatsapp_url}
-              placeholder="https://wa.me/628123456789"
-              onChange={(whatsapp_url) => onChange({ ...footer, whatsapp_url })}
-            />
-            <Field
-              label="Instagram link"
-              type="url"
-              value={footer.instagram_url}
-              placeholder="https://www.instagram.com/yourvendor/"
-              onChange={(instagram_url) =>
-                onChange({ ...footer, instagram_url })
-              }
-            />
-          </div>
-        </>
-      )}
     </div>
   );
 }
