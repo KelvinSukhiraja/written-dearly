@@ -13,6 +13,7 @@ import type { Invitation } from "@/lib/supabase/types";
 import { MediaUpload } from "./media-upload";
 import { CardList, Field, Group, Icon, Toggle } from "./editor/controls";
 import { CoverPositioner } from "./editor/cover-positioner";
+import { coastalColorSets } from "@/lib/invitations/coastal-options";
 import { GalleryEditor } from "./editor/gallery-editor";
 import {
   DressSection,
@@ -265,6 +266,7 @@ export function InvitationEditor({
                     key={draft.cover_photo_url}
                     src={draft.cover_photo_url ?? ""}
                     design={design}
+                    colors={coastalColorSets.find((s) => s.id === theme.coastal_colors)}
                     bride={bride}
                     groom={groom}
                     eyebrow={theme.opening_message}
@@ -308,6 +310,29 @@ export function InvitationEditor({
                     value={draft.wedding_date?.slice(0, 10) ?? ""}
                     onChange={(v) => update("wedding_date", v)}
                   />
+                  {design === "coastal" && (
+                    <fieldset className="palette-options cover-colors">
+                      <legend>
+                        Invitation colours
+                        <small>Colours every section of your Coastal invitation.</small>
+                      </legend>
+                      {coastalColorSets.map((set) => (
+                        <button
+                          key={set.id}
+                          type="button"
+                          aria-pressed={theme.coastal_colors === set.id}
+                          onClick={() => setting("coastal_colors", set.id)}
+                        >
+                          <span aria-hidden="true">
+                            {set.swatches.map((c) => (
+                              <i key={c} style={{ background: c }} />
+                            ))}
+                          </span>
+                          {set.name}
+                        </button>
+                      ))}
+                    </fieldset>
+                  )}
                   <Field
                     label="Opening message"
                     hint="Shown above your names in the Classic design."

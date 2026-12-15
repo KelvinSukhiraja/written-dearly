@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { coverFraming, type CoverFraming } from "@/lib/invitations/cover";
 import { CoastalAmpersand } from "@/components/templates/coastal-ampersand";
 
@@ -13,6 +13,7 @@ const clamp = (v: number, min = 0, max = 100) =>
 export function CoverPositioner({
   src,
   design = "classic",
+  colors,
   bride,
   groom,
   eyebrow = "",
@@ -22,6 +23,8 @@ export function CoverPositioner({
 }: {
   src: string;
   design?: "classic" | "coastal";
+  /** Coastal colour set: its text and paper colours for the cover. */
+  colors?: { ink: string; paper: string };
   bride: string;
   groom: string;
   eyebrow?: string;
@@ -96,6 +99,11 @@ export function CoverPositioner({
         ref={frame}
         className="cover-frame"
         data-design={design}
+        style={
+          colors
+            ? ({ "--cover-ink": colors.ink, "--cover-paper": colors.paper } as CSSProperties)
+            : undefined
+        }
         data-dragging={dragging || undefined}
         role="application"
         aria-label="Cover preview. Use the arrow keys to move the photo."

@@ -154,3 +154,17 @@ The buttons are a hairline pill with small spaced capitals and the arrow in its 
 - Event invitations, many parties: "Set events for guests" on the guest list opens a window: tick the events, then pick guests by side, by family/group, by search ("Select all" / "Select N shown") or one by one, and apply once. `setGuestEvents` updates them in a few queries and bumps each row's version so an open edit form cannot restore the old events. Uses the existing `event_ids` column; no database change.
 - Editor cover preview: drawn like the chosen design (Classic: white Georgia names, gold rule, shaded full photo; Coastal: brown names on paper, photo fading in from 290px), as a scale model of a 390px phone. Dragging measures the photo's own area, so framing matches the live cover. The editor page looks up the design's `component_key`; `dev/review?view=editor-coastal` shows the Coastal version.
 - Fix: on Coastal invitations with only a few wishes, the Wishes section's paper art (about 480px tall) overflowed the section and painted over the footer. The section now clips its paper, and the footer leaves room below the credits for the floating music button.
+
+## Coastal story section — 11 December 2026
+
+- Coastal now has "the STORY" between the groom & bride and the countdown, built from Coastal's own parts: the italic "the" over the tall serif title, the story photo set under the heading like the groom and bride portraits (with the same scroll parallax), the story text in Gotham, and the moments as a centred timeline of hairlines and small open rings with Gotham date labels and serif titles like the event names. The embossed leaves from the details section sit behind it, mirrored and drifting the opposite way. Every part uses the shared Coastal reveal.
+- Shown only when the couple has written a story, added a story photo or added at least one moment; otherwise neither the section nor its menu link ("Our story") appears. Coastal keeps its fixed "the STORY" heading, so the Classic-only story heading setting is not used here.
+- Review: `dev/coastal-options?story=full|text|moments|none` (fictional content).
+
+## Coastal colour sets — 15 December 2026
+
+- Couples choose "Invitation colours" in the editor's Cover step (Coastal only): Original (the design as first drawn, the default), Burgundy & olive, Blue, and Monochrome, from the supplied mock-up. Stored as `theme.coastal_colors`; unknown values fall back to Original, so existing invitations are unchanged.
+- `coastal.css` now draws every colour through roles set on `.coastal-page[data-colors]`: paper and ink (cover, details, story, wishes), a deep colour (groom & bride, RSVP, gift section, menu, music button), a band colour (countdown), a soft colour (gallery, gift card), and the footer. The gift card, its monogram and the RSVP dropdown/choice marks are drawn as stencils in the current colours; the plain paper images behind the gallery and wishes were replaced by section colours. Monochrome tones the embossed leaves to its lighter paper.
+- The editor's cover preview uses the chosen set's lettering and paper colours.
+- Review: `dev/coastal-options?colors=original|burgundy|blue|mono` and `?view=editor-cover` (fictional content, including sample gift details).
+- Next (agreed 15 December): multiple invitations per account for the same couple's separate events, each with its own guest list and a "copy guests from another invitation" option. The database already allows several invitations per account; the dashboard currently always opens the first.

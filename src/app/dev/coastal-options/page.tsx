@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { CoastalInvitation } from "@/components/templates/coastal";
 import { InvitationEditor } from "@/components/dashboard/invitation-editor";
 import { coastalFixture } from "@/lib/testing/coastal-fixture";
-import { coastalPalettes } from "@/lib/invitations/coastal-options";
+import { coastalColorSet, coastalPalettes } from "@/lib/invitations/coastal-options";
 import "@/components/dashboard/workspace.css";
 
 export default async function CoastalOptionsReview({
@@ -13,14 +13,46 @@ export default async function CoastalOptionsReview({
     palette?: string;
     wishes?: string;
     footer?: string;
+    story?: string;
+    colors?: string;
   }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
-  const { view, palette, wishes = "100", footer = "text" } = await searchParams;
+  const {
+    view,
+    palette,
+    wishes = "100",
+    footer = "text",
+    story = "full",
+    colors,
+  } = await searchParams;
   const invitation = {
     ...coastalFixture,
+    // Fictional story content: full (text, photo, moments), text, moments or none.
+    story:
+      story === "full" || story === "text"
+        ? "We met on a rainy Saturday at a friend’s birthday, both hiding from the crowd in the kitchen.\n\nSeven years, two cities and one very patient dog later, we are making it official."
+        : "",
     theme: {
       ...coastalFixture.theme,
+      coastal_colors: coastalColorSet(colors),
+      // Fictional bank details so the gift card can be reviewed.
+      gift: {
+        enabled: true,
+        bank: "BCA",
+        account_holder: "Sample Couple",
+        account_number: "0000000000",
+      },
+      story_photo_url:
+        story === "full" ? "/invitation-art/coastal/23-481-imgDsc085351.png" : null,
+      milestones:
+        story === "full" || story === "moments"
+          ? [
+              { date: "March 2019", title: "A chance meeting", description: "A kitchen, a birthday cake and a conversation that never quite ended." },
+              { date: "June 2022", title: "Our first home", description: "A small flat by the sea, and far too many plants." },
+              { date: "December 2025", title: "The question", description: "At sunset on the same beach where we first said ‘I love you’." },
+            ]
+          : [],
       dress_code: {
         enabled: true,
         title: "Garden formal",
@@ -41,7 +73,7 @@ export default async function CoastalOptionsReview({
       },
     },
   };
-  if (view === "editor")
+  if (view === "editor" || view === "editor-cover")
     return (
       <main className="workspace min-h-screen p-5 sm:p-10">
         <div className="mx-auto max-w-4xl">
@@ -50,8 +82,9 @@ export default async function CoastalOptionsReview({
           </p>
           <InvitationEditor
             invitation={invitation}
+            design="coastal"
             userId={invitation.user_id}
-            initialTab={7}
+            initialTab={view === "editor-cover" ? 0 : 7}
             previewOnly
           />
         </div>

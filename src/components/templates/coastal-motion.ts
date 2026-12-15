@@ -184,7 +184,7 @@ export function useCoastalMotion(
             },
           });
           select(
-            ".coastal-person-photo, .coastal-gallery-board button",
+            ".coastal-person-photo, .coastal-story-photo, .coastal-gallery-board button",
           ).forEach((frame: HTMLElement) => {
             const image = frame.querySelector("img");
             if (!image) return;
@@ -219,6 +219,26 @@ export function useCoastalMotion(
               },
             },
           );
+          // The story's leaves drift the other way, mirrored from the details.
+          const storyLeaves = select(".coastal-story-leaves");
+          if (storyLeaves.length)
+            gsap.fromTo(
+              storyLeaves,
+              { y: -45, rotation: 5, scaleX: -1 },
+              {
+                y: 45,
+                rotation: -5,
+                scaleX: -1,
+                ease: "none",
+                transformOrigin: "50% 50%",
+                scrollTrigger: {
+                  trigger: element.querySelector(".coastal-story"),
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1.6,
+                },
+              },
+            );
           select(".coastal-countdown").forEach((countdown: HTMLElement) =>
             gsap.from(countdown.querySelectorAll("p, .countdown-item"), {
               opacity: 0,
@@ -249,7 +269,7 @@ export function useCoastalMotion(
           const reveals: { element: HTMLElement; tween: gsap.core.Tween }[] =
             [];
           const groups = select(
-            ".coastal-couple article > *, .coastal-details > h2, .coastal-event > *, .coastal-dress > *, .coastal-rsvp > *, .coastal-gallery-board button, .coastal-gift-content > *, .coastal-wishes > h2, .coastal-wishes > p, .coastal-wishes-scroll, .coastal-extra > *, .coastal-footer > *",
+            ".coastal-couple article > *, .coastal-story > h2, .coastal-story-photo, .coastal-story-text, .coastal-story-timeline > li, .coastal-details > h2, .coastal-event > *, .coastal-dress > *, .coastal-rsvp > *, .coastal-gallery-board button, .coastal-gift-content > *, .coastal-wishes > h2, .coastal-wishes > p, .coastal-wishes-scroll, .coastal-extra > *, .coastal-footer > *",
           );
           groups.forEach((target: HTMLElement) => {
             const tween = gsap.from(target, {

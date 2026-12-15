@@ -279,8 +279,16 @@ export function CoastalInvitation({
       });
     });
   }
+  // The story only appears when the couple has written something for it.
+  const storyText = invitation.story?.trim() ?? "";
+  const milestones = theme.milestones.filter(
+    (m) => m.title?.trim() || m.description?.trim() || m.date?.trim(),
+  );
+  const storyPhoto = theme.story_photo_url;
+  const hasStory = !!(storyText || milestones.length || storyPhoto);
   const nav = [
     ["coastal-home", "Home"],
+    ...(hasStory ? [["coastal-story", "Our story"]] : []),
     ["coastal-details", "Wedding details"],
     ["coastal-rsvp", "RSVP"],
     ...(theme.gallery.length ? [["coastal-gallery", "Gallery"]] : []),
@@ -288,7 +296,7 @@ export function CoastalInvitation({
     ...(gift ? [["coastal-gift", "Send gift"]] : []),
   ];
   return (
-    <div className="coastal-page">
+    <div className="coastal-page" data-colors={theme.coastal_colors}>
       <div
         ref={rootRef}
         className={`coastal-invitation ${reference ? "coastal-reference" : ""}`}
@@ -470,6 +478,44 @@ export function CoastalInvitation({
               </article>
             ))}
           </section>
+          {hasStory && (
+            <section
+              className="coastal-story"
+              id="coastal-story"
+              tabIndex={-1}
+              aria-labelledby="coastal-story-title"
+            >
+              <img
+                className="coastal-story-leaves"
+                src={art("19-166-imgGroup.svg")}
+                alt=""
+              />
+              <h2 id="coastal-story-title">
+                <em>the</em>STORY
+              </h2>
+              {storyPhoto && (
+                <div className="coastal-story-photo">
+                  <Photo src={storyPhoto} alt={`${groom} and ${bride}`} />
+                </div>
+              )}
+              {storyText && <p className="coastal-story-text">{storyText}</p>}
+              {milestones.length > 0 && (
+                <ol className="coastal-story-timeline">
+                  {milestones.map((m, i) => (
+                    <li key={i}>
+                      {m.date?.trim() && (
+                        <p className="coastal-story-date">
+                          {m.date.trim().toUpperCase()}
+                        </p>
+                      )}
+                      {m.title?.trim() && <h3>{m.title.trim()}</h3>}
+                      {m.description?.trim() && <p>{m.description.trim()}</p>}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          )}
           {invitation.wedding_date && (
             <section className="coastal-countdown">
               <p>COUNTDOWN</p>
@@ -610,11 +656,6 @@ export function CoastalInvitation({
               tabIndex={-1}
               aria-label="Photo gallery"
             >
-              <img
-                className="coastal-gallery-paper"
-                src={art("23-481-imgRectangle5.svg")}
-                alt=""
-              />
               {Array.from(
                 { length: Math.ceil(theme.gallery.length / 10) },
                 (_, batch) => {
@@ -664,11 +705,7 @@ export function CoastalInvitation({
           {gift && (
             <section className="coastal-gift" id="coastal-gift" tabIndex={-1}>
               <div className="coastal-gift-card">
-                <img
-                  className="coastal-gift-frame"
-                  src={art("23-520-imgVector.svg")}
-                  alt=""
-                />
+                <span className="coastal-gift-frame" aria-hidden="true" />
                 <div className="coastal-gift-content">
                   <h2>SEND GIFT</h2>
                   <p>
@@ -698,16 +735,26 @@ export function CoastalInvitation({
                     copy number
                   </button>
                   <div className="coastal-gift-logo" aria-hidden="true">
-                    {["imgGroup", "imgGroup1", "imgGroup2", "imgGroup3"].map(
-                      (n, i) => (
-                        <img
-                          className={`coastal-logo-layer-${i}`}
-                          key={n}
-                          src={art(`23-520-${n}.svg`)}
-                          alt=""
-                        />
-                      ),
-                    )}
+                    {(
+                      [
+                        ["imgGroup", 37.7381, 47],
+                        ["imgGroup1", 40.8165, 49.9583],
+                        ["imgGroup2", 24.7268, 18.5833],
+                        ["imgGroup3", 27.0515, 25.0833],
+                      ] as const
+                    ).map(([n, width, height], i) => (
+                      <span
+                        className={`coastal-logo-layer-${i}`}
+                        key={n}
+                        style={
+                          {
+                            width,
+                            height,
+                            "--art": `url(${art(`23-520-${n}.svg`)})`,
+                          } as CSSProperties
+                        }
+                      />
+                    ))}
                   </div>
                   <p>
                     THANK YOU FOR
@@ -725,11 +772,6 @@ export function CoastalInvitation({
               id="coastal-wishes"
               tabIndex={-1}
             >
-              <img
-                className="coastal-wishes-paper"
-                src={art("24-669-imgRectangle5.svg")}
-                alt=""
-              />
               <h2>WISHES</h2>
               <p>Thank you for all the wishes!</p>
               <CoastalWishes wishes={wishes} />

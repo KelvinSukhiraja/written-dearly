@@ -101,11 +101,11 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
 .cover-frame[data-dragging] .cover-frame-text { opacity: .25; }
 
 /* Coastal: names in dark brown on the paper, the photograph fading in below them. */
-.cover-frame[data-design="coastal"] { background: #eae2d9; }
+.cover-frame[data-design="coastal"] { background: var(--cover-paper, #eae2d9); }
 .cover-frame[data-design="coastal"] .cover-frame-photo { top: calc(290 * var(--u)); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%); mask-image: linear-gradient(to bottom, transparent, #000 22%); }
 .cover-frame[data-design="coastal"] .cover-frame-photo:has(.cover-frame-empty) { -webkit-mask-image: none; mask-image: none; background: #ddd3c7; }
 .cover-frame[data-design="coastal"] .cover-frame-empty { inset: 40% 24px auto; color: #6b5a4c; }
-.cover-coastal-title { position: absolute; top: calc(116 * var(--u)); width: 100%; padding: 0 calc(24 * var(--u)); color: #402518; text-align: center; }
+.cover-coastal-title { position: absolute; top: calc(116 * var(--u)); width: 100%; padding: 0 calc(24 * var(--u)); color: var(--cover-ink, #402518); text-align: center; }
 .cover-coastal-title p { margin: 0; font: 400 calc(12 * var(--u))/1.1 Gotham, Arial, sans-serif; }
 .cover-coastal-names { margin-top: calc(9 * var(--u)); font: 400 calc(50 * var(--u))/calc(80 * var(--u)) "Awesome Serif", Georgia, serif; letter-spacing: calc(2.5 * var(--u)); overflow-wrap: anywhere; }
 .cover-coastal-names span { display: block; }
@@ -158,6 +158,9 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
 .palette-options button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
 .palette-options button > span { display: flex; height: 40px; overflow: hidden; border-radius: 7px; }
 .palette-options i { flex: 1; }
+.cover-colors { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 0; padding: 0; border: 0; min-width: 0; }
+.cover-colors button { min-width: 0; }
+.cover-colors legend small { flex-basis: 100%; color: var(--muted); font-size: 13px; font-weight: 400; }
 .swatch-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 0; list-style: none; }
 .swatch-list li { display: flex; align-items: center; gap: 10px; }
 .swatch-list input[type="color"] { flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
