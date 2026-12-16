@@ -4,6 +4,7 @@ import { invitationChrome } from "@/lib/invitations/chrome";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { PrivateInvitation } from "@/components/invitation/private-invitation";
+import { OpenedPing } from "@/components/invitation/opened-ping";
 import { deviceAccess, DEVICE_COOKIE } from "@/lib/invitations/device";
 import { PageReveal } from "@/components/motion/page-reveal";
 import { InvitationTemplate } from "@/components/templates";
@@ -119,6 +120,7 @@ export default async function PublicInvitationPage({
 
   return (
     <main>
+      {guest && token && <OpenedPing slug={slug} token={token} />}
       <PageReveal>
         <InvitationTemplate
           invitation={loaded.invitation}

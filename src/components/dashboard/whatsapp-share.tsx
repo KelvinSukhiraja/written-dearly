@@ -10,6 +10,8 @@ import { ReceptionPass } from "@/components/templates/reception-pass";
 import st from "./invite-steps.module.css";
 import {
   invitationLink,
+  invitationMessage,
+  passMessage,
   publicShareOrigin,
   whatsappUrl,
 } from "@/lib/guests/whatsapp";
@@ -45,11 +47,10 @@ export function WhatsAppShare({
     origin && guest.public_token
       ? invitationLink(origin, slug, guest.public_token, mode === "pass")
       : "";
-  const keep = guest.private_link ? `\n\n${PRIVATE_NOTE}` : "";
   const text =
     mode === "invitation"
-      ? `Hi ${guest.name}, we'd love you to celebrate our wedding with us!\n\n${coupleName}\nWe've reserved ${guest.invited_count} ${guest.invited_count === 1 ? "place" : "places"} for your invitation. Please open your personal link for the details and RSVP:\n${link}\n\nWe hope to see you there!${keep}`
-      : `Hi ${guest.name}, we're looking forward to seeing you at our wedding!\n\n${coupleName}\nYour RSVP is for ${guest.rsvp_attending_count} ${guest.rsvp_attending_count === 1 ? "person" : "people"}. Open your QR pass below and show it when you arrive. If your plans have changed, you can update your RSVP using the same invitation.\n${link}${keep}`;
+      ? invitationMessage(guest, coupleName, link, PRIVATE_NOTE)
+      : passMessage(guest, coupleName, link, PRIVATE_NOTE);
   const [edited, setEdited] = useState<string | null>(null);
   const message = edited ?? text;
   const href = whatsappUrl(guest.phone ?? "", message);
@@ -63,6 +64,21 @@ export function WhatsAppShare({
         : !href
           ? "Add a WhatsApp number with its country code in guest details, for example +62 812 3456 7890."
           : "";
+  function setSent(sent: boolean) {
+    start(async () => {
+      try {
+        const result = await markInvitationSent(guest.id, guest.version, sent);
+        if (!result.ok || !result.guest) {
+          setFeedback(result.error ?? "Could not save status.");
+          return;
+        }
+        onUpdated?.(result.guest);
+        setFeedback(sent ? "Marked as sent. Finish sending in WhatsApp." : "Sent marker removed.");
+      } catch {
+        setFeedback("Status could not be confirmed. Refresh before trying again.");
+      }
+    });
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(message);
@@ -187,11 +203,13 @@ export function WhatsAppShare({
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary"
-              onClick={() =>
-                setFeedback(
-                  "Continue in WhatsApp to send. Delivery is not tracked here.",
-                )
-              }
+              onClick={() => {
+                if (mode === "invitation" && onUpdated && !guest.invitation_sent_at) {
+                  setSent(true);
+                  return;
+                }
+                setFeedback("Continue in WhatsApp to send.");
+              }}
             >
               Open WhatsApp <ArrowIcon direction="up-right" />
             </a>
@@ -214,17 +232,23 @@ export function WhatsAppShare({
           {guest.email ? <> Prefer email? Use the <a className="underline" href="/dashboard/emails">Email tab</a>.</> : null}
         </p>
         </section>
-        {mode === "invitation" && onUpdated && <div className={st.done}>
-          <p className="text-sm">{guest.invitation_sent_at ? "You marked this invitation as sent. Delivery is not verified." : "Sent it? Mark it here so your list shows who still needs an invitation."}</p>
-          <button type="button" className="btn btn-secondary" disabled={pending || (!guest.invitation_sent_at && !!issue)} onClick={() => start(async () => {
-            try {
-              const result = await markInvitationSent(guest.id, guest.version, !guest.invitation_sent_at);
-              if (!result.ok || !result.guest) { setFeedback(result.error ?? "Could not save status."); return; }
-              onUpdated(result.guest);
-              setFeedback(result.guest.invitation_sent_at ? "Marked as sent by you. Delivery is not tracked." : "Sent marker removed.");
-            } catch { setFeedback("Status could not be confirmed. Refresh before trying again."); }
-          })}>{pending ? "Saving…" : guest.invitation_sent_at ? "Undo sent marker" : "I sent it — mark as sent"}</button>
-        </div>}
+        {mode === "invitation" && onUpdated && (
+          <div className={st.done}>
+            <p className="text-sm">
+              {guest.invitation_sent_at
+                ? `Marked as sent${guest.opened_at ? " · opened by the guest" : ""}.`
+                : "Opening WhatsApp marks this invitation as sent."}
+            </p>
+            <button
+              type="button"
+              className={st.reset}
+              disabled={pending || (!guest.invitation_sent_at && !!issue)}
+              onClick={() => setSent(!guest.invitation_sent_at)}
+            >
+              {pending ? "Saving…" : guest.invitation_sent_at ? "Not sent? Undo" : "Sent it another way? Mark as sent"}
+            </button>
+          </div>
+        )}
         {feedback && (
           <p role="status" className="notice">
             {feedback}

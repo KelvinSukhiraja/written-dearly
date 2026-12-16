@@ -1,0 +1,161 @@
+"use client";
+import { useMemo, useState, useTransition } from "react";
+import { ArrowIcon } from "@/components/arrow-icon";
+import { Dialog } from "@/components/ui/dialog";
+import { markInvitationSent } from "@/app/dashboard/guest-actions";
+import { PRIVATE_NOTE } from "@/lib/email/template";
+import {
+  invitationLink,
+  invitationMessage,
+  publicShareOrigin,
+  whatsappUrl,
+} from "@/lib/guests/whatsapp";
+import type { Guest } from "@/lib/supabase/types";
+import s from "./send-queue.module.css";
+
+/**
+ * Sends every unsent invitation one after another: open WhatsApp for one
+ * guest, come back, and the next is ready. Each one is marked as sent when
+ * WhatsApp opens.
+ */
+export function SendQueue({
+  guests,
+  slug,
+  coupleName,
+  published,
+  onUpdated,
+  onClose,
+  previewOnly = false,
+}: {
+  /** Guests not yet sent, in list order. */
+  guests: Guest[];
+  slug: string;
+  coupleName: string;
+  published: boolean;
+  onUpdated: (guest: Guest) => void;
+  onClose: () => void;
+  /** Design review: nothing is saved. */
+  previewOnly?: boolean;
+}) {
+  // Fixed when the queue opens, so marking a guest as sent doesn't reshuffle it.
+  const [queue] = useState(guests);
+  const [index, setIndex] = useState(0);
+  const [sent, setSent] = useState(0);
+  const [skipped, setSkipped] = useState(0);
+  const [error, setError] = useState("");
+  const [showMessage, setShowMessage] = useState(false);
+  const [, start] = useTransition();
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const guest = queue[index];
+  const done = index >= queue.length;
+
+  const message = useMemo(
+    () =>
+      guest && origin && guest.public_token
+        ? invitationMessage(guest, coupleName, invitationLink(origin, slug, guest.public_token), PRIVATE_NOTE)
+        : "",
+    [guest, origin, coupleName, slug],
+  );
+  const href = guest ? whatsappUrl(guest.phone ?? "", message) : null;
+  const issue = !published
+    ? "Publish your invitation before sending it."
+    : origin && !previewOnly && !publicShareOrigin(origin)
+      ? "This is a local preview. Send invitations from your published website so guests can open them."
+      : "";
+
+  function next(markSent: boolean) {
+    if (!guest) return;
+    setError("");
+    setShowMessage(false);
+    if (markSent) {
+      setSent((n) => n + 1);
+      if (previewOnly) {
+        setIndex((i) => i + 1);
+        return;
+      }
+      const current = guest;
+      start(async () => {
+        try {
+          const result = await markInvitationSent(current.id, current.version, true);
+          if (result.ok && result.guest) onUpdated(result.guest);
+          else setError(`${current.name} could not be marked as sent: ${result.error ?? "please try again"}.`);
+        } catch {
+          setError(`${current.name} could not be marked as sent. Check it in the list.`);
+        }
+      });
+    } else setSkipped((n) => n + 1);
+    setIndex((i) => i + 1);
+  }
+
+  return (
+    <Dialog title="Send invitations" onClose={onClose} className={s.dialog}>
+      {issue ? (
+        <div className={s.body}>
+          <p className="notice" role="status">{issue}</p>
+          {!published && (
+            <a className="btn btn-primary" href="/dashboard/invitation">Review & publish invitation</a>
+          )}
+        </div>
+      ) : done ? (
+        <div className={s.body} role="status">
+          <p className={s.count}>All done</p>
+          <h3 className={s.name}>
+            {sent} {sent === 1 ? "invitation" : "invitations"} sent
+          </h3>
+          <p className={s.hint}>
+            {skipped ? `${skipped} skipped. They stay on the "not sent" list. ` : ""}
+            Replies will appear in your guest list as they arrive.
+          </p>
+          {error && <p className="notice notice-error" role="alert">{error}</p>}
+          <button type="button" className="btn btn-primary" onClick={onClose}>Back to guest list</button>
+        </div>
+      ) : (
+        <div className={s.body}>
+          <p className={s.count} aria-live="polite">
+            {index + 1} of {queue.length}
+          </p>
+          <span className={s.progress} aria-hidden="true">
+            <span style={{ width: `${(index / queue.length) * 100}%` }} />
+          </span>
+          <h3 className={s.name}>{guest.name}</h3>
+          <p className={s.hint}>
+            {guest.phone || "No WhatsApp number"} · {guest.invited_count}{" "}
+            {guest.invited_count === 1 ? "place" : "places"}
+            {guest.private_link ? " · private link" : ""}
+          </p>
+          <button type="button" className={s.toggle} aria-expanded={showMessage} onClick={() => setShowMessage((v) => !v)}>
+            {showMessage ? "Hide message" : "Show message"}
+          </button>
+          {showMessage && <p className={s.message}>{message}</p>}
+          {error && <p className="notice notice-error" role="alert">{error}</p>}
+          {!href && (
+            <p className="notice" role="status">
+              This guest has no WhatsApp number with a country code. Skip them for now and add it in their details.
+            </p>
+          )}
+          <div className={s.buttons}>
+            {href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                onClick={() => next(true)}
+              >
+                Open WhatsApp <ArrowIcon direction="up-right" />
+              </a>
+            ) : (
+              <button type="button" className="btn btn-primary" disabled>Open WhatsApp</button>
+            )}
+            <button type="button" className="btn btn-secondary" onClick={() => next(false)}>
+              Skip
+            </button>
+          </div>
+          <p className={s.hint}>
+            WhatsApp opens with the message ready. Press send there, then come back here for the next guest.
+          </p>
+        </div>
+      )}
+    </Dialog>
+  );
+}

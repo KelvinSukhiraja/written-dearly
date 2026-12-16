@@ -188,3 +188,27 @@ export async function openPrivateInvitation(form: FormData) {
   // `opened` stops the page sending the form again if this browser keeps no cookies.
   redirect(`/i/${encodeURIComponent(slug)}?guest=${token}&opened=1`);
 }
+
+/**
+ * The guest's page has loaded in a browser: note the first time this link was
+ * opened. Called from the page, so link previews never count. The couple
+ * checking their own guest's link while signed in does not count either.
+ */
+export async function recordGuestOpen(slug: string, token: string) {
+  if (!/^[a-z0-9-]{1,100}$/i.test(slug) || !/^[a-f0-9]{64}$/.test(token)) return;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) {
+    const { data: own } = await supabase
+      .from("invitations")
+      .select("id")
+      .eq("slug", slug)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (own) return;
+  }
+  // Before the database update the function doesn't exist; nothing to record then.
+  await supabase.rpc("guest_opened", { p_slug: slug, p_token: token });
+}

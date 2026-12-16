@@ -182,3 +182,10 @@ The buttons are a hairline pill with small spaced capitals and the arrow in its 
 - Phone browser bars follow the invitation: `generateViewport` sets `theme-color`, and Coastal sets the page background behind the invitation to its colour set's paper (Classic already did), which newer iPhone Safari samples instead of theme-color.
 - The send window no longer offers "Advanced: send with the WhatsApp Business API" (the component stays in the code base, unused).
 - Guest import reads semicolon- and tab-separated files (Excel on Indonesian and European settings) and restores Indonesian numbers that spreadsheets stored without "+62" or the leading 0.
+
+## Sending flow: auto "sent", Send all, and Opened — 17 December 2026
+
+- **Sent automatically.** Tapping "Open WhatsApp" in a guest's send window marks the invitation as sent; a small "Not sent? Undo" link reverses it, and "Sent it another way? Mark as sent" covers copying the message elsewhere.
+- **Send all.** "Send all (n)" in the Send invitations step walks through every unsent guest: name, number and the ready message, "Open WhatsApp" (marks as sent and moves on) or "Skip". The queue is fixed when it opens; guests without a usable number can only be skipped. It finishes with a count of sent and skipped.
+- **Opened.** `supabase/proposals/guest-opened.sql` adds `guests.opened_at` and `guest_opened(slug, token)`. Applied to live Supabase on 17 December 2026 with the owner's approval, after a rehearsal on a throwaway local PostgreSQL (published only, first open kept, bad links ignored, re-run safe, anonymous role still cannot read guests). Live checks: the anonymous role can call the function (204) and still cannot read `guests` (42501); all 106 guest rows start unopened.
+- The guest's page calls it from the browser after loading (`OpenedPing`), so link previews never count, and the couple's own visits while signed in are skipped. The list shows an "Opened" pill (with the time on hover), "n sent · n opened" in the progress step, and "Sent, not opened" / "Opened" filters.

@@ -15,6 +15,7 @@ import { GuestForm } from "./guest-form";
 import { GuestImport } from "./guest-import";
 import { GuestEventsDialog } from "./guest-events-dialog";
 import { CopyGuestsDialog, type CopySource } from "./copy-guests-dialog";
+import { SendQueue } from "./send-queue";
 import { copyGuestsFrom } from "@/app/dashboard/invitations-actions";
 import s from "./guests.module.css";
 import { WhatsAppShare } from "./whatsapp-share";
@@ -64,6 +65,7 @@ export function GuestsTable({
   const [importing, setImporting] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [sendingAll, setSendingAll] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -78,7 +80,11 @@ export function GuestsTable({
             (delivery === "all" ||
               (delivery === "sent"
                 ? !!g.invitation_sent_at
-                : !g.invitation_sent_at)) &&
+                : delivery === "opened"
+                  ? !!g.opened_at
+                  : delivery === "unopened"
+                    ? !!g.invitation_sent_at && !g.opened_at
+                    : !g.invitation_sent_at)) &&
             ([g.name, g.group, g.phone, g.email, g.table_name].some((v) =>
               v?.toLowerCase().includes(term),
             ) ||
@@ -200,11 +206,16 @@ export function GuestsTable({
     ]
       .filter(Boolean)
       .join(" · ");
-  const sentPill = (g: Guest) => (
-    <span className={g.invitation_sent_at ? s.sent : s.unsent}>
-      {g.invitation_sent_at ? "Sent" : "Not sent yet"}
-    </span>
-  );
+  const sentPill = (g: Guest) =>
+    g.opened_at ? (
+      <span className={s.opened} title={`Opened ${new Date(g.opened_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}>
+        Opened
+      </span>
+    ) : (
+      <span className={g.invitation_sent_at ? s.sent : s.unsent}>
+        {g.invitation_sent_at ? "Sent" : "Not sent yet"}
+      </span>
+    );
   const people = (g: Guest) => (
     <>
       <span className={s.peopleMain}>{g.invited_count} invited</span>
@@ -237,6 +248,7 @@ export function GuestsTable({
     </div>
   );
   const sent = guests.filter((g) => !!g.invitation_sent_at).length;
+  const opened = guests.filter((g) => !!g.opened_at).length;
   const replied = guests.length - totals.pending;
   const counts = {
     all: guests.length,
@@ -269,14 +281,32 @@ export function GuestsTable({
           <span className={s.stepNo} aria-hidden="true">{guests.length > 0 && sent === guests.length ? "✓" : "2"}</span>
           <div>
             <h2>Send invitations</h2>
-            <p>{guests.length ? `${sent} of ${guests.length} marked sent` : "Share each personal link."}</p>
+            <p>
+              {guests.length
+                ? `${sent} of ${guests.length} sent${opened ? ` · ${opened} opened` : ""}`
+                : "Share each personal link."}
+            </p>
             {guests.length > 0 && (
               <span className={s.bar} aria-hidden="true"><span style={{ width: `${(sent / guests.length) * 100}%` }} /></span>
             )}
             {sent < guests.length && (
-              <button type="button" className={s.stepLink} onClick={() => focus({ delivery: "unsent" })}>
-                Show {guests.length - sent} not sent
-              </button>
+              <div className={s.stepActions}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={disabled}
+                  onClick={() => {
+                    setError("");
+                    setMessage("");
+                    setSendingAll(true);
+                  }}
+                >
+                  Send all ({guests.length - sent})
+                </button>
+                <button type="button" className={s.stepLink} onClick={() => focus({ delivery: "unsent" })}>
+                  Show {guests.length - sent} not sent
+                </button>
+              </div>
             )}
           </div>
         </li>
@@ -440,7 +470,9 @@ export function GuestsTable({
             >
               <option value="all">Sent and not sent</option>
               <option value="unsent">Not sent yet</option>
-              <option value="sent">Marked sent</option>
+              <option value="sent">Sent</option>
+              <option value="unopened">Sent, not opened</option>
+              <option value="opened">Opened</option>
             </select>
           </label>
           <label className={s.select}>
@@ -703,6 +735,17 @@ export function GuestsTable({
               `Updated events for ${ids.length} ${ids.length === 1 ? "party" : "parties"}.`,
             )
           }
+        />
+      )}
+      {sendingAll && (
+        <SendQueue
+          guests={guests.filter((g) => !g.invitation_sent_at)}
+          slug={slug}
+          coupleName={coupleName}
+          published={published}
+          onUpdated={() => router.refresh()}
+          onClose={() => setSendingAll(false)}
+          previewOnly={previewOnly}
         />
       )}
       {copying && (

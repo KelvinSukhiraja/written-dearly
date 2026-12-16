@@ -124,12 +124,17 @@ export default async function Review({
                 name: `Guest ${String(i + 1).padStart(3, "0")}`,
                 phone: "+447700900123",
                 invitation_sent_at: i % 2 === 0 ? "2026-10-09T00:00:00Z" : null,
-              })) : view === "guests-empty" ? [] : sampleGuests}
+              })) : view === "guests-empty" ? [] : view === "guests-sending" ? sampleGuests.map((g, i) => ({
+                ...g,
+                phone: `+62812000000${i}`,
+                invitation_sent_at: i < 2 ? "2026-12-10T09:00:00Z" : null,
+                opened_at: i === 0 ? "2026-12-10T12:30:00Z" : null,
+              })) : sampleGuests}
               slug={sampleInvitation.slug}
               published
               coupleName="Amelia & James"
               events={parseInvitationTheme(sampleInvitation.theme).events}
-              previewOnly={view === "guests-copy"}
+              previewOnly={view === "guests-copy" || view === "guests-sending"}
               otherInvitations={view === "guests-copy" ? [{ id: sampleInvitations[1].id, label: "Jakarta reception", guests: 0 }, { id: "00000000-0000-4000-8000-000000000003", label: "Bali dinner", guests: 18 }] : []}
             />
           ) : view === "reception" ? (

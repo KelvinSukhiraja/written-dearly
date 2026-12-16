@@ -1,0 +1,17 @@
+/* "Send all": one guest at a time, with the next one ready on return. */
+.dialog.dialog { width: min(520px, calc(100vw - 24px)); }
+.body { display: grid; gap: 14px; }
+.count { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.progress { display: block; height: 4px; border-radius: 2px; background: #eae6db; overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--wd-oxblood, #5a1d1d); transition: width .3s; }
+.name { margin: 4px 0 0; color: var(--wd-oxblood, #5a1d1d); font: 400 30px/1.1 var(--font-editorial, Georgia), Georgia, serif; overflow-wrap: anywhere; }
+.hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.toggle { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.message { margin: 0; padding: 14px 16px; border-radius: 12px; background: #f6f3ec; font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.buttons :global(.btn) { flex: 1 1 160px; justify-content: center; }
+@media (min-width: 1024px) {
+  .count, .hint, .toggle, .message { font-size: 17px; }
+  .name { font-size: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }

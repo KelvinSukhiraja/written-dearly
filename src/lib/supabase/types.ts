@@ -52,6 +52,8 @@ export type Guest = {
   extra_seats: number;
   version: number;
   invitation_sent_at?: string | null;
+  /** When the guest first opened their personal link. Absent before the database update. */
+  opened_at?: string | null;
   event_responses?: EventResponses;
   /** Opens only on as many devices as people invited. Absent before the database update. */
   private_link?: boolean;
