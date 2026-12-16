@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { cache } from "react";
+import { invitationChrome } from "@/lib/invitations/chrome";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { PrivateInvitation } from "@/components/invitation/private-invitation";
@@ -12,7 +14,7 @@ import { loadInvitationWishes } from "@/lib/invitations/wishes";
 
 export const dynamic = "force-dynamic";
 
-async function loadInvitation(slug: string) {
+const loadInvitation = cache(async function loadInvitation(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("invitations")
@@ -33,6 +35,18 @@ async function loadInvitation(slug: string) {
     invitation,
     componentKey: (template?.component_key as string | undefined) ?? "classic",
   };
+});
+
+/** Phone browsers colour their bars to match the invitation, not plain white. */
+export async function generateViewport({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Viewport> {
+  const loaded = await loadInvitation((await params).slug);
+  return loaded
+    ? { themeColor: invitationChrome(loaded.componentKey, loaded.invitation.theme) }
+    : {};
 }
 
 export async function generateMetadata({

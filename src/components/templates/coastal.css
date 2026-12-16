@@ -104,6 +104,21 @@
   background: var(--cs-page);
   min-height: 100dvh;
 }
+/* The page behind the invitation, which phone browsers show in their bars. */
+html:has(.coastal-page),
+body:has(.coastal-page) {
+  background: #eae2d9;
+}
+html:has(.coastal-page[data-colors="burgundy"]),
+body:has(.coastal-page[data-colors="burgundy"]),
+html:has(.coastal-page[data-colors="blue"]),
+body:has(.coastal-page[data-colors="blue"]) {
+  background: #ebe2d9;
+}
+html:has(.coastal-page[data-colors="mono"]),
+body:has(.coastal-page[data-colors="mono"]) {
+  background: #f3f1e5;
+}
 .coastal-invitation {
   --coastal-serif: "Awesome Serif", Georgia, serif;
   --coastal-sans: Gotham, Arial, sans-serif;
@@ -358,10 +373,10 @@
   padding: 0 24px;
 }
 .coastal-home-title h1 {
-  margin-top: 7px;
-  font-size: 38px;
-  letter-spacing: 1.9px;
-  line-height: 60px;
+  margin-top: 6px;
+  font-size: 30px;
+  letter-spacing: 1.5px;
+  line-height: 46px;
   overflow-wrap: anywhere;
 }
 .coastal-home-title h1 span {
@@ -369,7 +384,7 @@
 }
 .coastal-home-title h1 em {
   display: block;
-  font-size: 27px;
+  font-size: 21px;
   line-height: 0;
   font-style: normal;
 }

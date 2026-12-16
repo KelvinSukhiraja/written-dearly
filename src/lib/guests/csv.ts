@@ -19,6 +19,22 @@ export type CsvLine = {
   problems: string[];
 };
 
+/**
+ * Spreadsheets often store numbers as numbers, dropping the leading "+" or "0"
+ * (0812… becomes 812…, +62812… becomes 62812…). Read those as Indonesian
+ * numbers, the country Written Dearly serves; anything else is left as it is.
+ */
+export function spreadsheetPhone(value: string) {
+  const raw = value.trim();
+  if (/^(\+|00)/.test(raw)) return raw;
+  const digits = raw.replace(/[\s().-]/g, "");
+  if (!/^\d+$/.test(digits)) return raw;
+  if (/^62\d{8,13}$/.test(digits)) return `+${digits}`;
+  if (/^0\d{8,13}$/.test(digits)) return `+62${digits.slice(1)}`;
+  if (/^8\d{7,12}$/.test(digits)) return `+62${digits}`;
+  return raw;
+}
+
 /** Columns people often name differently. */
 const ALIASES: Record<string, string> = {
   "full name": "name",
@@ -44,8 +60,29 @@ export const CSV_EXAMPLE = [
   "Jonas Hartono,groom,+65 9123 4567,jonas@example.com,Work,1",
 ].join("\n");
 
-// RFC 4180 quoting, including commas, doubled quotes and multiline fields.
+/**
+ * Excel writes semicolons (or tabs) between columns when the computer uses a
+ * comma for decimals, as in Indonesia. The header line says which one it is.
+ */
+function detectDelimiter(text: string) {
+  let header = "";
+  let quoted = false;
+  for (const c of text) {
+    if (c === '"') quoted = !quoted;
+    else if ((c === "\n" || c === "\r") && !quoted) {
+      if (header.trim()) break;
+      header = "";
+      continue;
+    }
+    if (!quoted) header += c;
+  }
+  const count = (d: string) => header.split(d).length - 1;
+  return [",", ";", "\t"].reduce((best, d) => (count(d) > count(best) ? d : best), ",");
+}
+
+// RFC 4180 quoting, including separators, doubled quotes and multiline fields.
 function splitCsv(text: string) {
+  const delimiter = detectDelimiter(text);
   const rows: string[][] = [];
   let row: string[] = [],
     field = "",
@@ -57,7 +94,7 @@ function splitCsv(text: string) {
         field += '"';
         i++;
       } else quoted = !quoted;
-    } else if (c === "," && !quoted) {
+    } else if (c === delimiter && !quoted) {
       row.push(field);
       field = "";
     } else if ((c === "\n" || c === "\r") && !quoted) {
@@ -104,7 +141,7 @@ export function checkGuestCsv(text: string): CsvLine[] {
       problems.push(`Side must be “bride” or “groom”${side ? `, not “${get("side")}”` : ""}.`);
     if (!Number.isInteger(count) || count < 1 || count > 100)
       problems.push(`People invited must be a whole number from 1 to 100${countText ? `, not “${countText}”` : ""}.`);
-    const phone = normalizeGuestPhone(get("phone"));
+    const phone = normalizeGuestPhone(spreadsheetPhone(get("phone")));
     if (!phone) problems.push(get("phone") ? PHONE_ERROR : "Add a WhatsApp number with country code.");
     const email = get("email");
     if (!validGuestEmail(email)) problems.push("Enter a valid email address, or leave it empty.");

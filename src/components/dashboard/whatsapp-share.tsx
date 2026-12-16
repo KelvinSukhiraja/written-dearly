@@ -7,7 +7,6 @@ import { PrivacySetting } from "./privacy-setting";
 import type { Guest } from "@/lib/supabase/types";
 import { Dialog } from "@/components/ui/dialog";
 import { ReceptionPass } from "@/components/templates/reception-pass";
-import { WhatsAppApi } from "./whatsapp-api";
 import st from "./invite-steps.module.css";
 import {
   invitationLink,
@@ -37,8 +36,6 @@ export function WhatsAppShare({
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const [mode, setMode] = useState<"invitation" | "pass">("invitation");
   const [feedback, setFeedback] = useState("");
-  const [apiRequested, setApiRequested] = useState(false);
-  const [apiPending, setApiPending] = useState(false);
   const [pending, start] = useTransition();
   const canPass =
     guest.rsvp_status === "attending" &&
@@ -75,13 +72,13 @@ export function WhatsAppShare({
     }
   }
   return (
-    <Dialog title={`Send invitation · ${guest.name}`} onClose={() => { if (!pending && !apiPending) onClose(); }}>
+    <Dialog title={`Send invitation · ${guest.name}`} onClose={() => { if (!pending) onClose(); }}>
       <div className="space-y-5">
         {qrCheckin && <div className="tab-bar" aria-label="Message type">
           <button
             type="button"
             aria-pressed={mode === "invitation"}
-            disabled={apiPending}
+            disabled={pending}
             onClick={() => {
               setMode("invitation");
               setEdited(null);
@@ -93,7 +90,7 @@ export function WhatsAppShare({
           <button
             type="button"
             aria-pressed={mode === "pass"}
-            disabled={!canPass || apiPending}
+            disabled={!canPass || pending}
             onClick={() => {
               setMode("pass");
               setEdited(null);
@@ -107,7 +104,7 @@ export function WhatsAppShare({
           <h3 className={st.title}><span className={st.num}>1</span>Who can open it</h3>
         <PrivacySetting
           guest={guest}
-          disabled={pending || apiPending}
+          disabled={pending}
           onChange={(change) =>
             start(async () => {
               try {
@@ -184,7 +181,7 @@ export function WhatsAppShare({
           </div>
         )}
         <div className="flex flex-wrap gap-3">
-          {!issue && href && message.trim() && !apiPending ? (
+          {!issue && href && message.trim() ? (
             <a
               href={href}
               target="_blank"
@@ -219,7 +216,7 @@ export function WhatsAppShare({
         </section>
         {mode === "invitation" && onUpdated && <div className={st.done}>
           <p className="text-sm">{guest.invitation_sent_at ? "You marked this invitation as sent. Delivery is not verified." : "Sent it? Mark it here so your list shows who still needs an invitation."}</p>
-          <button type="button" className="btn btn-secondary" disabled={pending || apiPending || (!guest.invitation_sent_at && !!issue)} onClick={() => start(async () => {
+          <button type="button" className="btn btn-secondary" disabled={pending || (!guest.invitation_sent_at && !!issue)} onClick={() => start(async () => {
             try {
               const result = await markInvitationSent(guest.id, guest.version, !guest.invitation_sent_at);
               if (!result.ok || !result.guest) { setFeedback(result.error ?? "Could not save status."); return; }
@@ -233,8 +230,6 @@ export function WhatsAppShare({
             {feedback}
           </p>
         )}
-        {mode === "invitation" && (apiRequested ? <WhatsAppApi guestId={guest.id} onBusyChange={setApiPending} /> :
-          <button type="button" className={st.reset} onClick={() => setApiRequested(true)}>Advanced: send with the WhatsApp Business API</button>)}
       </div>
     </Dialog>
   );

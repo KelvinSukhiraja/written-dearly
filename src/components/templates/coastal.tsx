@@ -309,18 +309,18 @@ export function CoastalInvitation({
             bride={invitation.bride_name}
             light={!opened}
           />
-          <button
-            type="button"
-            className="coastal-menu-button"
-            onClick={() => setMenu(true)}
-            aria-label="Open invitation menu"
-            aria-expanded={menu}
-          >
-            <img
-              src={art(opened ? "menu-dark.svg" : "menu-light.svg")}
-              alt=""
-            />
-          </button>
+          {/* The menu only leads somewhere once the invitation is open. */}
+          {opened && (
+            <button
+              type="button"
+              className="coastal-menu-button"
+              onClick={() => setMenu(true)}
+              aria-label="Open invitation menu"
+              aria-expanded={menu}
+            >
+              <img src={art("menu-dark.svg")} alt="" />
+            </button>
+          )}
         </header>
         {openingVisible && (
           <section

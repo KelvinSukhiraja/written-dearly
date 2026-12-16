@@ -174,3 +174,11 @@ The buttons are a hairline pill with small spaced capitals and the arrow in its 
 - Coastal cover: the same lettering, set smaller (names 38px instead of 50px) and higher (from 88px instead of 116px), and the photograph now fills the whole cover behind the names, with no paper band. The editor's cover preview matches.
 - Private invitations open straight away on a first visit: the page sends the "open" request itself once loaded (link previews don't run scripts, so they still never take a device place), showing only "Opening your invitation…". The "This invitation is private" note appears only when every place is taken, now as plain lettering on the paper with no arch or outline. If a browser keeps no cookies, it stops after one try and asks the guest to allow cookies, with a button.
 - Editor: settings a design doesn't show to guests are labelled "Not available in the … design" rather than hidden (Classic: gifts and invitation colours; Coastal: opening message and story heading). Values are kept for a later design switch. The list lives in `src/lib/invitations/design-features.ts`.
+
+## Cover, phone bars, send window and import — 17 December 2026
+
+- Coastal cover names set smaller again (30px, "&" 21px); the editor preview matches.
+- The Coastal menu button appears only after the guest opens the invitation (it had nothing to show on the "Dear …" card).
+- Phone browser bars follow the invitation: `generateViewport` sets `theme-color`, and Coastal sets the page background behind the invitation to its colour set's paper (Classic already did), which newer iPhone Safari samples instead of theme-color.
+- The send window no longer offers "Advanced: send with the WhatsApp Business API" (the component stays in the code base, unused).
+- Guest import reads semicolon- and tab-separated files (Excel on Indonesian and European settings) and restores Indonesian numbers that spreadsheets stored without "+62" or the leading 0.

@@ -7,7 +7,7 @@ import {
   invitationLink,
   publicShareOrigin,
 } from "../src/lib/guests/whatsapp.ts";
-import { parseGuestCsv } from "../src/lib/guests/csv.ts";
+import { parseGuestCsv, spreadsheetPhone } from "../src/lib/guests/csv.ts";
 import { normalizeGuestPhone } from "../src/lib/guests/contact.ts";
 
 test("saving and WhatsApp sharing agree on formatted and malformed numbers", () => {
@@ -124,4 +124,25 @@ test("CSV import preserves WhatsApp numbers and total reserved places", () => {
   assert.equal(guest.email, "alex@example.invalid");
   assert.equal(guest.invited_count, 3);
   assert.throws(() => parseGuestCsv("name,side,invited_count\nAlex,bride,2.5"));
+});
+
+test("CSV import reads Excel's semicolon files and numbers without their +62", () => {
+  const guests = parseGuestCsv(
+    "name;side;phone;email;group;invited_count\r\n" +
+      "Sample Family;bride;+62 815-0000-000;;Family;4\r\n" +
+      "Another Family;bride;81200000000;;Family;2\r\n" +
+      "\"Third; Family\";groom;081200000001;;;1\r\n",
+  );
+  assert.deepEqual(
+    guests.map((g) => [g.name, g.phone, g.group, g.invited_count]),
+    [
+      ["Sample Family", "+628150000000", "Family", 4],
+      ["Another Family", "+6281200000000", "Family", 2],
+      ["Third; Family", "+6281200000001", "", 1],
+    ],
+  );
+  assert.equal(parseGuestCsv("name\tside\tphone\nAlex\tbride\t+447700900123")[0].phone, "+447700900123");
+  assert.equal(spreadsheetPhone("6281200000000"), "+6281200000000");
+  assert.equal(spreadsheetPhone("6591234567"), "6591234567");
+  assert.equal(spreadsheetPhone("+65 9123 4567"), "+65 9123 4567");
 });
