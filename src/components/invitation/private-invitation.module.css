@@ -10,14 +10,11 @@
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-/* An arched frame with a fine gold line, like the doorway on the website. */
+/* A soft arched panel, like the doorway on the website, without outlines. */
 .arch {
   width: min(100%, 460px);
   padding: clamp(96px, 22vw, 130px) clamp(26px, 7vw, 52px) 48px;
-  border: 1px solid #c79a4f;
   border-radius: 230px 230px 6px 6px;
-  outline: 1px solid #c79a4f66;
-  outline-offset: 7px;
   background: #f4f1e9;
   text-align: center;
 }

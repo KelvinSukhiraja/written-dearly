@@ -231,13 +231,10 @@
   position: absolute;
   inset: 0;
 }
-/* On the cover the photograph starts below the names and fades in from the paper, so the
-   lettering never sits across the couple. The names keep their place and style. */
+/* Smaller names set higher (16 December) leave more of the cover to the photograph,
+   which now fills the whole cover behind the names, with no paper band. */
 .coastal-invitation:not(.coastal-reference) .coastal-home .coastal-cover-photo {
-  top: 290px;
   background: transparent;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
-  mask-image: linear-gradient(to bottom, transparent, #000 22%);
 }
 .coastal-cover-photo img {
   width: 100%;
@@ -356,15 +353,15 @@
 }
 .coastal-home-title {
   position: absolute;
-  top: 116px;
+  top: 88px;
   width: 100%;
   padding: 0 24px;
 }
 .coastal-home-title h1 {
-  margin-top: 9px;
-  font-size: 50px;
-  letter-spacing: 2.5px;
-  line-height: 80px;
+  margin-top: 7px;
+  font-size: 38px;
+  letter-spacing: 1.9px;
+  line-height: 60px;
   overflow-wrap: anywhere;
 }
 .coastal-home-title h1 span {
@@ -372,7 +369,7 @@
 }
 .coastal-home-title h1 em {
   display: block;
-  font-size: 35px;
+  font-size: 27px;
   line-height: 0;
   font-style: normal;
 }

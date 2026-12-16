@@ -11,7 +11,8 @@ import {
 } from "@/lib/invitations/theme";
 import type { Invitation } from "@/lib/supabase/types";
 import { MediaUpload } from "./media-upload";
-import { CardList, Field, Group, Icon, Toggle } from "./editor/controls";
+import { CardList, Field, Group, Icon, Toggle, Unavailable } from "./editor/controls";
+import { designNames, designShows, type DesignFeature } from "@/lib/invitations/design-features";
 import { CoverPositioner } from "./editor/cover-positioner";
 import { coastalColorSets } from "@/lib/invitations/coastal-options";
 import { GalleryEditor } from "./editor/gallery-editor";
@@ -160,6 +161,10 @@ export function InvitationEditor({
     theme.gift.account_holder &&
     theme.gift.account_number
   );
+  const designName = designNames[design];
+  /** The design's name when it does not show this feature, for the "not available" notes. */
+  const missing = (feature: DesignFeature) =>
+    designShows(design, feature) ? undefined : designName;
   const sections = [
     { id: COVER, label: "Cover", group: "Start here", done: !!(bride && groom && draft.wedding_date) },
     { id: COUPLE, label: "Couple", group: "Start here", done: !!(theme.bride_description || theme.groom_description || theme.bride_photo || theme.groom_photo) },
@@ -168,7 +173,7 @@ export function InvitationEditor({
     { id: GALLERY, label: "Gallery", group: "Make it yours", done: theme.gallery.length > 0 },
     { id: MUSIC, label: "Music", group: "Make it yours", done: (theme.music_source === "upload" && !!theme.music_url) || (theme.music_source === "youtube" && !!youtubeVideoId(theme.youtube_url)) },
     { id: DRESS, label: "Dress code", group: "For your guests", done: theme.dress_code.enabled && !!theme.dress_code.title },
-    { id: GIFTS, label: "Gifts", group: "For your guests", done: theme.gift.enabled && giftReady },
+    { id: GIFTS, label: "Gifts", group: "For your guests", done: theme.gift.enabled && giftReady, unavailable: missing("gifts") },
     { id: INFORMATION, label: "Guest information", group: "For your guests", done: theme.details.length > 0 },
     { id: PUBLISH, label: "Publish & RSVP", group: "Finish", done: draft.published },
   ];
@@ -221,6 +226,9 @@ export function InvitationEditor({
                   onClick={() => go(s.id)}
                 >
                   {s.label}
+                  {"unavailable" in s && s.unavailable && (
+                    <span className="editor-unavailable">Not in {s.unavailable}</span>
+                  )}
                   {s.done && (
                     <span className="editor-done">
                       <Icon name="check" />
@@ -244,6 +252,7 @@ export function InvitationEditor({
                 .map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
+                    {"unavailable" in s && s.unavailable ? ` (not in ${s.unavailable})` : ""}
                     {s.done ? " ✓" : ""}
                   </option>
                 ))}
@@ -310,7 +319,14 @@ export function InvitationEditor({
                     value={draft.wedding_date?.slice(0, 10) ?? ""}
                     onChange={(v) => update("wedding_date", v)}
                   />
-                  {design === "coastal" && (
+                  {!designShows(design, "colours") ? (
+                    <div className="edit-field">
+                      <p className="edit-label">Invitation colours</p>
+                      <Unavailable design={designName}>
+                        Colour choices come with the Coastal design.
+                      </Unavailable>
+                    </div>
+                  ) : (
                     <fieldset className="palette-options cover-colors">
                       <legend>
                         Invitation colours
@@ -335,7 +351,8 @@ export function InvitationEditor({
                   )}
                   <Field
                     label="Opening message"
-                    hint="Shown above your names in the Classic design."
+                    hint="Shown above your names."
+                    unavailableIn={missing("opening_message")}
                     value={theme.opening_message}
                     onChange={(v) => setting("opening_message", v)}
                   />
@@ -473,7 +490,7 @@ export function InvitationEditor({
                 <h2>Story</h2>
                 <p>How you met, and the moments that brought you here.</p>
               </header>
-              <Field label="Heading" value={theme.story_heading ?? ""} placeholder="Our story" onChange={(v) => setting("story_heading", v)} />
+              <Field label="Heading" value={theme.story_heading ?? ""} placeholder="Our story" unavailableIn={missing("story_heading")} onChange={(v) => setting("story_heading", v)} />
               <Field label="Your story" area rows={8} value={draft.story ?? ""} onChange={(v) => update("story", v)} />
               {media("Story photo", theme.story_photo_url ?? "", (v) => setting("story_photo_url", v), "story")}
               <Group title="Milestones">
@@ -540,13 +557,13 @@ export function InvitationEditor({
             />
           )}
           {tab === DRESS && <DressSection theme={theme} setting={setting} />}
-          {tab === GIFTS && <GiftSection theme={theme} setting={setting} ready={giftReady} />}
+          {tab === GIFTS && <GiftSection theme={theme} setting={setting} ready={giftReady} unavailableIn={missing("gifts")} />}
 
           {tab === INFORMATION && (
             <>
               <header>
                 <h2>Guest information</h2>
-                <p>Parking, transport, places to stay, or who to call on the day. Shown in the Classic design.</p>
+                <p>Parking, transport, places to stay, or who to call on the day.</p>
               </header>
               <CardList
                 items={theme.details}

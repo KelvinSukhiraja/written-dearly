@@ -50,6 +50,7 @@ export function Field({
   placeholder,
   maxLength,
   wide = false,
+  unavailableIn,
 }: {
   label: string;
   value: string;
@@ -63,6 +64,8 @@ export function Field({
   placeholder?: string;
   maxLength?: number;
   wide?: boolean;
+  /** Name of the chosen design when it does not show this field to guests. */
+  unavailableIn?: string;
 }) {
   const id = useId();
   const common = {
@@ -71,10 +74,11 @@ export function Field({
     value,
     placeholder,
     maxLength,
-    "aria-describedby": hint ? `${id}-hint` : undefined,
+    "aria-describedby":
+      [unavailableIn && `${id}-unavailable`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined,
   };
   return (
-    <div className={`edit-field ${wide ? "edit-wide" : ""}`}>
+    <div className={`edit-field ${wide ? "edit-wide" : ""}`} data-unavailable={unavailableIn ? "" : undefined}>
       <label htmlFor={id}>
         {label}
         {required && <span className="edit-required">Needed to publish</span>}
@@ -83,6 +87,11 @@ export function Field({
         <textarea {...common} rows={rows} onChange={(e) => onChange(e.target.value)} />
       ) : (
         <input {...common} type={type} onChange={(e) => onChange(e.target.value)} />
+      )}
+      {unavailableIn && (
+        <p id={`${id}-unavailable`} className="edit-unavailable">
+          Not available in the {unavailableIn} design
+        </p>
       )}
       {hint && <p id={`${id}-hint`} className="edit-hint">{hint}</p>}
     </div>
@@ -229,5 +238,16 @@ export function CardList<T>({
         <Icon name="plus" /> {addLabel}
       </button>
     </div>
+  );
+}
+
+/** Says that the chosen design does not show a whole section or setting to guests. */
+export function Unavailable({ design, children }: { design: string; children?: ReactNode }) {
+  return (
+    <p className="edit-unavailable-note" role="note">
+      <strong>Not available in the {design} design.</strong>{" "}
+      {children ??
+        "Guests won’t see this. Anything you fill in is kept and appears if you switch to a design that has it."}
+    </p>
   );
 }

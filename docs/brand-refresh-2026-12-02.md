@@ -168,3 +168,9 @@ The buttons are a hairline pill with small spaced capitals and the arrow in its 
 - The editor's cover preview uses the chosen set's lettering and paper colours.
 - Review: `dev/coastal-options?colors=original|burgundy|blue|mono` and `?view=editor-cover` (fictional content, including sample gift details).
 - Next (agreed 15 December): multiple invitations per account for the same couple's separate events, each with its own guest list and a "copy guests from another invitation" option. The database already allows several invitations per account; the dashboard currently always opens the first.
+
+## Cover, private page and design-specific settings — 16 December 2026
+
+- Coastal cover: the same lettering, set smaller (names 38px instead of 50px) and higher (from 88px instead of 116px), and the photograph now fills the whole cover behind the names, with no paper band. The editor's cover preview matches.
+- Private invitation page: the gold double outline around the arch was removed; the soft arched panel stays.
+- Editor: settings a design doesn't show to guests are labelled "Not available in the … design" rather than hidden (Classic: gifts and invitation colours; Coastal: opening message and story heading). Values are kept for a later design switch. The list lives in `src/lib/invitations/design-features.ts`.

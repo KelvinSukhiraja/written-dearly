@@ -5,7 +5,7 @@ import type { InvitationTheme } from "@/lib/invitations/theme";
 import { youtubeVideoId } from "@/lib/invitations/youtube";
 import { CoastalPaletteEditor } from "../coastal-settings";
 import { CheckinOptions } from "../checkin-choice";
-import { Field, Group, Icon, Toggle } from "./controls";
+import { Field, Group, Icon, Toggle, Unavailable } from "./controls";
 
 type Props = {
   theme: InvitationTheme;
@@ -129,14 +129,20 @@ export function DressSection({ theme, setting }: Props) {
   );
 }
 
-export function GiftSection({ theme, setting, ready }: Props & { ready: boolean }) {
+export function GiftSection({
+  theme,
+  setting,
+  ready,
+  unavailableIn,
+}: Props & { ready: boolean; unavailableIn?: string }) {
   const gift = theme.gift;
   return (
     <>
       <header>
         <h2>Gifts</h2>
-        <p>Bank details for guests who would like to send a gift. Shown in the Coastal design.</p>
+        <p>Bank details for guests who would like to send a gift.</p>
       </header>
+      {unavailableIn && <Unavailable design={unavailableIn} />}
       <Toggle
         label="Show gift details"
         hint="Anyone who can open your invitation will see them."
