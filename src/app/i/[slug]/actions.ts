@@ -185,5 +185,6 @@ export async function openPrivateInvitation(form: FormData) {
     });
   }
   await deviceAccess(await createClient(), slug, token, device, true);
-  redirect(`/i/${encodeURIComponent(slug)}?guest=${token}`);
+  // `opened` stops the page sending the form again if this browser keeps no cookies.
+  redirect(`/i/${encodeURIComponent(slug)}?guest=${token}&opened=1`);
 }

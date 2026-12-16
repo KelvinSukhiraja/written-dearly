@@ -172,5 +172,5 @@ The buttons are a hairline pill with small spaced capitals and the arrow in its 
 ## Cover, private page and design-specific settings — 16 December 2026
 
 - Coastal cover: the same lettering, set smaller (names 38px instead of 50px) and higher (from 88px instead of 116px), and the photograph now fills the whole cover behind the names, with no paper band. The editor's cover preview matches.
-- Private invitation page: the gold double outline around the arch was removed; the soft arched panel stays.
+- Private invitations open straight away on a first visit: the page sends the "open" request itself once loaded (link previews don't run scripts, so they still never take a device place), showing only "Opening your invitation…". The "This invitation is private" note appears only when every place is taken, now as plain lettering on the paper with no arch or outline. If a browser keeps no cookies, it stops after one try and asks the guest to allow cookies, with a button.
 - Editor: settings a design doesn't show to guests are labelled "Not available in the … design" rather than hidden (Classic: gifts and invitation colours; Coastal: opening message and story heading). Values are kept for a later design switch. The list lives in `src/lib/invitations/design-features.ts`.

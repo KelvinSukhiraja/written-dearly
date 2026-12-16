@@ -61,7 +61,7 @@ export default async function PublicInvitationPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ guest?: string }>;
+  searchParams: Promise<{ guest?: string; opened?: string }>;
 }) {
   const { slug } = await params;
   const loaded = await loadInvitation(slug);
@@ -69,7 +69,7 @@ export default async function PublicInvitationPage({
   if (!loaded) {
     notFound();
   }
-  const { guest: token } = await searchParams;
+  const { guest: token, opened } = await searchParams;
   let guest: GuestContext | null = null;
   if (token) {
     if (!/^[a-f0-9]{64}$/.test(token)) notFound();
@@ -85,7 +85,7 @@ export default async function PublicInvitationPage({
     if (access === "unclaimed" || access === "full")
       return (
         <PrivateInvitation
-          state={access}
+          state={access === "unclaimed" && opened ? "retry" : access}
           names={[loaded.invitation.bride_name, loaded.invitation.groom_name]
             .map((name) => name?.trim())
             .filter((name): name is string => !!name)}

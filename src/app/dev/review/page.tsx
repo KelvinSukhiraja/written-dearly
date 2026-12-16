@@ -45,10 +45,10 @@ export default async function Review({
         preview
       />
     );
-  if (view === "private-open" || view === "private-full")
+  if (view === "private-open" || view === "private-full" || view === "private-retry")
     return (
       <PrivateInvitation
-        state={view === "private-open" ? "unclaimed" : "full"}
+        state={view === "private-open" ? "unclaimed" : view === "private-retry" ? "retry" : "full"}
         names={["Amelia", "James"]}
         slug={sampleInvitation.slug}
         token={"1".repeat(64)}
