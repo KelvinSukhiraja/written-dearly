@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Invitation } from "@/lib/supabase/types";
 import { requireInvitation } from "@/lib/dashboard/session";
 import { InvitationTemplate } from "@/components/templates";
 import { supportedDesign } from "@/lib/invitations/designs";
@@ -12,8 +13,19 @@ export default async function Preview({
   searchParams: Promise<{ design?: string }>;
 }) {
   const { slug } = await params;
-  const { invitation, supabase } = await requireInvitation();
-  if (slug !== invitation.slug) notFound();
+  const { invitation: current, supabase, user } = await requireInvitation();
+  // Any of the couple's own invitations can be previewed, not only the open one.
+  let invitation = current;
+  if (slug !== current.slug) {
+    const { data } = await supabase
+      .from("invitations")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("slug", slug)
+      .maybeSingle();
+    if (!data) notFound();
+    invitation = data as Invitation;
+  }
   const { design } = await searchParams;
   if (design && !supportedDesign(design)) notFound();
   const { data: template, error } = await supabase

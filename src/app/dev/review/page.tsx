@@ -14,6 +14,14 @@ import { DashboardHome } from "@/components/dashboard/home";
 import { DesignPicker } from "@/components/dashboard/design-picker";
 import "@/components/dashboard/workspace.css";
 import WorkspaceLoading from "@/app/dashboard/loading";
+import { InvitationList, NewInvitationForm } from "@/components/dashboard/invitation-list";
+import type { InvitationSummary } from "@/lib/dashboard/session";
+
+// Fictional invitations for the same sample couple.
+const sampleInvitations: InvitationSummary[] = [
+  { id: "00000000-0000-4000-8000-000000000001", slug: "amelia-james", bride_name: "Amelia", groom_name: "James", wedding_date: "2027-02-07", published: true, created_at: "2026-09-01T00:00:00Z", label: "Semarang wedding", guests: 42 },
+  { id: "00000000-0000-4000-8000-000000000002", slug: "amelia-james-jakarta", bride_name: "Amelia", groom_name: "James", wedding_date: "2027-03-13", published: false, created_at: "2026-12-16T00:00:00Z", label: "Jakarta reception", guests: 0 },
+];
 export const dynamic = "force-dynamic";
 export default async function Review({
   searchParams,
@@ -50,7 +58,12 @@ export default async function Review({
     return <ClassicInvitation invitation={sampleInvitation} preview />;
   return (
     <div className={`${dearlyDisplay.variable} workspace`}>
-      <Sidebar names={view === "long" ? ["Maximiliana", "Christopher"] : ["Amelia", "James"]} date={sampleInvitation.wedding_date} />
+      <Sidebar
+        names={view === "long" ? ["Maximiliana", "Christopher"] : ["Amelia", "James"]}
+        date={sampleInvitation.wedding_date}
+        label={view?.startsWith("invitations") || view === "guests-copy" ? "Semarang wedding" : undefined}
+        count={view?.startsWith("invitations") || view === "guests-copy" ? 2 : 1}
+      />
       <main id="workspace-content" tabIndex={-1} className="workspace-main">
         <div className="workspace-content mx-auto w-full px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
           <p className="notice mb-5">
@@ -58,7 +71,7 @@ export default async function Review({
             authentication
           </p>
           {view?.startsWith("guests") && <GuestSections />}
-          {view !== "home" && view !== "empty" && (
+          {view !== "home" && view !== "empty" && !view?.startsWith("invitations") && (
             <h1 className="studio-heading mb-7">
               {view?.startsWith("guests")
                 ? "Guests"
@@ -70,7 +83,16 @@ export default async function Review({
           {view === "invite" && (
             <InvitePreview />
           )}
-          {view === "loading" ? <WorkspaceLoading /> : view === "home" ? (
+          {view === "loading" ? <WorkspaceLoading /> : view?.startsWith("invitations") ? (
+            <div className="space-y-8">
+              <h1 className="studio-heading">Your invitations</h1>
+              <InvitationList
+                invitations={view === "invitations-one" ? sampleInvitations.slice(0, 1) : sampleInvitations}
+                currentId={sampleInvitations[0].id}
+              />
+              <NewInvitationForm currentLabel="Semarang wedding" />
+            </div>
+          ) : view === "home" ? (
             <DashboardHome
               invitation={sampleInvitation}
               guests={sampleGuests}
@@ -107,6 +129,8 @@ export default async function Review({
               published
               coupleName="Amelia & James"
               events={parseInvitationTheme(sampleInvitation.theme).events}
+              previewOnly={view === "guests-copy"}
+              otherInvitations={view === "guests-copy" ? [{ id: sampleInvitations[1].id, label: "Jakarta reception", guests: 0 }, { id: "00000000-0000-4000-8000-000000000003", label: "Bali dinner", guests: 18 }] : []}
             />
           ) : view === "reception" ? (
             <CheckInView guests={sampleGuests} />

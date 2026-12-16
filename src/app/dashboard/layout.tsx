@@ -1,6 +1,7 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { dearlyDisplay } from "@/lib/fonts";
-import { requireInvitation } from "@/lib/dashboard/session";
+import { invitationLabel, listInvitations, requireInvitation } from "@/lib/dashboard/session";
+import { InvitationSync } from "@/components/dashboard/invitation-sync";
 import { usesQrCheckin } from "@/lib/invitations/theme";
 import "@/components/dashboard/workspace.css";
 
@@ -12,6 +13,10 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { profile, supabase, invitation } = await requireInvitation();
+  const invitations = await listInvitations().catch(() => []);
+  const label =
+    invitations.find((i) => i.id === invitation.id)?.label ??
+    invitationLabel(invitation.theme);
   const { error: setupError } = await supabase
     .from("guests")
     .select("public_token")
@@ -25,7 +30,10 @@ export default async function DashboardLayout({
         names={couple.length ? couple : [profile.name]}
         date={invitation.wedding_date}
         checkin={usesQrCheckin(invitation.theme)}
+        label={label}
+        count={invitations.length || 1}
       />
+      <InvitationSync id={invitation.id} />
       <div className="workspace-main">
         <main
           id="workspace-content"

@@ -45,6 +45,8 @@ export type InvitationTheme = {
   music_artist: string;
   /** Coastal only: which colour set the invitation uses. */
   coastal_colors: CoastalColorSet;
+  /** Private name for telling a couple's invitations apart. */
+  invitation_label: string;
   rsvp_closed: boolean;
   rsvp_events_enabled: boolean;
   rsvp_deadline: string;
@@ -149,6 +151,7 @@ export function parseInvitationTheme(
     music_title: str(s.music_title, 100) || "Our soundtrack",
     music_artist: str(s.music_artist, 100),
     coastal_colors: coastalColorSet(s.coastal_colors),
+    invitation_label: str(s.invitation_label, 80),
     rsvp_closed: s.rsvp_closed === true,
     rsvp_events_enabled: s.rsvp_events_enabled === true,
     rsvp_deadline:

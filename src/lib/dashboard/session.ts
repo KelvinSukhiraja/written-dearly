@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Guest, Invitation, Profile } from "@/lib/supabase/types";
@@ -45,9 +46,24 @@ export const requireCouple = cache(async function requireCouple() {
   return { supabase, user, profile };
 });
 
+/** Cookie holding the invitation the couple is working on, when they have several. */
+export const CURRENT_INVITATION_COOKIE = "wd_invitation";
+
 export const requireInvitation = cache(async function requireInvitation() {
   const ctx = await requireCouple();
   const { supabase, user } = ctx;
+
+  // The chosen invitation, but only if it belongs to this account.
+  const chosen = (await cookies()).get(CURRENT_INVITATION_COOKIE)?.value;
+  if (chosen && /^[0-9a-f-]{36}$/i.test(chosen)) {
+    const { data } = await supabase
+      .from("invitations")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("id", chosen)
+      .maybeSingle();
+    if (data) return { ...ctx, invitation: data as Invitation };
+  }
 
   const { data: existing } = await supabase
     .from("invitations")
@@ -101,4 +117,38 @@ export async function getGuests(invitationId: string) {
     if(!data || data.length<500) break;
   }
   return guests;
+}
+
+export type InvitationSummary = Pick<
+  Invitation,
+  "id" | "slug" | "bride_name" | "groom_name" | "wedding_date" | "published" | "created_at"
+> & { label: string; guests: number };
+
+/** Every invitation this account owns, oldest first, with a name to tell them apart. */
+export const listInvitations = cache(async function listInvitations() {
+  const { supabase, user } = await requireCouple();
+  const { data, error } = await supabase
+    .from("invitations")
+    .select("id, slug, bride_name, groom_name, wedding_date, published, created_at, theme, guests(count)")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row, index): InvitationSummary => {
+    const { theme, guests, ...rest } = row as typeof row & {
+      theme: Record<string, unknown> | null;
+      guests: { count: number }[] | null;
+    };
+    return {
+      ...rest,
+      label: invitationLabel(theme, index),
+      guests: guests?.[0]?.count ?? 0,
+    };
+  });
+});
+
+/** The private name a couple gave an invitation, or a sensible stand-in. */
+export function invitationLabel(theme: Record<string, unknown> | null, index = 0) {
+  const label = typeof theme?.invitation_label === "string" ? theme.invitation_label.trim() : "";
+  if (label) return label;
+  return index === 0 ? "Wedding invitation" : `Invitation ${index + 1}`;
 }

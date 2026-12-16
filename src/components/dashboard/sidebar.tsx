@@ -75,19 +75,45 @@ function Couple({ names, date }: { names: string[]; date?: string | null }) {
   );
 }
 
-export function Sidebar({ names, date, checkin = true }: { names: string[]; date?: string | null; checkin?: boolean }) {
+/** Which of the couple's invitations is open, with a way to the others. */
+function Current({ label, count, compact = false, className }: { label: string; count: number; compact?: boolean; className?: string }) {
+  return (
+    <Link href="/dashboard/invitations" className={`${s.current} ${className ?? ""}`}>
+      <span>{label}</span>
+      <small>{compact ? (count > 1 ? "Switch" : "All") : count > 1 ? `Switch · ${count} invitations` : "Your invitations"}</small>
+    </Link>
+  );
+}
+
+export function Sidebar({
+  names,
+  date,
+  checkin = true,
+  label = "Wedding invitation",
+  count = 1,
+}: {
+  names: string[];
+  date?: string | null;
+  checkin?: boolean;
+  label?: string;
+  count?: number;
+}) {
   const fonts = `${editorialSerif.variable} ${editorialItalic.variable}`;
   return (
     <>
       <a href="#workspace-content" className={s.skip}>Skip to content</a>
       <header className={`${fonts} ${s.top}`}>
         <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
-        <p>{names.join(" & ")}</p>
+        <div className={s.topText}>
+          <p>{names.join(" & ")}</p>
+          <Current label={label} count={count} compact className={s.topCurrent} />
+        </div>
       </header>
       <Navigation className={s.tabbar} checkin={checkin} />
       <aside className={`${fonts} ${s.sidebar}`}>
         <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
         <Couple names={names} date={date} />
+        <Current label={label} count={count} />
         <Navigation className={s.list} checkin={checkin} />
         <SignOut className={s.foot} />
       </aside>

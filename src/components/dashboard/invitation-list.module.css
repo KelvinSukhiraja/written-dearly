@@ -1,0 +1,42 @@
+.list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.card { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.card[data-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.head h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.link { flex-shrink: 0; border: 0; padding: 0; background: none; color: var(--accent); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rename { display: flex; flex-wrap: wrap; gap: 8px; }
+.rename :global(.input) { flex: 1 1 180px; }
+.rename :global(.notice) { flex-basis: 100%; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+.facts dt { color: var(--muted); font-size: 13px; }
+.facts dd { margin: 2px 0 0; font-size: 15px; }
+.current { margin: auto 0 0; color: var(--accent); font-size: 14px; }
+.card form:last-child { margin-top: auto; }
+.create { display: flex; margin-top: 32px; flex-direction: column; gap: 16px; max-width: 36rem; padding: 24px; }
+.create h2 { margin: 0; font-size: 22px; font-weight: 600; }
+.create p { margin: -8px 0 0; }
+.create > button { align-self: flex-start; }
+.start { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.start legend { margin-bottom: 6px; }
+.start label { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.start label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.start input { margin-top: 4px; }
+.start span { display: grid; gap: 3px; }
+.start b { font-weight: 600; }
+.start small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+/* The workspace is drawn at 70% on larger screens; set the type back up. */
+@media (min-width: 1024px) {
+  .list { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 22px; }
+  .card, .create { gap: 22px; padding: 32px; }
+  .head h2, .create h2 { font-size: 30px; }
+  .link, .current { font-size: 18px; }
+  .facts { gap: 18px 24px; }
+  .facts dt { font-size: 17px; }
+  .facts dd { font-size: 20px; }
+  .create { max-width: 52rem; }
+  .create p, .create label, .start legend { font-size: 18px !important; }
+  .start label { padding: 18px 20px; }
+  .start small { font-size: 16px; }
+  .rename :global(.input) { font-size: 20px; }
+}

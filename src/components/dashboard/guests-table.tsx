@@ -14,6 +14,8 @@ import { StatusBadge } from "./status-badge";
 import { GuestForm } from "./guest-form";
 import { GuestImport } from "./guest-import";
 import { GuestEventsDialog } from "./guest-events-dialog";
+import { CopyGuestsDialog, type CopySource } from "./copy-guests-dialog";
+import { copyGuestsFrom } from "@/app/dashboard/invitations-actions";
 import s from "./guests.module.css";
 import { WhatsAppShare } from "./whatsapp-share";
 import { guestSummary, arrivedCount } from "@/lib/guests/summary";
@@ -35,6 +37,7 @@ export function GuestsTable({
   eventRsvp = false,
   previewOnly = false,
   qrCheckin = true,
+  otherInvitations = [],
 }: {
   guests: Guest[];
   slug?: string;
@@ -45,6 +48,8 @@ export function GuestsTable({
   eventRsvp?: boolean;
   previewOnly?: boolean;
   qrCheckin?: boolean;
+  /** The couple's other invitations, to copy guests from. */
+  otherInvitations?: CopySource[];
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -58,6 +63,7 @@ export function GuestsTable({
   const [removing, setRemoving] = useState<Guest | null>(null);
   const [importing, setImporting] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -123,15 +129,16 @@ export function GuestsTable({
     setMessage("");
     setEditing(guest);
   }
-  function run(
-    action: () => Promise<{ ok: boolean; error?: string }>,
-    success: string,
+  function run<R extends { ok: boolean; error?: string }>(
+    action: () => Promise<R>,
+    success: string | ((result: R) => string),
   ) {
     if (previewOnly) {
       setMessage("Preview only — no changes were saved.");
       setRemoving(null);
       setImporting(false);
       setAssigning(false);
+      setCopying(false);
       return;
     }
     setError("");
@@ -142,10 +149,11 @@ export function GuestsTable({
           setError(result.error ?? "Please try again.");
           return;
         }
-        setMessage(success);
+        setMessage(typeof success === "function" ? success(result) : success);
         setRemoving(null);
         setImporting(false);
         setAssigning(false);
+        setCopying(false);
         router.refresh();
       } catch {
         setError(
@@ -342,6 +350,21 @@ export function GuestsTable({
             <span className={s.longLabel}>Import from spreadsheet</span>
             <span className={s.shortLabel} aria-hidden="true">Import list</span>
           </button>
+          {otherInvitations.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={disabled}
+              onClick={() => {
+                setError("");
+                setMessage("");
+                setCopying(true);
+              }}
+            >
+              <span className={s.longLabel}>Copy from another invitation</span>
+              <span className={s.shortLabel} aria-hidden="true">Copy guests</span>
+            </button>
+          )}
           {events.length > 1 && guests.length > 0 && (
             <button
               type="button"
@@ -442,7 +465,7 @@ export function GuestsTable({
           {message}
         </p>
       )}
-      {error && !editing && !removing && !importing && !assigning && (
+      {error && !editing && !removing && !importing && !assigning && !copying && (
         <p className="notice notice-error" role="alert">
           {error}
         </p>
@@ -530,6 +553,11 @@ export function GuestsTable({
             <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => setImporting(true)}>
               Import from spreadsheet
             </button>
+            {otherInvitations.length > 0 && (
+              <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => setCopying(true)}>
+                Copy from another invitation
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -673,6 +701,20 @@ export function GuestsTable({
             run(
               () => setGuestEvents(ids, eventIds),
               `Updated events for ${ids.length} ${ids.length === 1 ? "party" : "parties"}.`,
+            )
+          }
+        />
+      )}
+      {copying && (
+        <CopyGuestsDialog
+          sources={otherInvitations}
+          pending={pending}
+          error={error}
+          onClose={() => setCopying(false)}
+          onCopy={(id) =>
+            run(
+              () => copyGuestsFrom(id),
+              (result) => ("message" in result && result.message) || "Guests copied.",
             )
           }
         />

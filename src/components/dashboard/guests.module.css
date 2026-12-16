@@ -188,7 +188,7 @@
 }
 @media (max-width: 640px) {
   .headActions { width: 100%; }
-  .headActions :global(.btn) { flex: 1; }
+  .headActions :global(.btn) { flex: 1 1 calc(50% - 4px); white-space: nowrap; }
   .facts { grid-template-columns: 1fr 1fr; }
   .facts > div:last-child { grid-column: 1 / -1; }
 }

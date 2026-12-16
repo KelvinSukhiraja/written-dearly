@@ -1,7 +1,7 @@
 import { GuestSections } from "@/components/dashboard/guest-sections";
 import { PageHeader } from "@/components/page-header";
 import { GuestsTable } from "@/components/dashboard/guests-table";
-import { getGuests, requireInvitation } from "@/lib/dashboard/session";
+import { getGuests, listInvitations, requireInvitation } from "@/lib/dashboard/session";
 import { parseInvitationTheme, usesQrCheckin } from "@/lib/invitations/theme";
 import {
   isMissingGuestUpgrade,
@@ -11,7 +11,7 @@ import {
 export default async function GuestsPage() {
   const { invitation, supabase } = await requireInvitation();
   // Load the list and run the setup check at the same time.
-  const [guests, { error }] = await Promise.all([
+  const [guests, { error }, invitations] = await Promise.all([
     getGuests(invitation.id),
     supabase
       .from("guests")
@@ -19,6 +19,7 @@ export default async function GuestsPage() {
         "phone,email,table_name,notes,dietary,event_ids,version,public_token,checkin_token,checked_in_count,extra_seats,invitation_sent_at",
       )
       .limit(0),
+    listInvitations().catch(() => []),
   ]);
   if (error && !isMissingGuestUpgrade(error))
     throw new Error(
@@ -45,6 +46,9 @@ export default async function GuestsPage() {
         events={parseInvitationTheme(invitation.theme).events}
         eventRsvp={parseInvitationTheme(invitation.theme).rsvp_events_enabled}
         qrCheckin={usesQrCheckin(invitation.theme)}
+        otherInvitations={invitations
+          .filter((i) => i.id !== invitation.id)
+          .map(({ id, label, guests }) => ({ id, label, guests }))}
       />
     </div>
   );

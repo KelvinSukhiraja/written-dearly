@@ -6,13 +6,25 @@
 
 .sidebar { display: none; }
 .sidebar, .top, .tabbar { --ink: #efe8d6; --soft: #d3cbaf; background: var(--wd-olive); color: var(--ink); }
-.sidebar :is(a, button):focus-visible, .top a:focus-visible, nav.tabbar a:focus-visible { outline: 2px solid var(--wd-olive-cloth); outline-offset: 2px; }
+.sidebar :is(a, button):focus-visible, .top a:focus-visible, .sidebar .current:focus-visible, nav.tabbar a:focus-visible { outline: 2px solid var(--wd-olive-cloth); outline-offset: 2px; }
 
 .couple { margin: 30px 8px 26px; padding-bottom: 26px; border-bottom: 1px solid #efe8d62e; }
 .couple p { font: 400 30px/1.08 var(--font-editorial), Georgia, serif; letter-spacing: -.005em; overflow-wrap: anywhere; }
 .couple span { display: block; }
 .couple i { margin-right: .14em; color: var(--wd-olive-cloth); font-family: var(--font-editorial-italic), Georgia, serif; }
 .couple small { display: block; margin-top: 12px; color: var(--soft); font-size: 13px; letter-spacing: .02em; }
+
+/* The open invitation, linking to the others. */
+.current { display: grid; gap: 2px; margin: -8px 0 22px; padding: 10px 14px; border: 1px solid #efe8d633; border-radius: 14px; color: var(--ink); transition: background-color .2s; }
+.current:hover { background: #ffffff14; }
+.current span { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.current small { color: var(--soft); font-size: 12.5px; }
+.topText { display: grid; justify-items: end; min-width: 0; }
+.topText p { max-width: 100%; }
+.current.topCurrent { display: flex; align-items: baseline; gap: 6px; max-width: 100%; margin: 0; padding: 0; border: 0; color: var(--soft); }
+.current.topCurrent:hover { background: none; color: var(--ink); }
+.current.topCurrent span { font-size: 12.5px; font-weight: 500; }
+.current.topCurrent small { flex: none; text-decoration: underline; text-underline-offset: 2px; }
 
 .list a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 16px; border-radius: 24px; color: var(--ink); font-size: 16px; font-weight: 500; transition: background-color .2s, color .2s; }
 .list a:hover { background: #ffffff14; }
