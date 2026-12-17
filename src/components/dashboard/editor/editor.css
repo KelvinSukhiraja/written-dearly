@@ -104,13 +104,16 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
 .cover-frame[data-design="coastal"] { background: var(--cover-paper, #eae2d9); }
 .cover-frame[data-design="coastal"] .cover-frame-photo:has(.cover-frame-empty) { background: #ddd3c7; }
 .cover-frame[data-design="coastal"] .cover-frame-empty { inset: 40% 24px auto; color: #6b5a4c; }
-.cover-coastal-title { position: absolute; top: calc(88 * var(--u)); width: 100%; padding: 0 calc(24 * var(--u)); color: var(--cover-ink, #402518); text-align: center; }
+.cover-frame[data-design="coastal"] .cover-frame-text { background: rgb(0 0 0 / .2); }
+.cover-frame[data-design="coastal"]:has(.cover-frame-empty) .cover-frame-text { background: none; }
+.cover-frame[data-design="coastal"]:has(.cover-frame-empty) .cover-coastal-title { color: var(--cover-ink, #402518); text-shadow: none; }
+.cover-coastal-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 calc(24 * var(--u)); color: #fbf8f4; text-align: center; text-shadow: 0 1px 12px rgb(0 0 0 / .18); }
 .cover-coastal-title p { margin: 0; font: 400 calc(12 * var(--u))/1.1 Gotham, Arial, sans-serif; }
-.cover-coastal-names { margin-top: calc(6 * var(--u)); font: 400 calc(30 * var(--u))/calc(46 * var(--u)) "Awesome Serif", Georgia, serif; letter-spacing: calc(1.5 * var(--u)); overflow-wrap: anywhere; }
+.cover-coastal-names { margin-top: calc(16 * var(--u)); font: 400 calc(30 * var(--u))/calc(46 * var(--u)) "Awesome Serif", Georgia, serif; letter-spacing: calc(1.5 * var(--u)); overflow-wrap: anywhere; }
 .cover-coastal-names span { display: block; }
 .cover-coastal-names em { display: block; font-size: calc(21 * var(--u)); font-style: normal; line-height: 0; }
 .cover-frame .coastal-ampersand { display: inline-block; width: .82em; height: .85em; overflow: visible; vertical-align: -.03em; }
-.cover-coastal-date { position: absolute; bottom: calc(65 * var(--u)); width: 100%; margin: 0; padding: 0 calc(25 * var(--u)); color: #eae2d9; font: 400 calc(12 * var(--u))/1.1 Gotham, Arial, sans-serif; text-align: center; }
+.cover-coastal-title .cover-coastal-date { margin: calc(24 * var(--u)) 0 0; color: inherit; font: 400 calc(12 * var(--u))/1.1 Gotham, Arial, sans-serif; text-align: center; }
 
 /* Classic: full photograph under a soft shade, white Georgia names with a gold rule. */
 .cover-frame[data-design="classic"] { background: #3c3835; }
@@ -235,3 +238,5 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
   .edit-unavailable, .edit-unavailable-note { font-size: 17px; }
   .editor-unavailable { font-size: 14px; }
 }
+.edit-opening-photo { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--wd-line, #e6ddd2); }
+.edit-opening-photo .edit-hint { margin-top: 8px; }

@@ -296,6 +296,24 @@ export function InvitationEditor({
                     },
                     "none",
                   )}
+                  {missing("opening_photo") ? (
+                    <Unavailable design={missing("opening_photo")!}>
+                      The opening card photo is part of the Coastal design.
+                    </Unavailable>
+                  ) : (
+                    <div className="edit-opening-photo">
+                      {media(
+                        "Opening card photo",
+                        theme.opening_photo_url ?? "",
+                        (v) => setting("opening_photo_url", v || null),
+                        "portrait",
+                      )}
+                      <p className="edit-hint">
+                        The small photo in the “Dear guest” card, with the Open invitation button.
+                        Leave it empty to use your cover photo.
+                      </p>
+                    </div>
+                  )}
                 </div>
                 <div className="cover-fields">
                   <Field

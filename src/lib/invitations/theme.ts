@@ -25,6 +25,8 @@ export type InvitationGalleryItem = { src: string; alt: string };
 export type InvitationTheme = {
   gallery: InvitationGalleryItem[];
   story_photo_url: string | null;
+  /** Coastal: the photo in the "Dear guest" card. Empty uses the cover photo. */
+  opening_photo_url: string | null;
   story_heading: string | null;
   events: InvitationEvent[];
   opening_message: string;
@@ -113,6 +115,7 @@ export function parseInvitationTheme(
       return src ? [{ src, alt: str(v.alt, 200) }] : [];
     }),
     story_photo_url: safeUrl(s.story_photo_url ?? s.storyImage),
+    opening_photo_url: safeUrl(s.opening_photo_url),
     story_heading: str(s.story_heading, 100) || null,
     events: list(s.events)
       .map((value, index) => {

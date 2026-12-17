@@ -27,31 +27,31 @@
 }
 [data-colors="burgundy"] {
   --cs-page: #d9cec4;
-  --cs-paper: #ebe2d9;
+  --cs-paper: #eae2d9;
   --cs-ink: #380612;
   --cs-line: #380612;
   --cs-couple-bg: #380612;
-  --cs-couple-ink: #ebe2d9;
+  --cs-couple-ink: #eae2d9;
   --cs-the: #9c9a45;
   --cs-band: #5f6215;
-  --cs-band-ink: #ebe2d9;
+  --cs-band-ink: #eae2d9;
   --cs-rsvp-bg: #380612;
-  --cs-rsvp-ink: #ebe2d9;
-  --cs-solid: #ebe2d9;
+  --cs-rsvp-ink: #eae2d9;
+  --cs-solid: #eae2d9;
   --cs-solid-ink: #380612;
   --cs-gallery-bg: #36370b;
   --cs-gift-bg: #380612;
   --cs-card: #36370b;
-  --cs-card-ink: #ebe2d9;
+  --cs-card-ink: #eae2d9;
   --cs-card-soft: #d8d3a8;
   --cs-card-line: #8c8d52;
   --cs-footer: #36370b;
-  --cs-footer-ink: #ebe2d9;
+  --cs-footer-ink: #eae2d9;
   --cs-deep: #380612;
 }
 [data-colors="blue"] {
   --cs-page: #d3dbe6;
-  --cs-paper: #ebe2d9;
+  --cs-paper: #eae2d9;
   --cs-ink: #39578b;
   --cs-line: #39578b;
   --cs-couple-bg: #39578b;
@@ -73,27 +73,27 @@
   --cs-footer-ink: #f4f0ea;
   --cs-deep: #39578b;
 }
-[data-colors="mono"] :is(.coastal-leaves, .coastal-story-leaves) {
+[data-colors="mono"] .coastal-leaves {
   filter: saturate(0.7) brightness(1.055);
 }
 [data-colors="mono"] {
   --cs-page: #d6d3cc;
-  --cs-paper: #f3f1e5;
+  --cs-paper: #eae2d9;
   --cs-ink: #161616;
   --cs-line: #161616;
   --cs-couple-bg: #161616;
-  --cs-couple-ink: #f3f1e5;
+  --cs-couple-ink: #eae2d9;
   --cs-the: #959595;
   --cs-band: #232323;
-  --cs-band-ink: #f3f1e5;
+  --cs-band-ink: #eae2d9;
   --cs-rsvp-bg: #161616;
-  --cs-rsvp-ink: #f3f1e5;
-  --cs-solid: #f3f1e5;
+  --cs-rsvp-ink: #eae2d9;
+  --cs-solid: #eae2d9;
   --cs-solid-ink: #161616;
   --cs-gallery-bg: #232323;
   --cs-gift-bg: #161616;
   --cs-card: #232323;
-  --cs-card-ink: #f3f1e5;
+  --cs-card-ink: #eae2d9;
   --cs-card-soft: #c9c7bd;
   --cs-card-line: #5a5a5a;
   --cs-footer: #959595;
@@ -113,11 +113,11 @@ html:has(.coastal-page[data-colors="burgundy"]),
 body:has(.coastal-page[data-colors="burgundy"]),
 html:has(.coastal-page[data-colors="blue"]),
 body:has(.coastal-page[data-colors="blue"]) {
-  background: #ebe2d9;
+  background: #eae2d9;
 }
 html:has(.coastal-page[data-colors="mono"]),
 body:has(.coastal-page[data-colors="mono"]) {
-  background: #f3f1e5;
+  background: #eae2d9;
 }
 .coastal-invitation {
   --coastal-serif: "Awesome Serif", Georgia, serif;
@@ -251,6 +251,14 @@ body:has(.coastal-page[data-colors="mono"]) {
 .coastal-invitation:not(.coastal-reference) .coastal-home .coastal-cover-photo {
   background: transparent;
 }
+/* 17 December: the names sit in the middle of the cover, over a light black
+   wash (the same in every colour set) so they read on any photo. */
+.coastal-invitation:not(.coastal-reference) .coastal-home .coastal-cover-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.2);
+}
 .coastal-cover-photo img {
   width: 100%;
   height: 100%;
@@ -368,12 +376,19 @@ body:has(.coastal-page[data-colors="mono"]) {
 }
 .coastal-home-title {
   position: absolute;
-  top: 88px;
-  width: 100%;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 0 24px;
 }
-.coastal-home-title h1 {
-  margin-top: 6px;
+.coastal-invitation:not(.coastal-reference) .coastal-home:has(.coastal-cover-photo) .coastal-home-title {
+  color: #fbf8f4;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.18);
+}
+.coastal-invitation .coastal-home-title h1 {
+  margin-top: 16px;
   font-size: 30px;
   letter-spacing: 1.5px;
   line-height: 46px;
@@ -395,12 +410,9 @@ body:has(.coastal-page[data-colors="mono"]) {
   overflow: visible;
   vertical-align: -0.03em;
 }
-.coastal-date {
-  color: #eae2d9;
-  position: absolute;
-  bottom: 65px;
-  width: 100%;
-  padding: 0 25px;
+.coastal-invitation .coastal-home-title .coastal-date {
+  margin-top: 24px;
+  color: inherit;
 }
 .coastal-couple {
   padding: 35px 35px;
@@ -444,14 +456,6 @@ body:has(.coastal-page[data-colors="mono"]) {
   padding: 16px 40px 72px;
   overflow: clip;
   isolation: isolate;
-}
-.coastal-story-leaves {
-  position: absolute;
-  top: 400px;
-  right: 21px;
-  z-index: -1;
-  max-width: none;
-  transform: scaleX(-1);
 }
 .coastal-story h2 {
   position: relative;
@@ -1191,7 +1195,7 @@ body:has(.coastal-page[data-colors="mono"]) {
     padding-right: 28px;
   }
   .coastal-home-title h1 {
-    font-size: 42px;
+    font-size: 28px;
   }
   .coastal-details {
     padding-inline: 25px;

@@ -219,26 +219,6 @@ export function useCoastalMotion(
               },
             },
           );
-          // The story's leaves drift the other way, mirrored from the details.
-          const storyLeaves = select(".coastal-story-leaves");
-          if (storyLeaves.length)
-            gsap.fromTo(
-              storyLeaves,
-              { y: -45, rotation: 5, scaleX: -1 },
-              {
-                y: 45,
-                rotation: -5,
-                scaleX: -1,
-                ease: "none",
-                transformOrigin: "50% 50%",
-                scrollTrigger: {
-                  trigger: element.querySelector(".coastal-story"),
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.6,
-                },
-              },
-            );
           select(".coastal-countdown").forEach((countdown: HTMLElement) =>
             gsap.from(countdown.querySelectorAll("p, .countdown-item"), {
               opacity: 0,

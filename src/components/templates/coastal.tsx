@@ -295,6 +295,7 @@ export function CoastalInvitation({
     ...(wishes.length ? [["coastal-wishes", "Wishes"]] : []),
     ...(gift ? [["coastal-gift", "Send gift"]] : []),
   ];
+  const lightHeader = !opened || (!!cover && !reference);
   return (
     <div className="coastal-page" data-colors={theme.coastal_colors}>
       <div
@@ -302,12 +303,12 @@ export function CoastalInvitation({
         className={`coastal-invitation ${reference ? "coastal-reference" : ""}`}
       >
         <header
-          className={`coastal-header ${!opened ? "coastal-header-light" : ""}`}
+          className={`coastal-header ${lightHeader ? "coastal-header-light" : ""}`}
         >
           <CoastalCrest
             groom={invitation.groom_name}
             bride={invitation.bride_name}
-            light={!opened}
+            light={lightHeader}
           />
           {/* The menu only leads somewhere once the invitation is open. */}
           {opened && (
@@ -318,7 +319,7 @@ export function CoastalInvitation({
               aria-label="Open invitation menu"
               aria-expanded={menu}
             >
-              <img src={art("menu-dark.svg")} alt="" />
+              <img src={art(lightHeader ? "menu-light.svg" : "menu-dark.svg")} alt="" />
             </button>
           )}
         </header>
@@ -355,13 +356,13 @@ export function CoastalInvitation({
                 <p>DEAR,</p>
                 <h1>{guest?.name || "OUR DEAR GUEST"}</h1>
                 {(reference?.openingPhoto ||
-                  theme.story_photo_url ||
+                  theme.opening_photo_url ||
                   cover) && (
                   <div className="coastal-opening-photo">
                     <Photo
                       src={
                         reference?.openingPhoto ||
-                        theme.story_photo_url ||
+                        theme.opening_photo_url ||
                         cover!
                       }
                       alt={`${groom} and ${bride}`}
@@ -426,8 +427,8 @@ export function CoastalInvitation({
                 </em>
                 <span>{bride}</span>
               </h1>
+              <p className="coastal-date">{date}</p>
             </div>
-            <p className="coastal-date">{date}</p>
           </section>
           <section className="coastal-couple" aria-label="The groom and bride">
             {[
@@ -485,11 +486,6 @@ export function CoastalInvitation({
               tabIndex={-1}
               aria-labelledby="coastal-story-title"
             >
-              <img
-                className="coastal-story-leaves"
-                src={art("19-166-imgGroup.svg")}
-                alt=""
-              />
               <h2 id="coastal-story-title">
                 <em>the</em>STORY
               </h2>

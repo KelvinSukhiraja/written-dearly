@@ -189,3 +189,13 @@ The buttons are a hairline pill with small spaced capitals and the arrow in its 
 - **Send all.** "Send all (n)" in the Send invitations step walks through every unsent guest: name, number and the ready message, "Open WhatsApp" (marks as sent and moves on) or "Skip". The queue is fixed when it opens; guests without a usable number can only be skipped. It finishes with a count of sent and skipped.
 - **Opened.** `supabase/proposals/guest-opened.sql` adds `guests.opened_at` and `guest_opened(slug, token)`. Applied to live Supabase on 17 December 2026 with the owner's approval, after a rehearsal on a throwaway local PostgreSQL (published only, first open kept, bad links ignored, re-run safe, anonymous role still cannot read guests). Live checks: the anonymous role can call the function (204) and still cannot read `guests` (42501); all 106 guest rows start unopened.
 - The guest's page calls it from the browser after loading (`OpenedPing`), so link previews never count, and the couple's own visits while signed in are skipped. The list shows an "Opened" pill (with the time on hover), "n sent · n opened" in the progress step, and "Sent, not opened" / "Opened" filters.
+
+## Coastal cover: names in the middle — 17 December 2026
+
+- "The wedding of", the names and the date now sit together in the centre of the cover, over a light black wash (20%) on the photo, the same in every colour set, so they read in light type on any picture. Fonts and sizes are unchanged; the spacing between the three lines opened up slightly.
+- The monogram and menu switch to their light versions on the photo. With no cover photo there is no wash and the names stay in the set's ink.
+- The editor's cover preview matches. The fixed design reference (`coastal-reference`) is untouched.
+- Fixed in passing: on screens 360px wide or narrower the names were 42px, larger than everywhere else; they are now 28px.
+- **Opening card photo.** The Cover step has its own "Opening card photo" upload for the small photo in Coastal's "Dear guest" card (`theme.opening_photo_url`). Empty uses the cover photo; it no longer borrows the story photo. Classic shows a "Not available in the Classic design" note instead.
+- **One cream for every set.** Burgundy & olive, Blue and Monochrome now use Original's cream (#eae2d9) as their paper colour and last swatch; Monochrome's was a yellower #f3f1e5.
+- **Story section without flowers.** The leaf/flower graphic behind the story and milestones (and its scroll animation) is removed.

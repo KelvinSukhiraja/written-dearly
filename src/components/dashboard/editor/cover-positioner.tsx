@@ -153,8 +153,8 @@ export function CoverPositioner({
                 </em>
                 <span>{bride || "Bride"}</span>
               </div>
+              {date && <p className="cover-coastal-date">{date.toUpperCase()}</p>}
             </div>
-            {date && <p className="cover-coastal-date">{date.toUpperCase()}</p>}
           </div>
         ) : (
           <div

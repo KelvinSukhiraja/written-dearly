@@ -10,9 +10,9 @@ export type VendorFooter = {
 /** Colour sets for the whole Coastal invitation. "original" is the design as first made. */
 export const coastalColorSets = [
   { id: "original", ink: "#402518", paper: "#eae2d9", name: "Original", swatches: ["#493022", "#665a4b", "#d5cabc", "#eae2d9"] },
-  { id: "burgundy", ink: "#380612", paper: "#ebe2d9", name: "Burgundy & olive", swatches: ["#380612", "#36370b", "#5f6215", "#ebe2d9"] },
-  { id: "blue", ink: "#39578b", paper: "#ebe2d9", name: "Blue", swatches: ["#39578b", "#668fc3", "#c1defe", "#ebe2d9"] },
-  { id: "mono", ink: "#161616", paper: "#f3f1e5", name: "Monochrome", swatches: ["#161616", "#232323", "#959595", "#f3f1e5"] },
+  { id: "burgundy", ink: "#380612", paper: "#eae2d9", name: "Burgundy & olive", swatches: ["#380612", "#36370b", "#5f6215", "#eae2d9"] },
+  { id: "blue", ink: "#39578b", paper: "#eae2d9", name: "Blue", swatches: ["#39578b", "#668fc3", "#c1defe", "#eae2d9"] },
+  { id: "mono", ink: "#161616", paper: "#eae2d9", name: "Monochrome", swatches: ["#161616", "#232323", "#959595", "#eae2d9"] },
 ] as const;
 export type CoastalColorSet = (typeof coastalColorSets)[number]["id"];
 export function coastalColorSet(value: unknown): CoastalColorSet {
