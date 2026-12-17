@@ -14,6 +14,7 @@ import { MediaUpload } from "./media-upload";
 import { CardList, Field, Group, Icon, Toggle, Unavailable } from "./editor/controls";
 import { designNames, designShows, type DesignFeature } from "@/lib/invitations/design-features";
 import { CoverPositioner } from "./editor/cover-positioner";
+import { PhotoPositioner } from "./editor/photo-positioner";
 import { coastalColorSets } from "@/lib/invitations/coastal-options";
 import { GalleryEditor } from "./editor/gallery-editor";
 import {
@@ -302,11 +303,29 @@ export function InvitationEditor({
                     </Unavailable>
                   ) : (
                     <div className="edit-opening-photo">
+                      {theme.opening_photo_url && (
+                        <PhotoPositioner
+                          key={theme.opening_photo_url}
+                          src={theme.opening_photo_url}
+                          value={{
+                            opening_x: theme.opening_x,
+                            opening_y: theme.opening_y,
+                            opening_zoom: theme.opening_zoom,
+                          }}
+                          onChange={settings}
+                        />
+                      )}
                       {media(
                         "Opening card photo",
                         theme.opening_photo_url ?? "",
-                        (v) => setting("opening_photo_url", v || null),
-                        "portrait",
+                        (v) =>
+                          settings({
+                            opening_photo_url: v || null,
+                            opening_x: 50,
+                            opening_y: 50,
+                            opening_zoom: 1,
+                          }),
+                        theme.opening_photo_url ? "none" : "portrait",
                       )}
                       <p className="edit-hint">
                         The small photo in the “Dear guest” card, with the Open invitation button.

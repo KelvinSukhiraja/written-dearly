@@ -122,7 +122,7 @@ export function GalleryUpload({
         </label>
         <p id={`${id}-help`}>
           {remaining
-            ? `Choose several at once, or drop them here. JPG, PNG or WebP, up to 6 MB each. Room for ${remaining} more.`
+            ? `Choose several at once, or drop them here. JPG, PNG or WebP, up to 25 MB each. Room for ${remaining} more.`
             : "The gallery is full at 30 photos. Remove one to add another."}
         </p>
       </div>

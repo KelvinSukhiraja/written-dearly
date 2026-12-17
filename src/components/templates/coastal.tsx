@@ -19,7 +19,7 @@ import {
   useCoastalMotion,
 } from "./coastal-motion";
 import type { GuestContext, Invitation } from "@/lib/supabase/types";
-import { coverFraming } from "@/lib/invitations/cover";
+import { coverFraming, photoFraming } from "@/lib/invitations/cover";
 import { parseInvitationTheme, usesQrCheckin } from "@/lib/invitations/theme";
 import { formatInviteDate } from "@/lib/invitations/display";
 import { ClassicCountdown } from "./classic-countdown";
@@ -199,6 +199,13 @@ export function CoastalInvitation({
     bride = invitation.bride_name || "The bride";
   const cover = invitation.cover_photo_url;
   const framing = coverFraming(theme);
+  const openingFraming = photoFraming(
+    theme.opening_x,
+    theme.opening_y,
+    theme.opening_zoom,
+  );
+  // Framing applies only to the card's own photo, not the cover photo it falls back to.
+  const framedOpening = !reference && !!theme.opening_photo_url;
   const events = theme.events.filter(
     (e) => !guest?.event_ids?.length || guest.event_ids.includes(e.id),
   );
@@ -319,7 +326,10 @@ export function CoastalInvitation({
               aria-label="Open invitation menu"
               aria-expanded={menu}
             >
-              <img src={art(lightHeader ? "menu-light.svg" : "menu-dark.svg")} alt="" />
+              <img
+                src={art(lightHeader ? "menu-light.svg" : "menu-dark.svg")}
+                alt=""
+              />
             </button>
           )}
         </header>
@@ -359,23 +369,30 @@ export function CoastalInvitation({
                   theme.opening_photo_url ||
                   cover) && (
                   <div className="coastal-opening-photo">
-                    <Photo
-                      src={
-                        reference?.openingPhoto ||
-                        theme.opening_photo_url ||
-                        cover!
-                      }
-                      alt={`${groom} and ${bride}`}
-                      style={
-                        reference
-                          ? {
-                              width: "150.04%",
-                              height: "100%",
-                              left: "-44.07%",
-                            }
-                          : undefined
-                      }
-                    />
+                    <div
+                      className="coastal-opening-zoom"
+                      style={framedOpening ? openingFraming.zoom : undefined}
+                    >
+                      <Photo
+                        src={
+                          reference?.openingPhoto ||
+                          theme.opening_photo_url ||
+                          cover!
+                        }
+                        alt={`${groom} and ${bride}`}
+                        style={
+                          framedOpening
+                            ? openingFraming.image
+                            : reference
+                              ? {
+                                  width: "150.04%",
+                                  height: "100%",
+                                  left: "-44.07%",
+                                }
+                              : undefined
+                        }
+                      />
+                    </div>
                   </div>
                 )}
                 <p className="coastal-opening-message">
@@ -434,13 +451,15 @@ export function CoastalInvitation({
             {[
               {
                 role: "GROOM",
-                name: reference?.groomFullName || theme.groom_full_name || groom,
+                name:
+                  reference?.groomFullName || theme.groom_full_name || groom,
                 photo: theme.groom_photo,
                 description: theme.groom_description,
               },
               {
                 role: "BRIDE",
-                name: reference?.brideFullName || theme.bride_full_name || bride,
+                name:
+                  reference?.brideFullName || theme.bride_full_name || bride,
                 photo: theme.bride_photo,
                 description: theme.bride_description,
               },
@@ -794,20 +813,22 @@ export function CoastalInvitation({
               <YouTubeMusic url={theme.youtube_url} title={theme.music_title} />
             </section>
           )}
-          {usesQrCheckin(theme) && guest?.rsvp_status === "attending" && guest.checkin_token && (
-            <section
-              className="coastal-pass-section"
-              id="reception-pass"
-              aria-label="Your reception pass"
-              tabIndex={-1}
-            >
-              <ReceptionPass
-                token={guest.checkin_token}
-                name={guest.name}
-                table={guest.table_name}
-              />
-            </section>
-          )}
+          {usesQrCheckin(theme) &&
+            guest?.rsvp_status === "attending" &&
+            guest.checkin_token && (
+              <section
+                className="coastal-pass-section"
+                id="reception-pass"
+                aria-label="Your reception pass"
+                tabIndex={-1}
+              >
+                <ReceptionPass
+                  token={guest.checkin_token}
+                  name={guest.name}
+                  table={guest.table_name}
+                />
+              </section>
+            )}
           <footer className="coastal-footer">
             <InvitationCredits
               bride={bride}

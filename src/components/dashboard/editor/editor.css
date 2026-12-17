@@ -240,3 +240,9 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
 }
 .edit-opening-photo { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--wd-line, #e6ddd2); }
 .edit-opening-photo .edit-hint { margin-top: 8px; }
+/* Opening card photo: drawn at the card's own square size. */
+.photo-positioner { display: grid; gap: 14px; }
+.photo-positioner-frame { position: relative; width: 153px; aspect-ratio: 1; overflow: hidden; background: var(--wd-paper); cursor: grab; touch-action: none; user-select: none; outline-offset: 3px; }
+.photo-positioner-frame[data-dragging] { cursor: grabbing; }
+.photo-positioner-zoom { position: absolute; inset: 0; }
+.photo-positioner-zoom img { width: 100%; height: 100%; max-width: none; object-fit: cover; }

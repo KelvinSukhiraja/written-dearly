@@ -113,7 +113,7 @@ export function MediaUpload({
             </button>
           )}
           <p id={`${id}-help`} className="edit-hint">
-            {audio ? "MP3, M4A or OGG" : "JPG, PNG or WebP"}, up to 6 MB
+            {audio ? "MP3, M4A or OGG, up to 6 MB" : "JPG, PNG or WebP, up to 25 MB"}
           </p>
         </div>
       </div>

@@ -40,6 +40,9 @@ export type InvitationTheme = {
   cover_x: number;
   cover_position: number;
   cover_zoom: number;
+  opening_x: number;
+  opening_y: number;
+  opening_zoom: number;
   music_url: string;
   music_source: "upload" | "youtube" | "none";
   youtube_url: string;
@@ -145,6 +148,9 @@ export function parseInvitationTheme(
     cover_x: within(s.cover_x, 0, 100, 50),
     cover_position: within(s.cover_position, 0, 100, 50),
     cover_zoom: within(s.cover_zoom, 1, 3, 1),
+    opening_x: within(s.opening_x, 0, 100, 50),
+    opening_y: within(s.opening_y, 0, 100, 50),
+    opening_zoom: within(s.opening_zoom, 1, 3, 1),
     music_url: safeUrl(s.music_url) || "",
     music_source:
       s.music_source === "youtube" || s.music_source === "none"

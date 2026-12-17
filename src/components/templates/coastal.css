@@ -321,6 +321,10 @@ body:has(.coastal-page[data-colors="mono"]) {
   height: 153px;
   margin: 24px auto 16px;
 }
+.coastal-opening-zoom {
+  position: absolute;
+  inset: 0;
+}
 .coastal-opening-photo img,
 .coastal-person-photo img,
 .coastal-gallery-board img {

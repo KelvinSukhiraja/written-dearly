@@ -15,6 +15,7 @@ export default async function CoastalOptionsReview({
     footer?: string;
     story?: string;
     colors?: string;
+    opening?: string;
   }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
@@ -25,6 +26,7 @@ export default async function CoastalOptionsReview({
     footer = "text",
     story = "full",
     colors,
+    opening,
   } = await searchParams;
   const invitation = {
     ...coastalFixture,
@@ -36,6 +38,15 @@ export default async function CoastalOptionsReview({
     theme: {
       ...coastalFixture.theme,
       coastal_colors: coastalColorSet(colors),
+      // ?opening=1: a fictional opening card photo, framed off-centre.
+      ...(opening
+        ? {
+            opening_photo_url: "/invitation-art/coastal/23-481-imgDsc085351.png",
+            opening_x: 30,
+            opening_y: 60,
+            opening_zoom: 1.6,
+          }
+        : {}),
       // Fictional bank details so the gift card can be reviewed.
       gift: {
         enabled: true,

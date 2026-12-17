@@ -10,11 +10,14 @@ export async function uploadMedia(
   const allowed = audio
     ? ["audio/mpeg", "audio/mp4", "audio/ogg"]
     : ["image/jpeg", "image/png", "image/webp"];
-  if (!allowed.includes(file.type) || file.size > 6 * 1024 * 1024) {
+  // Photos are shrunk below before upload (2200px WebP, well under the
+  // storage bucket's 6 MB), so large originals are fine. Audio is uploaded as is.
+  const limit = (audio ? 6 : 25) * 1024 * 1024;
+  if (!allowed.includes(file.type) || file.size > limit) {
     throw new Error(
       audio
         ? "Choose an MP3, M4A or OGG file under 6 MB."
-        : "Choose a JPG, PNG or WebP image under 6 MB.",
+        : "Choose a JPG, PNG or WebP image under 25 MB.",
     );
   }
   let blob: Blob = file;
