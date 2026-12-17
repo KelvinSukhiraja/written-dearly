@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { PageHeader } from "@/components/page-header";
-import { SignOut } from "@/components/dashboard/sidebar";
+import { BuildLabel, SignOut } from "@/components/dashboard/sidebar";
+import { buildLabel } from "@/lib/build-info";
 import { SettingsForm } from "@/components/dashboard/settings-form";
 import { requireInvitation } from "@/lib/dashboard/session";
 import { CheckinChoice } from "@/components/dashboard/checkin-choice";
@@ -37,6 +38,7 @@ export default async function SettingsPage() {
       />
       {/* On larger screens this sits in the sidebar. */}
       <SignOut className="-ml-4 lg:hidden" />
+      <BuildLabel build={buildLabel()} className="-ml-4 -mt-4 text-muted lg:hidden" />
     </div>
   );
 }

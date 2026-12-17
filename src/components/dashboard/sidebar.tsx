@@ -50,6 +50,11 @@ function Navigation({ className, checkin }: { className: string; checkin: boolea
   );
 }
 
+/** Small and faded: for the couple's own reference, easy to overlook. */
+export function BuildLabel({ build, className }: { build: string; className?: string }) {
+  return <p className={`${s.build} ${className ?? ""}`}>{build}</p>;
+}
+
 export function SignOut({ className }: { className?: string }) {
   return (
     <form action={signOut} className={`${s.signOut} ${className ?? ""}`}>
@@ -91,12 +96,15 @@ export function Sidebar({
   checkin = true,
   label = "Wedding invitation",
   count = 1,
+  build,
 }: {
   names: string[];
   date?: string | null;
   checkin?: boolean;
   label?: string;
   count?: number;
+  /** Which deployment this is, in small faded type under Sign out. */
+  build?: string;
 }) {
   const fonts = `${editorialSerif.variable} ${editorialItalic.variable}`;
   return (
@@ -116,6 +124,7 @@ export function Sidebar({
         <Current label={label} count={count} />
         <Navigation className={s.list} checkin={checkin} />
         <SignOut className={s.foot} />
+        {build && <BuildLabel build={build} />}
       </aside>
     </>
   );

@@ -33,6 +33,8 @@
 .list a[aria-current] { background: var(--wd-paper); color: var(--wd-oxblood); font-weight: 600; }
 .list a[aria-current] svg { transform: none; }
 
+.build { margin: 2px 0 0; padding: 0 16px; color: currentColor; font-size: 11px; letter-spacing: .04em; opacity: .4; font-variant-numeric: tabular-nums; user-select: all; }
+
 .signOut button { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 16px; color: var(--soft); font-size: 15px; cursor: pointer; }
 .signOut button:hover { color: var(--ink); }
 

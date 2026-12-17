@@ -2,6 +2,7 @@ import { Sidebar } from "@/components/dashboard/sidebar";
 import { dearlyDisplay } from "@/lib/fonts";
 import { invitationLabel, listInvitations, requireInvitation } from "@/lib/dashboard/session";
 import { InvitationSync } from "@/components/dashboard/invitation-sync";
+import { buildLabel } from "@/lib/build-info";
 import { usesQrCheckin } from "@/lib/invitations/theme";
 import "@/components/dashboard/workspace.css";
 
@@ -32,6 +33,7 @@ export default async function DashboardLayout({
         checkin={usesQrCheckin(invitation.theme)}
         label={label}
         count={invitations.length || 1}
+        build={buildLabel()}
       />
       <InvitationSync id={invitation.id} />
       <div className="workspace-main">

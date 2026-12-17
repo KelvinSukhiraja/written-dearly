@@ -63,6 +63,7 @@ export default async function Review({
         date={sampleInvitation.wedding_date}
         label={view?.startsWith("invitations") || view === "guests-copy" ? "Semarang wedding" : undefined}
         count={view?.startsWith("invitations") || view === "guests-copy" ? 2 : 1}
+        build="Build 554b6ce"
       />
       <main id="workspace-content" tabIndex={-1} className="workspace-main">
         <div className="workspace-content mx-auto w-full px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
