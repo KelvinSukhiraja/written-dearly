@@ -48,7 +48,10 @@
   font-size: 14px;
 }
 @media (min-width: 1024px) {
-  .title { font-size: 21px; }
-  .num { width: 30px; height: 30px; font-size: 15px; }
-  .hint, .reset, .done { font-size: 17px; }
+  .title { font-size: 25px; }
+  .num { width: 36px; height: 36px; font-size: 18px; }
+  .hint, .reset, .done { font-size: 20px; }
 }
+/* Which message (invitation or wedding-day QR), above its two choices. */
+.which { margin: 0 0 -6px; font-size: 13px; font-weight: 600; color: var(--wd-mauve-deep); }
+@media (min-width: 1024px) { .which { font-size: 19px; } }

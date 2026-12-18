@@ -38,6 +38,11 @@ export default async function GuestsPage() {
         guests={guests}
         slug={invitation.slug}
         published={invitation.published}
+        liveReady={{
+          names: !!(invitation.bride_name?.trim() && invitation.groom_name?.trim()),
+          date: !!invitation.wedding_date,
+          checkin: parseInvitationTheme(invitation.theme).checkin,
+        }}
         coupleName={
           [invitation.bride_name, invitation.groom_name]
             .filter(Boolean)

@@ -7,10 +7,11 @@ import { PRIVATE_NOTE } from "@/lib/email/template";
 import {
   invitationLink,
   invitationMessage,
-  publicShareOrigin,
+  shareOrigin,
   whatsappUrl,
 } from "@/lib/guests/whatsapp";
 import type { Guest } from "@/lib/supabase/types";
+import { GoLive, type LiveReadiness } from "./go-live";
 import s from "./send-queue.module.css";
 
 /**
@@ -26,6 +27,7 @@ export function SendQueue({
   onUpdated,
   onClose,
   previewOnly = false,
+  ready = { names: true, date: true, checkin: "qr" },
 }: {
   /** Guests not yet sent, in list order. */
   guests: Guest[];
@@ -36,7 +38,11 @@ export function SendQueue({
   onClose: () => void;
   /** Design review: nothing is saved. */
   previewOnly?: boolean;
+  /** What going live still needs, for the first send. */
+  ready?: LiveReadiness;
 }) {
+  const [wentLive, setWentLive] = useState(false);
+  const live = published || wentLive;
   // Fixed when the queue opens, so marking a guest as sent doesn't reshuffle it.
   const [queue] = useState(guests);
   const [index, setIndex] = useState(0);
@@ -45,7 +51,9 @@ export function SendQueue({
   const [error, setError] = useState("");
   const [showMessage, setShowMessage] = useState(false);
   const [, start] = useTransition();
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const here = typeof window === "undefined" ? "" : window.location.origin;
+  // Testing on a computer: links still point at the live site, which guests can open.
+  const origin = here ? shareOrigin(here) : "";
   const guest = queue[index];
   const done = index >= queue.length;
 
@@ -57,11 +65,6 @@ export function SendQueue({
     [guest, origin, coupleName, slug],
   );
   const href = guest ? whatsappUrl(guest.phone ?? "", message) : null;
-  const issue = !published
-    ? "Publish your invitation before sending it."
-    : origin && !previewOnly && !publicShareOrigin(origin)
-      ? "This is a local preview. Send invitations from your published website so guests can open them."
-      : "";
 
   function next(markSent: boolean) {
     if (!guest) return;
@@ -89,12 +92,9 @@ export function SendQueue({
 
   return (
     <Dialog title="Send invitations" onClose={onClose} className={s.dialog}>
-      {issue ? (
+      {!live ? (
         <div className={s.body}>
-          <p className="notice" role="status">{issue}</p>
-          {!published && (
-            <a className="btn btn-primary" href="/dashboard/invitation">Review & publish invitation</a>
-          )}
+          <GoLive ready={ready} previewOnly={previewOnly} onLive={() => setWentLive(true)} />
         </div>
       ) : done ? (
         <div className={s.body} role="status">

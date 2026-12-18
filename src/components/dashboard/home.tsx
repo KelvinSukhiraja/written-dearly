@@ -15,7 +15,7 @@ export function DashboardHome({
   const summary = guestSummary(guests);
   const theme = parseInvitationTheme(invitation.theme);
   const qr = usesQrCheckin(theme);
-  // New couples answer this in the Publish step; until then the last step points there.
+  // Answered in Replies & arrival, or when going live with the first send.
   const undecided = theme.checkin === "" && !invitation.published;
   const detailsReady = !!(
     invitation.bride_name &&
@@ -39,10 +39,10 @@ export function DashboardHome({
         }
       : !invitation.published
         ? {
-            title: "Review and publish",
-            text: "Preview the invitation, then publish it before sharing personal links.",
-            label: "Review invitation",
-            href: "/dashboard/invitation?section=publish",
+            title: "Send your first invitation",
+            text: "Only you can see your invitation for now. Your first send makes it live, so each guest can open their own link.",
+            label: "Open guest list",
+            href: "/dashboard/guests",
           }
         : {
             title: "Invite your guests",
@@ -64,18 +64,16 @@ export function DashboardHome({
       done: guests.length > 0,
     },
     {
-      title: "Publish & share",
-      text: "Preview, publish, then send through WhatsApp.",
-      href: invitation.published
-        ? "/dashboard/guests"
-        : "/dashboard/invitation?section=publish",
+      title: "Send",
+      text: "Send each personal link through WhatsApp. Your first send makes it live.",
+      href: "/dashboard/guests",
       done:
         invitation.published && guests.some((g) => !!g.invitation_sent_at),
     },
     undecided
       ? {
           title: "Welcome guests",
-          text: "Choose QR check-in or a simple RSVP when you publish.",
+          text: "Choose QR check-in or a simple RSVP before your first send.",
           href: "/dashboard/invitation?section=publish",
           done: false,
         }
@@ -108,7 +106,7 @@ export function DashboardHome({
         <span
           className={`status-pill ${invitation.published ? "status-pill-live" : ""}`}
         >
-          {invitation.published ? "Invitation published" : "Invitation draft"}
+          {invitation.published ? "Invitation live" : "Private until you send"}
         </span>
       </header>
       <section className="home-feature" aria-label="Your next step">

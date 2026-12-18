@@ -152,3 +152,48 @@ export function invitationLabel(theme: Record<string, unknown> | null, index = 0
   if (label) return label;
   return index === 0 ? "Wedding invitation" : `Invitation ${index + 1}`;
 }
+
+export type InvitationCard = InvitationSummary & {
+  cover: string | null;
+  design: "classic" | "coastal";
+  sent: number;
+  replied: number;
+};
+
+/**
+ * The Invitations page only: each invitation with its cover, design and how
+ * far sending has got. Heavier than listInvitations, so not used in the layout.
+ */
+export async function listInvitationCards(): Promise<InvitationCard[]> {
+  const { supabase, user } = await requireCouple();
+  const { data, error } = await supabase
+    .from("invitations")
+    .select(
+      "id, slug, bride_name, groom_name, wedding_date, published, created_at, theme, cover_photo_url, templates(component_key), guests(invitation_sent_at, rsvp_status)",
+    )
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row, index) => {
+    const { theme, guests, templates, cover_photo_url, ...rest } = row as unknown as Omit<
+      InvitationSummary,
+      "label" | "guests"
+    > & {
+      theme: Record<string, unknown> | null;
+      cover_photo_url: string | null;
+      templates: { component_key: string } | { component_key: string }[] | null;
+      guests: { invitation_sent_at: string | null; rsvp_status: string }[] | null;
+    };
+    const template = Array.isArray(templates) ? templates[0] : templates;
+    const list = guests ?? [];
+    return {
+      ...rest,
+      label: invitationLabel(theme, index),
+      guests: list.length,
+      sent: list.filter((g) => !!g.invitation_sent_at).length,
+      replied: list.filter((g) => g.rsvp_status !== "pending").length,
+      cover: cover_photo_url,
+      design: template?.component_key === "coastal" ? "coastal" : "classic",
+    };
+  });
+}

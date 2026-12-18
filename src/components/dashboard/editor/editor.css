@@ -246,3 +246,9 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
 .photo-positioner-frame[data-dragging] { cursor: grabbing; }
 .photo-positioner-zoom { position: absolute; inset: 0; }
 .photo-positioner-zoom img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* Live or private: the first send makes it live; Settings can hide it. */
+.edit-live { margin: 0; padding: 14px 16px; border-radius: 10px; background: #f1ede5; font-size: 14px; line-height: 1.5; }
+.edit-live strong { display: block; margin-bottom: 2px; font-size: 15px; }
+.edit-live[data-live] { background: #e7ecdc; color: #2f3a14; }
+.edit-live a { text-decoration: underline; }
+@media (min-width: 1024px) { .edit-live { font-size: 15px; } }

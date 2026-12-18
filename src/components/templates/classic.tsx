@@ -104,7 +104,7 @@ export function ClassicInvitation({
         <div className="invite-classic">
           {!invitation.published ? (
             <p className="invite-draft">
-              Draft — publish from the studio before sharing this link.
+              Private preview — this goes live when you send your first invitation.
             </p>
           ) : null}
 

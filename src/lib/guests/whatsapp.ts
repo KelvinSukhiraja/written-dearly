@@ -34,6 +34,19 @@ export function publicShareOrigin(origin: string) {
   );
 }
 
+/** The live website, for links made while testing on a computer. */
+export const SITE_ORIGIN =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://www.writtendearly.com";
+
+/**
+ * Where guests' links point. The current address when it's the real site;
+ * otherwise (localhost while testing) the live site, which shares the same
+ * database, so the link still opens on a guest's phone.
+ */
+export function shareOrigin(current: string) {
+  return current && publicShareOrigin(current) ? current : SITE_ORIGIN;
+}
+
 export function whatsappUrl(phone: string, message: string) {
   const number = whatsappPhone(phone);
   return number

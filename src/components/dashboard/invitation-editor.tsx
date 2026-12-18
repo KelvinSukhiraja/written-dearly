@@ -176,7 +176,7 @@ export function InvitationEditor({
     { id: DRESS, label: "Dress code", group: "For your guests", done: theme.dress_code.enabled && !!theme.dress_code.title },
     { id: GIFTS, label: "Gifts", group: "For your guests", done: theme.gift.enabled && giftReady, unavailable: missing("gifts") },
     { id: INFORMATION, label: "Guest information", group: "For your guests", done: theme.details.length > 0 },
-    { id: PUBLISH, label: "Publish & RSVP", group: "Finish", done: draft.published },
+    { id: PUBLISH, label: "Replies & arrival", group: "Finish", done: theme.checkin !== "" },
   ];
   const groups = [...new Set(sections.map((s) => s.group))];
   const at = Math.max(0, sections.findIndex((s) => s.id === tab));
@@ -210,7 +210,6 @@ export function InvitationEditor({
         <input key={key} type="hidden" name={key} value={String(draft[key] ?? "")} />
       ))}
       <input type="hidden" name="theme" value={JSON.stringify(theme)} />
-      {draft.published && <input type="hidden" name="published" value="on" />}
 
       <nav className="editor-nav" aria-label="Invitation sections">
         {groups.map((group) => (
@@ -635,10 +634,6 @@ export function InvitationEditor({
               theme={theme}
               setting={setting}
               published={draft.published}
-              onPublished={(v) => update("published", v)}
-              hasNames={!!(bride && groom)}
-              hasDate={!!draft.wedding_date}
-              onFix={() => go(COVER)}
             />
           )}
 
@@ -676,8 +671,8 @@ export function InvitationEditor({
             <strong>{status}</strong>
             <span>
               {draft.published
-                ? "Saving updates what guests see."
-                : "Only you can see this draft."}
+                ? "Your invitation is live. Saving updates what guests see."
+                : "Private until you send your first invitation."}
             </span>
           </p>
           <div>
@@ -692,9 +687,7 @@ export function InvitationEditor({
             <button className="btn btn-primary" disabled={pending || busy > 0}>
               {pending
                 ? "Saving…"
-                : draft.published
-                  ? "Save & publish"
-                  : "Save draft"}
+                : "Save"}
             </button>
           </div>
         </div>

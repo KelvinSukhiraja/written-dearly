@@ -5,7 +5,7 @@ import type { InvitationTheme } from "@/lib/invitations/theme";
 import { youtubeVideoId } from "@/lib/invitations/youtube";
 import { CoastalPaletteEditor } from "../coastal-settings";
 import { CheckinOptions } from "../checkin-choice";
-import { Field, Group, Icon, Toggle, Unavailable } from "./controls";
+import { Field, Group, Toggle, Unavailable } from "./controls";
 
 type Props = {
   theme: InvitationTheme;
@@ -175,53 +175,34 @@ export function PublishSection({
   theme,
   setting,
   published,
-  onPublished,
-  hasNames,
-  hasDate,
-  onFix,
 }: Props & {
   published: boolean;
-  onPublished: (value: boolean) => void;
-  hasNames: boolean;
-  hasDate: boolean;
-  onFix: () => void;
 }) {
   return (
     <>
       <header>
-        <h2>Publish & RSVP</h2>
-        <p>Check the preview, then open your invitation to guests.</p>
+        <h2>Replies & arrival</h2>
+        <p>How guests reply, and whether they check in at the door.</p>
       </header>
-      <ul className="publish-check" aria-label="Needed to publish">
-        {(
-          [
-            ["Both names", hasNames],
-            ["Wedding date", hasDate],
-            ["How guests arrive", theme.checkin !== ""],
-          ] as const
-        ).map(([label, done]) => (
-          <li key={label}>
-            {done ? <Icon name="check" /> : <span aria-hidden="true" />}
-            {label}
-            {!done && label !== "How guests arrive" && (
-              <button type="button" className="edit-link" onClick={onFix}>
-                Add under Cover
-              </button>
-            )}
-            {!done && label === "How guests arrive" && (
-              <a className="edit-link" href="#guest-arrival">
-                Choose below
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+      <p className="edit-live" data-live={published || undefined} role="status">
+        <strong>{published ? "Live" : "Private"}</strong>
+        {published ? (
+          <>
+            Guests can open it with their personal links. To hide it again,
+            use <a href="/dashboard/settings#visibility">Settings</a>.
+          </>
+        ) : (
+          <>
+            Only you can see it. It goes live when you send your first
+            invitation from <a href="/dashboard/guests">Guests</a>.
+          </>
+        )}
+      </p>
       <section className="edit-group" id="guest-arrival" aria-labelledby="guest-arrival-title">
         <h3 id="guest-arrival-title">How will guests arrive?</h3>
         <p className="edit-hint">
-          Choose before you publish. With QR check-in, the pass appears on the
-          invitation and in emails once a guest accepts. You can change this
-          later.
+          With QR check-in, the pass appears on the invitation and in emails
+          once a guest accepts. You can change this later.
         </p>
         <CheckinOptions
           value={theme.checkin}
@@ -229,17 +210,6 @@ export function PublishSection({
           labelledBy="guest-arrival-title"
         />
       </section>
-      <Toggle
-        label="Make invitation available to guests"
-        hint={
-          !published && theme.checkin === ""
-            ? "Choose how guests will arrive above, then you can publish."
-            : "Takes effect when you save. Guests need their personal link, from the Guests page, to reply."
-        }
-        checked={published}
-        disabled={!published && theme.checkin === ""}
-        onChange={onPublished}
-      />
       <Group title="Replies">
         <Field
           label="Reply by"

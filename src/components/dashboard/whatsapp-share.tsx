@@ -6,6 +6,7 @@ import { PRIVATE_NOTE } from "@/lib/email/template";
 import { PrivacySetting } from "./privacy-setting";
 import type { Guest } from "@/lib/supabase/types";
 import { Dialog } from "@/components/ui/dialog";
+import { GoLive, type LiveReadiness } from "./go-live";
 import { ReceptionPass } from "@/components/templates/reception-pass";
 import st from "./invite-steps.module.css";
 import {
@@ -13,6 +14,7 @@ import {
   invitationMessage,
   passMessage,
   publicShareOrigin,
+  shareOrigin,
   whatsappUrl,
 } from "@/lib/guests/whatsapp";
 
@@ -25,6 +27,9 @@ export function WhatsAppShare({
   onClose,
   onEdit,
   onUpdated,
+  ready = { names: true, date: true, checkin: "qr" },
+  previewOnly = false,
+  embedded = false,
 }: {
   guest: Guest;
   slug: string;
@@ -34,8 +39,20 @@ export function WhatsAppShare({
   onClose: () => void;
   onEdit?: () => void;
   onUpdated?: (guest: Guest) => void;
+  /** What going live still needs, for the first send. */
+  ready?: LiveReadiness;
+  /** Design review: nothing is saved. */
+  previewOnly?: boolean;
+  /** Inside the guest panel, which supplies the title and close button. */
+  embedded?: boolean;
 }) {
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  // The first send makes the invitation live; afterwards this is simply true.
+  const [wentLive, setWentLive] = useState(false);
+  const live = published || wentLive;
+  const here = typeof window === "undefined" ? "" : window.location.origin;
+  // Testing on a computer: links still point at the live site, which guests can open.
+  const origin = here ? shareOrigin(here) : "";
+  const testing = !!here && !publicShareOrigin(here);
   const [mode, setMode] = useState<"invitation" | "pass">("invitation");
   const [feedback, setFeedback] = useState("");
   const [pending, start] = useTransition();
@@ -54,14 +71,11 @@ export function WhatsAppShare({
   const [edited, setEdited] = useState<string | null>(null);
   const message = edited ?? text;
   const href = whatsappUrl(guest.phone ?? "", message);
-  const publicOrigin = !!origin && publicShareOrigin(origin);
-  const issue = !published
-    ? "Publish your invitation before sharing it."
+  const issue = !live
+    ? "Your invitation goes live with your first send."
     : !guest.public_token
       ? "A personal link is not available for this guest yet."
-      : !publicOrigin
-        ? "This is a local preview. Share invitations from your published HTTPS website so guests can open them."
-        : !href
+      : !href
           ? "Add a WhatsApp number with its country code in guest details, for example +62 812 3456 7890."
           : "";
   function setSent(sent: boolean) {
@@ -87,10 +101,10 @@ export function WhatsAppShare({
       setFeedback("Could not copy. Select and copy the message below.");
     }
   }
-  return (
-    <Dialog title={`Send invitation · ${guest.name}`} onClose={() => { if (!pending) onClose(); }}>
+  const body = (
       <div className="space-y-5">
-        {qrCheckin && <div className="tab-bar" aria-label="Message type">
+        {qrCheckin && <p className={st.which} id="which-message">Which message</p>}
+        {qrCheckin && <div className="tab-bar" aria-labelledby="which-message">
           <button
             type="button"
             aria-pressed={mode === "invitation"}
@@ -174,14 +188,24 @@ export function WhatsAppShare({
         </section>
         <section className={st.step}>
           <h3 className={st.title}><span className={st.num}>3</span>Send it</h3>
+        {!live ? (
+          <GoLive
+            ready={ready}
+            previewOnly={previewOnly}
+            onLive={() => {
+              setWentLive(true);
+              setFeedback("Your invitation is live. Open WhatsApp to send it.");
+            }}
+          />
+        ) : (
+          <>
         {issue && (
           <p className="notice" role="status">
             {issue}
           </p>
         )}
-        {issue && <div className="flex gap-3">
-          {!published && <a className="btn btn-secondary" href="/dashboard/invitation">Review & publish invitation</a>}
-          {!href && onEdit && <button type="button" className="btn btn-secondary" onClick={onEdit}>Fix WhatsApp number</button>}
+        {issue && !href && onEdit && <div className="flex gap-3">
+          <button type="button" className="btn btn-secondary" onClick={onEdit}>Fix WhatsApp number</button>
         </div>}
         {mode === "pass" && (
           <div className="border-t border-border pt-5">
@@ -229,10 +253,13 @@ export function WhatsAppShare({
         </div>
         <p className={st.hint}>
           WhatsApp opens with the message ready; you press send there.
+          {testing && !previewOnly ? <> Testing on this computer: the link points to {origin.replace(/^https:\/\//, "")}.</> : null}
           {guest.email ? <> Prefer email? Use the <a className="underline" href="/dashboard/emails">Email tab</a>.</> : null}
         </p>
+          </>
+        )}
         </section>
-        {mode === "invitation" && onUpdated && (
+        {mode === "invitation" && onUpdated && live && (
           <div className={st.done}>
             <p className="text-sm">
               {guest.invitation_sent_at
@@ -255,6 +282,12 @@ export function WhatsAppShare({
           </p>
         )}
       </div>
+  );
+  return embedded ? (
+    body
+  ) : (
+    <Dialog title={`Send invitation · ${guest.name}`} onClose={() => { if (!pending) onClose(); }}>
+      {body}
     </Dialog>
   );
 }

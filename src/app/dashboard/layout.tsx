@@ -32,7 +32,8 @@ export default async function DashboardLayout({
         date={invitation.wedding_date}
         checkin={usesQrCheckin(invitation.theme)}
         label={label}
-        count={invitations.length || 1}
+        invitations={invitations.map(({ id, label, published }) => ({ id, label, published }))}
+        currentId={invitation.id}
         build={buildLabel()}
       />
       <InvitationSync id={invitation.id} />

@@ -14,13 +14,13 @@ import { DashboardHome } from "@/components/dashboard/home";
 import { DesignPicker } from "@/components/dashboard/design-picker";
 import "@/components/dashboard/workspace.css";
 import WorkspaceLoading from "@/app/dashboard/loading";
-import { InvitationList, NewInvitationForm } from "@/components/dashboard/invitation-list";
-import type { InvitationSummary } from "@/lib/dashboard/session";
+import { InvitationsView } from "@/components/dashboard/invitation-list";
+import type { InvitationCard } from "@/lib/dashboard/session";
 
 // Fictional invitations for the same sample couple.
-const sampleInvitations: InvitationSummary[] = [
-  { id: "00000000-0000-4000-8000-000000000001", slug: "amelia-james", bride_name: "Amelia", groom_name: "James", wedding_date: "2027-02-07", published: true, created_at: "2026-09-01T00:00:00Z", label: "Semarang wedding", guests: 42 },
-  { id: "00000000-0000-4000-8000-000000000002", slug: "amelia-james-jakarta", bride_name: "Amelia", groom_name: "James", wedding_date: "2027-03-13", published: false, created_at: "2026-12-16T00:00:00Z", label: "Jakarta reception", guests: 0 },
+const sampleInvitations: InvitationCard[] = [
+  { id: "00000000-0000-4000-8000-000000000001", slug: "amelia-james", bride_name: "Amelia", groom_name: "James", wedding_date: "2027-02-07", published: true, created_at: "2026-09-01T00:00:00Z", label: "Semarang wedding", guests: 42, sent: 30, replied: 18, cover: "/invitation-art/coastal/23-481-imgDsc085351.png", design: "coastal" },
+  { id: "00000000-0000-4000-8000-000000000002", slug: "amelia-james-jakarta", bride_name: "Amelia", groom_name: "James", wedding_date: "2027-03-13", published: false, created_at: "2026-12-16T00:00:00Z", label: "Jakarta reception", guests: 0, sent: 0, replied: 0, cover: null, design: "classic" },
 ];
 export const dynamic = "force-dynamic";
 export default async function Review({
@@ -62,7 +62,12 @@ export default async function Review({
         names={view === "long" ? ["Maximiliana", "Christopher"] : ["Amelia", "James"]}
         date={sampleInvitation.wedding_date}
         label={view?.startsWith("invitations") || view === "guests-copy" ? "Semarang wedding" : undefined}
-        count={view?.startsWith("invitations") || view === "guests-copy" ? 2 : 1}
+        invitations={
+          view?.startsWith("invitations") && view !== "invitations-one"
+            ? sampleInvitations.map(({ id, label, published }) => ({ id, label, published }))
+            : [{ id: sampleInvitations[0].id, label: sampleInvitations[0].label, published: true }]
+        }
+        currentId={sampleInvitations[0].id}
         build="Build 554b6ce"
       />
       <main id="workspace-content" tabIndex={-1} className="workspace-main">
@@ -87,11 +92,10 @@ export default async function Review({
           {view === "loading" ? <WorkspaceLoading /> : view?.startsWith("invitations") ? (
             <div className="space-y-8">
               <h1 className="studio-heading">Your invitations</h1>
-              <InvitationList
+              <InvitationsView
                 invitations={view === "invitations-one" ? sampleInvitations.slice(0, 1) : sampleInvitations}
                 currentId={sampleInvitations[0].id}
               />
-              <NewInvitationForm currentLabel="Semarang wedding" />
             </div>
           ) : view === "home" ? (
             <DashboardHome
@@ -132,10 +136,11 @@ export default async function Review({
                 opened_at: i === 0 ? "2026-12-10T12:30:00Z" : null,
               })) : sampleGuests}
               slug={sampleInvitation.slug}
-              published
+              published={view !== "guests-draft"}
+              liveReady={{ names: true, date: true, checkin: view === "guests-draft" ? "" : "qr" }}
               coupleName="Amelia & James"
               events={parseInvitationTheme(sampleInvitation.theme).events}
-              previewOnly={view === "guests-copy" || view === "guests-sending"}
+              previewOnly={view === "guests-copy" || view === "guests-sending" || view === "guests-draft"}
               otherInvitations={view === "guests-copy" ? [{ id: sampleInvitations[1].id, label: "Jakarta reception", guests: 0 }, { id: "00000000-0000-4000-8000-000000000003", label: "Bali dinner", guests: 18 }] : []}
             />
           ) : view === "reception" ? (

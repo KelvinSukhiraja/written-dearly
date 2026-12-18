@@ -25,7 +25,7 @@ export default async function InvitationPage({
     <div className="space-y-6">
       <PageHeader
         title="Invitation"
-        description="Choose a design, add your wedding details, then preview and publish."
+        description="Choose a design and add your wedding details. Only you can see it until you send your first invitation."
       />
       <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>

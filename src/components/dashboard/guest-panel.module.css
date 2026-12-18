@@ -1,0 +1,36 @@
+.body { display: grid; gap: 22px; align-content: start; }
+.summary { display: grid; gap: 10px; }
+.meta { margin: 0; color: var(--wd-mauve-deep, #6b4f4c); font-size: 15px; line-height: 1.5; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f1ede5;
+}
+.tab {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--wd-mauve-deep, #6b4f4c);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 1px 3px #3a231a1f;
+}
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.content { min-width: 0; }
+
+/* Desktop draws the workspace at 70%; these sizes read at about 15–16px. */
+@media (min-width: 1024px) {
+  .body { gap: 30px; }
+  .meta, .tab { font-size: 22px; }
+  .tab { min-height: 64px; }
+}

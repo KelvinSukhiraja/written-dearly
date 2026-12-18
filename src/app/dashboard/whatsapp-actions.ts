@@ -29,7 +29,7 @@ export async function prepareWhatsAppApi(guestId: string) {
     if (result.error) issue = "Delivery tracking is not ready. Complete the approved database setup before sending.";
     else delivery = result.data as Delivery | null;
   }
-  if (!invitation.published) issue = "Publish the invitation before sending.";
+  if (!invitation.published) issue = "Your invitation is still private. Make it live from the Guests page first.";
   if (!whatsappPhone(guest.phone) || !guest.public_token) issue = "Save a valid international phone number and personal link first.";
   if (!couple(invitation)) issue = "Save the couple names before sending.";
   const parameters = config ? templateParameters(guest, couple(invitation), invitation.slug, config.origin) : [];

@@ -201,3 +201,21 @@ The buttons are a hairline pill with small spaced capitals and the arrow in its 
 - **Story section without flowers.** The leaf/flower graphic behind the story and milestones (and its scroll animation) is removed.
 - **Bigger photos accepted.** Photo uploads now accept originals up to 25 MB (was 6 MB); they are still shrunk in the browser to 2,200px WebP before upload. A worst-case 48 MP, 46 MB test image came out at 1.6 MB, well under the storage bucket's 6 MB limit, which is unchanged. Music stays at 6 MB.
 - **Opening card photo can be framed.** Under "Opening card photo" in the Cover step, a square preview at the card's size lets the couple drag the photo, zoom (100–300%) and reset, saved as `opening_x`, `opening_y`, `opening_zoom` in the theme (no database change). A new photo starts centred. The framing applies only to the card's own photo; when it falls back to the cover photo, that is shown centred. Review with `/dev/coastal-options?opening=1`.
+
+## No publish step: the first send makes it live — 18 December 2026
+
+A couple was confused: her invitation wasn't published, the Send buttons were there but led nowhere, and publishing was a switch at the end of the editor that only took effect after "Save draft". The usual guidance for this (don't offer actions that can't work; let people fix a blocker where they meet it; confirm consequential actions once; one obvious next step per row) led to removing publishing as a separate idea.
+
+- **Private until the first send.** New invitations are private. The first time the couple taps Send invite or Send all, a "Your first send makes your invitation live" panel shows a short checklist (names, date, how guests arrive), asks the arrival question inline if needed, and offers Go live and Preview first. After Go live, Open WhatsApp appears in the same window. (Going live is its own tap because phones block WhatsApp opening after a server call.) `goLive()` in `src/app/dashboard/live-actions.ts` checks the same rules as before.
+- **Saving no longer changes live status.** The editor's publish switch is gone; its last section is now "Replies & arrival" with a Live/Private status, and the save bar says Save with "Private until you send your first invitation" or "Your invitation is live".
+- **Take offline** lives in Settings ("Who can see your invitation"), with a one-step confirm; "Make it live now" brings it back.
+- **Guest rows:** unsent guests get a solid "Send invite" button with a chat icon; sent guests a quieter "Send again"; "Edit" is now "Details". The draft banner on the Guests page is replaced by a quiet note in the Send step with a Preview link.
+- Home, the invitations list, the Classic preview banner, email and landing copy now say Live/Private and "your first send" instead of publish.
+- No database change: the existing `published` column is what goes live.
+- Review: `/dev/review?view=guests-draft` (sample data, nothing saved).
+
+## Invitations page fixes and local testing — 18 December 2026
+
+- **Open shows progress.** "Opening…" with a spinner appears as soon as Open is tapped (the dashboard reloads for the other invitation), and the other cards' buttons wait.
+- **Delete.** Each invitation card has Delete, which explains what is removed (design, photos, music, guests, replies, wishes; live links stop working) and needs "delete" typed when there are guests or a live link. Deleting the only invitation starts a blank one. Uploads under `<user>/<invitation>/` are removed too. The live database already allows owners to delete invitations (`invitations_delete_own`), and guests and wishes are removed with them; no schema change.
+- **Testing on a computer no longer blocks sending.** Guest links made on localhost point at https://www.writtendearly.com (override with `NEXT_PUBLIC_SITE_URL`), which uses the same database, so they open on a guest's phone; the send window notes this while testing.

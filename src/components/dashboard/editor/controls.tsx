@@ -59,7 +59,7 @@ export function Field({
   rows?: number;
   type?: string;
   hint?: string;
-  /** Needed before the invitation can be published. */
+  /** Needed before the invitation can go live (its first send). */
   required?: boolean;
   placeholder?: string;
   maxLength?: number;
@@ -81,7 +81,7 @@ export function Field({
     <div className={`edit-field ${wide ? "edit-wide" : ""}`} data-unavailable={unavailableIn ? "" : undefined}>
       <label htmlFor={id}>
         {label}
-        {required && <span className="edit-required">Needed to publish</span>}
+        {required && <span className="edit-required">Needed before sending</span>}
       </label>
       {area ? (
         <textarea {...common} rows={rows} onChange={(e) => onChange(e.target.value)} />

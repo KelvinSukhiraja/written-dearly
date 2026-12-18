@@ -582,3 +582,63 @@
 .workspace .guest-event span { display: grid; gap: 2px; min-width: 0; }
 .workspace .guest-event strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .workspace .guest-event small { color: var(--muted, #6b6258); font-size: 12.5px; }
+
+/* Guest rows: "Send invite" is the strong next step until the invitation is sent. */
+.workspace .guest-actions .btn-primary.guest-send { background: var(--accent); border-color: var(--accent); color: #fbf6ee; gap: 6px; }
+.workspace .guest-actions .btn-primary.guest-send:hover:not(:disabled) { background: var(--wd-oxblood-lift); }
+.guest-send-icon { width: 15px; height: 15px; flex: none; }
+
+/* Guest panel: a full-height sheet from the right on desktop, full screen on
+   phones. Roomier than the centred pop-ups, which shrank with the 70% workspace. */
+.workspace .modal.guest-sheet {
+  margin: 0 0 0 auto;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.workspace .modal.guest-sheet[open] { display: flex; flex-direction: column; animation: wd-sheet-in .22s ease-out; }
+.workspace .guest-sheet .modal-heading {
+  flex: none;
+  margin: 0;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+.workspace .guest-sheet .modal-heading h2 { color: var(--accent); overflow-wrap: anywhere; }
+.workspace .guest-sheet .modal-heading + * {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+}
+@keyframes wd-sheet-in { from { transform: translateY(24px); opacity: 0; } }
+@media (min-width: 1024px) {
+  /* The workspace is zoomed to 0.7, so these are divided by it. */
+  .workspace .modal.guest-sheet {
+    width: min(980px, calc(100vw / .7));
+    height: calc(100dvh / .7);
+    max-height: calc(100dvh / .7);
+    box-shadow: -24px 0 60px #2b1d1c33;
+  }
+  .workspace .guest-sheet .modal-heading { padding: 34px 44px 26px; }
+  .workspace .guest-sheet .modal-heading h2 { font-size: 46px; }
+  .workspace .guest-sheet .modal-heading + * { padding: 34px 44px 60px; }
+  .workspace .guest-sheet :is(.text-sm, .field, .notice, label, p) { font-size: 21px; }
+  .workspace .guest-sheet .input { font-size: 23px; min-height: 66px; }
+  .workspace .guest-sheet textarea.input { min-height: 0; line-height: 1.5; }
+  .workspace .guest-sheet .btn { font-size: 22px; min-height: 64px; }
+  @keyframes wd-sheet-in { from { transform: translateX(60px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace .modal.guest-sheet[open] { animation: none; }
+}
+@media (min-width: 1024px) {
+  .workspace .guest-sheet :is(.text-xs, small, summary, .guest-status-badge, .guest-subline) { font-size: 18px; }
+  .workspace .guest-sheet :is(.tab-bar button) { font-size: 20px; min-height: 56px; }
+  .workspace .guest-sheet input[type="checkbox"], .workspace .guest-sheet input[type="radio"] { width: 22px; height: 22px; }
+}

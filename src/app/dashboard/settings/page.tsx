@@ -5,6 +5,7 @@ import { buildLabel } from "@/lib/build-info";
 import { SettingsForm } from "@/components/dashboard/settings-form";
 import { requireInvitation } from "@/lib/dashboard/session";
 import { CheckinChoice } from "@/components/dashboard/checkin-choice";
+import { InvitationVisibility } from "@/components/dashboard/invitation-visibility";
 import { parseInvitationTheme } from "@/lib/invitations/theme";
 
 export default async function SettingsPage() {
@@ -27,6 +28,7 @@ export default async function SettingsPage() {
         invitation={invitation}
         publicUrl={publicUrl}
       />
+      <InvitationVisibility live={invitation.published} />
       <CheckinChoice
         current={
           // Invitations published before this choice existed already use QR.

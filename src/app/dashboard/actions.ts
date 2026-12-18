@@ -207,26 +207,17 @@ export async function updateInvitation(
           "Per-event RSVP needs its database update before it can be enabled.",
       };
   }
-  // Asked once, when first publishing. Invitations already live keep working.
+  // A live invitation needs its names and date; going live is checked in goLive.
   if (
-    formData.get("published") === "on" &&
-    !invitation.published &&
-    !theme.checkin
-  )
-    return {
-      ok: false,
-      error:
-        "Choose how guests will arrive (with or without QR check-in) before publishing.",
-    };
-  if (
-    formData.get("published") === "on" &&
+    invitation.published &&
     (!asString(formData.get("bride_name")) ||
       !asString(formData.get("groom_name")) ||
       !weddingDate)
   )
     return {
       ok: false,
-      error: "Add both names and the wedding date before publishing.",
+      error:
+        "Your invitation is live, so it needs both names and the wedding date.",
     };
 
   const { error } = await supabase
@@ -240,7 +231,6 @@ export async function updateInvitation(
       story: asString(formData.get("story")) || null,
       cover_photo_url: safeUrl(asString(formData.get("cover_photo_url"))),
       theme,
-      published: formData.get("published") === "on",
     })
     .eq("id", invitation.id);
 

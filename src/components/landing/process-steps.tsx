@@ -69,8 +69,8 @@ const steps: { title: string; text: string; icon: ReactNode }[] = [
     ),
   },
   {
-    title: "Publish & share",
-    text: "Make your invitation live and share it with your guests.",
+    title: "Send & share",
+    text: "Send each guest their own link on WhatsApp. It goes live with your first send.",
     icon: (
       <>
         <path {...line} d="M22 25H14a4 4 0 0 0-4 4v24a4 4 0 0 0 4 4h36a4 4 0 0 0 4-4V29a4 4 0 0 0-4-4h-8" />

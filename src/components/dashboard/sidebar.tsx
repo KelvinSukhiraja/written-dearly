@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/dashboard/actions";
+import { switchInvitation } from "@/app/dashboard/invitations-actions";
 import { BrandLogo } from "@/components/brand";
 import { editorialItalic, editorialSerif } from "@/lib/fonts";
 import s from "./sidebar.module.css";
@@ -80,13 +83,98 @@ function Couple({ names, date }: { names: string[]; date?: string | null }) {
   );
 }
 
-/** Which of the couple's invitations is open, with a way to the others. */
-function Current({ label, count, compact = false, className }: { label: string; count: number; compact?: boolean; className?: string }) {
+export type SwitcherInvitation = { id: string; label: string; published: boolean };
+
+function SwitchItem({ invitation }: { invitation: SwitcherInvitation }) {
+  const { pending } = useFormStatus();
   return (
-    <Link href="/dashboard/invitations" className={`${s.current} ${className ?? ""}`}>
-      <span>{label}</span>
-      <small>{compact ? (count > 1 ? "Switch" : "All") : count > 1 ? `Switch · ${count} invitations` : "Your invitations"}</small>
-    </Link>
+    <button role="menuitem" className={s.switchItem} disabled={pending}>
+      <span className={s.switchDot} data-live={invitation.published || undefined} aria-hidden="true" />
+      <span className={s.switchLabel}>{invitation.label}</span>
+      <small>{pending ? "Opening…" : invitation.published ? "Live" : "Private"}</small>
+    </button>
+  );
+}
+
+/**
+ * The open invitation, as a control that always looks like one: its name with
+ * a ▾, opening a menu of the couple's invitations, New and Manage.
+ */
+function Switcher({
+  invitations,
+  currentId,
+  compact = false,
+  className,
+}: {
+  invitations: SwitcherInvitation[];
+  currentId: string;
+  compact?: boolean;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+  const current = invitations.find((i) => i.id === currentId) ?? invitations[0];
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- close when the page changes
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== "Escape") return;
+      if (e instanceof MouseEvent && ref.current?.contains(e.target as Node)) return;
+      setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className={`${s.switcher} ${compact ? s.switcherCompact : ""} ${className ?? ""}`}>
+      <button
+        type="button"
+        className={s.switchButton}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className={s.switchText}>
+          {!compact && <small>Invitation</small>}
+          <span>{current?.label ?? "Wedding invitation"}</span>
+        </span>
+        <svg className={s.chevron} viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5.5 8 10 12.5 14.5 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <div className={s.switchMenu} role="menu" aria-label="Your invitations">
+          <p className={s.switchHeading}>Your invitations</p>
+          {invitations.map((invitation) =>
+            invitation.id === current?.id ? (
+              <div key={invitation.id} className={`${s.switchItem} ${s.switchCurrent}`} aria-current="true">
+                <span className={s.switchDot} data-live={invitation.published || undefined} aria-hidden="true" />
+                <span className={s.switchLabel}>{invitation.label}</span>
+                <small>Open ✓</small>
+              </div>
+            ) : (
+              <form key={invitation.id} action={switchInvitation}>
+                <input type="hidden" name="id" value={invitation.id} />
+                <SwitchItem invitation={invitation} />
+              </form>
+            ),
+          )}
+          <hr />
+          <Link role="menuitem" className={s.switchLink} href="/dashboard/invitations?new=1">
+            + New invitation
+          </Link>
+          <Link role="menuitem" className={s.switchLink} href="/dashboard/invitations">
+            Manage invitations
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -95,18 +183,22 @@ export function Sidebar({
   date,
   checkin = true,
   label = "Wedding invitation",
-  count = 1,
+  invitations,
+  currentId = "",
   build,
 }: {
   names: string[];
   date?: string | null;
   checkin?: boolean;
   label?: string;
-  count?: number;
+  /** The couple's invitations, for the switcher. */
+  invitations?: SwitcherInvitation[];
+  currentId?: string;
   /** Which deployment this is, in small faded type under Sign out. */
   build?: string;
 }) {
   const fonts = `${editorialSerif.variable} ${editorialItalic.variable}`;
+  const list = invitations?.length ? invitations : [{ id: currentId, label, published: false }];
   return (
     <>
       <a href="#workspace-content" className={s.skip}>Skip to content</a>
@@ -114,14 +206,14 @@ export function Sidebar({
         <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
         <div className={s.topText}>
           <p>{names.join(" & ")}</p>
-          <Current label={label} count={count} compact className={s.topCurrent} />
+          <Switcher invitations={list} currentId={currentId} compact />
         </div>
       </header>
       <Navigation className={s.tabbar} checkin={checkin} />
       <aside className={`${fonts} ${s.sidebar}`}>
         <Link href="/dashboard" className={s.brand} aria-label="Written Dearly home"><BrandLogo /></Link>
         <Couple names={names} date={date} />
-        <Current label={label} count={count} />
+        <Switcher invitations={list} currentId={currentId} />
         <Navigation className={s.list} checkin={checkin} />
         <SignOut className={s.foot} />
         {build && <BuildLabel build={build} />}

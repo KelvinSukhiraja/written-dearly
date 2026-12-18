@@ -215,3 +215,8 @@
 /* "Send all" sits with the link to the unsent list. */
 .stepActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
 .stepActions .stepLink { margin-top: 0; }
+
+/* Before the first send: a quiet note in the Send step, not a warning banner. */
+.stepNote { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.stepNote a { text-decoration: underline; }
+@media (min-width: 1024px) { .stepNote { font-size: 15px; } }

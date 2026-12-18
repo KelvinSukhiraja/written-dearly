@@ -77,3 +77,37 @@
 }
 @media (forced-colors: active) { .list a[aria-current], .tabbar a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; } }
 @media (prefers-reduced-motion: reduce) { .list a, .list svg, .signOut svg { transition: none; } }
+
+/* Invitation switcher: the open invitation as a control (name + ▾), opening a
+   menu of the couple's invitations with New and Manage. */
+.switcher { position: relative; margin: -8px 0 22px; }
+.switchButton { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px 10px 14px; border: 1px solid #efe8d64d; border-radius: 14px; background: #ffffff0f; color: var(--ink); text-align: left; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.switchButton:hover, .switchButton[aria-expanded="true"] { background: #ffffff1f; border-color: #efe8d680; }
+.switchButton:focus-visible { outline: 2px solid var(--wd-olive-cloth); outline-offset: 2px; }
+.switchText { display: grid; flex: 1; min-width: 0; gap: 1px; }
+.switchText small { color: var(--soft); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; }
+.switchText span { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.chevron { flex: none; width: 18px; height: 18px; transition: transform .2s; }
+.switchButton[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+.switchMenu { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 40; display: grid; gap: 2px; padding: 8px; border-radius: 14px; background: #fffdf9; color: #2b211b; box-shadow: 0 18px 40px #1a120d55; }
+.switchHeading { margin: 4px 10px 6px; color: #7a6a62; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.switchMenu form { display: contents; }
+.switchItem { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+button.switchItem:hover, button.switchItem:focus-visible { background: #f4efe8; outline: none; }
+.switchItem small { color: #7a6a62; font-size: 12px; }
+.switchCurrent { background: #f4efe8; cursor: default; font-weight: 600; }
+.switchCurrent small { color: var(--wd-oxblood); font-weight: 600; }
+.switchLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switchDot { width: 8px; height: 8px; border-radius: 50%; background: #b9ada3; }
+.switchDot[data-live] { background: #6b8a2c; }
+.switchMenu hr { margin: 6px 4px; border: 0; border-top: 1px solid #eadfd6; }
+.switchLink { padding: 10px; border-radius: 10px; color: var(--wd-oxblood); font-size: 14.5px; font-weight: 600; }
+.switchLink:hover, .switchLink:focus-visible { background: #f4efe8; outline: none; }
+
+/* Phones: a compact pill in the top bar; the menu drops below the bar. */
+.switcherCompact { margin: 0; max-width: 100%; position: static; }
+.switcherCompact .switchButton { gap: 4px; padding: 3px 8px 3px 10px; border-radius: 999px; }
+.switcherCompact .switchText span { font-size: 12.5px; font-weight: 500; }
+.switcherCompact .chevron { width: 14px; height: 14px; }
+.switcherCompact .switchMenu { position: fixed; left: 12px; right: 12px; top: 64px; max-height: calc(100dvh - 160px); overflow-y: auto; }

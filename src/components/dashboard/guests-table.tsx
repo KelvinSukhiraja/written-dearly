@@ -1,5 +1,6 @@
 "use client";
-import { ArrowIcon } from "@/components/arrow-icon";
+import type { LiveReadiness } from "./go-live";
+import { GuestPanel, type GuestPanelTab } from "./guest-panel";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -28,6 +29,15 @@ import {
   permittedEvents,
 } from "@/lib/invitations/event-rsvp";
 
+/** A small speech bubble for the send button. */
+function ChatIcon() {
+  return (
+    <svg className="guest-send-icon" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M10 2.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-1.9-.1-2.8-.4L3 17.5l1.2-3.3C2.8 13 2 11.3 2 9.3 2 5.5 5.6 2.5 10 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function GuestsTable({
   guests,
   slug = "",
@@ -37,6 +47,7 @@ export function GuestsTable({
   setupIssue = "",
   eventRsvp = false,
   previewOnly = false,
+  liveReady,
   qrCheckin = true,
   otherInvitations = [],
 }: {
@@ -48,6 +59,8 @@ export function GuestsTable({
   setupIssue?: string;
   eventRsvp?: boolean;
   previewOnly?: boolean;
+  /** What the first send (going live) still needs. */
+  liveReady?: LiveReadiness;
   qrCheckin?: boolean;
   /** The couple's other invitations, to copy guests from. */
   otherInvitations?: CopySource[];
@@ -226,24 +239,26 @@ export function GuestsTable({
   );
   const actions = (g: Guest) => (
     <div className={`guest-actions ${s.actions}`}>
+      {/* The next step is the strong button: sending, until it's done. */}
       <button
-        className="btn btn-primary"
+        className={g.invitation_sent_at ? "btn btn-secondary" : "btn btn-primary guest-send"}
         disabled={!!setupIssue}
         onClick={() => {
           setError("");
           setSharing(g);
         }}
-        aria-label={`${g.invitation_sent_at ? "Send again to" : "Send invitation to"} ${g.name}`}
+        aria-label={`${g.invitation_sent_at ? "Send again to" : "Send invitation to"} ${g.name} on WhatsApp`}
       >
-        {g.invitation_sent_at ? "Send again" : "Send"}
+        {!g.invitation_sent_at && <ChatIcon />}
+        {g.invitation_sent_at ? "Send again" : "Send invite"}
       </button>
       <button
         className="btn btn-secondary"
         disabled={!!setupIssue}
         onClick={() => openEditor(g)}
-        aria-label={`Edit ${g.name}`}
+        aria-label={`${g.name}: details, number and places`}
       >
-        Edit
+        Details
       </button>
     </div>
   );
@@ -308,6 +323,14 @@ export function GuestsTable({
                 </button>
               </div>
             )}
+            {!published && guests.length > 0 && (
+              <p className={s.stepNote}>
+                Only you can see your invitation until your first send.{" "}
+                <a href={previewOnly ? "/dev/coastal-options" : "/dashboard/preview"} target="_blank" rel="noreferrer">
+                  Preview it
+                </a>
+              </p>
+            )}
           </div>
         </li>
         <li data-done={(guests.length > 0 && totals.pending === 0) || undefined}>
@@ -354,15 +377,6 @@ export function GuestsTable({
         <p className="notice notice-error" role="alert">
           {setupIssue}
         </p>
-      )}
-      {!published && (
-        <div className="notice">
-          Your invitation is a draft. You can prepare your guest list now and
-          send it once it is published.{" "}
-          <a className="underline" href="/dashboard/invitation?section=publish">
-            Review and publish <ArrowIcon />
-          </a>
-        </div>
       )}
       <div className={s.head}>
         <h2 className="text-lg font-semibold">Guest list</h2>
@@ -633,59 +647,100 @@ export function GuestsTable({
         </div>
       </div>
       )}
-      {editing && (
-        <Dialog
-          title={edit ? "Edit guest" : "Add guest"}
-          onClose={() => {
-            if (!pending) setEditing(null);
-          }}
-        >
-          <GuestForm
-            key={edit?.id ?? "new"}
-            guest={edit}
-            events={events}
-            eventRsvp={eventRsvp}
-            pending={pending}
-            error={error}
-            onSave={save}
-            onCancel={() => setEditing(null)}
-          />
-          {edit && (
-            <div className="border-t border-border mt-5 pt-4">
-              <button
-                className="text-sm text-red-700 underline"
-                disabled={pending}
-                onClick={() => {
-                  setEditing(null);
-                  setRemoving(edit);
-                  setError("");
+      {(editing || sharing) && (() => {
+        // One panel for a guest: Send invitation and Details are its tabs.
+        const g = sharing ?? edit;
+        const tab: GuestPanelTab = sharing ? "send" : "details";
+        return (
+          <GuestPanel
+            key={g?.id ?? "new"}
+            title={g ? g.name : "Add a guest"}
+            meta={
+              g
+                ? [details(g), `${g.invited_count} ${g.invited_count === 1 ? "place" : "places"}`, g.phone || "No WhatsApp number yet"].join(" · ")
+                : "One row per guest or family. You can send their invitation straight after saving."
+            }
+            status={
+              g ? (
+                <>
+                  {sentPill(g)}
+                  <span className={`guest-status-badge guest-status-${g.rsvp_status}`}>
+                    {g.rsvp_status === "attending" ? "Attending" : g.rsvp_status === "declined" ? "Can’t attend" : "Awaiting reply"}
+                  </span>
+                </>
+              ) : undefined
+            }
+            tab={g ? tab : undefined}
+            onTab={(next) => {
+              if (!g || next === tab || pending) return;
+              setError("");
+              if (next === "send") {
+                setEditing(null);
+                setSharing(g);
+              } else {
+                setSharing(null);
+                setEditing(g);
+              }
+            }}
+            onClose={() => {
+              if (pending) return;
+              setEditing(null);
+              setSharing(null);
+            }}
+          >
+            {sharing ? (
+              <WhatsAppShare
+                key={sharing.id}
+                guest={sharing}
+                slug={slug}
+                published={published}
+                ready={liveReady}
+                previewOnly={previewOnly}
+                embedded
+                coupleName={coupleName}
+                qrCheckin={qrCheckin}
+                onClose={() => setSharing(null)}
+                onEdit={() => {
+                  setSharing(null);
+                  openEditor(sharing);
                 }}
-              >
-                Remove guest
-              </button>
-            </div>
-          )}
-        </Dialog>
-      )}
-      {sharing && (
-        <WhatsAppShare
-          key={sharing.id}
-          guest={sharing}
-          slug={slug}
-          published={published}
-          coupleName={coupleName}
-          qrCheckin={qrCheckin}
-          onClose={() => setSharing(null)}
-          onEdit={() => {
-            openEditor(sharing);
-            setSharing(null);
-          }}
-          onUpdated={(g) => {
-            setSharing(g);
-            router.refresh();
-          }}
-        />
-      )}
+                onUpdated={(updated) => {
+                  setSharing(updated);
+                  router.refresh();
+                }}
+              />
+            ) : (
+              <>
+                <GuestForm
+                  key={edit?.id ?? "new"}
+                  guest={edit}
+                  events={events}
+                  eventRsvp={eventRsvp}
+                  pending={pending}
+                  error={error}
+                  onSave={save}
+                  onCancel={() => setEditing(null)}
+                />
+                {edit && (
+                  <div className="border-t border-border mt-8 pt-5">
+                    <button
+                      className="text-sm text-red-700 underline"
+                      disabled={pending}
+                      onClick={() => {
+                        setEditing(null);
+                        setRemoving(edit);
+                        setError("");
+                      }}
+                    >
+                      Remove this guest
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </GuestPanel>
+        );
+      })()}
       {removing && (
         <Dialog
           title="Remove guest?"
@@ -746,6 +801,7 @@ export function GuestsTable({
           onUpdated={() => router.refresh()}
           onClose={() => setSendingAll(false)}
           previewOnly={previewOnly}
+          ready={liveReady}
         />
       )}
       {copying && (

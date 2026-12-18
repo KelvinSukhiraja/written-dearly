@@ -1,31 +1,34 @@
 import { PageHeader } from "@/components/page-header";
-import { listInvitations, requireInvitation } from "@/lib/dashboard/session";
-import { InvitationList, NewInvitationForm } from "@/components/dashboard/invitation-list";
+import { listInvitationCards, requireInvitation } from "@/lib/dashboard/session";
+import { InvitationsView } from "@/components/dashboard/invitation-list";
 
 export default async function InvitationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; deleted?: string; new?: string }>;
 }) {
-  const [{ invitation }, invitations, { error }] = await Promise.all([
+  const [{ invitation }, invitations, { error, deleted, new: creating }] = await Promise.all([
     requireInvitation(),
-    listInvitations(),
+    listInvitationCards(),
     searchParams,
   ]);
-  const current = invitations.find((i) => i.id === invitation.id);
   return (
     <div className="space-y-8">
       <PageHeader
         title="Your invitations"
-        description="One invitation for each celebration, such as the wedding in Semarang and a reception elsewhere. Each has its own events, guests and link."
+        description="Switch between your celebrations, add another, or tidy up ones you no longer need."
       />
       {error === "missing" && (
         <p className="notice notice-error" role="alert">
           That invitation could not be found. Choose one below.
         </p>
       )}
-      <InvitationList invitations={invitations} currentId={invitation.id} />
-      <NewInvitationForm currentLabel={current?.label ?? "this invitation"} />
+      {deleted && (
+        <p className="notice" role="status">
+          The invitation was deleted.
+        </p>
+      )}
+      <InvitationsView invitations={invitations} currentId={invitation.id} startCreating={!!creating} />
     </div>
   );
 }

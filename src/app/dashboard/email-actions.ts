@@ -17,7 +17,8 @@ export async function sendInvitationEmail(guestId: string, test = false) {
   if (!invitation.published && !test)
     return {
       ok: false,
-      error: "Publish your invitation before emailing guests.",
+      error:
+        "Your invitation is still private. Send your first invitation from the Guests page to make it live, then email guests.",
     };
   let origin: URL;
   try {

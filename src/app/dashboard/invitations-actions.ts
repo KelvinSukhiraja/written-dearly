@@ -210,3 +210,55 @@ export async function copyGuestsFrom(sourceId: string): Promise<Result> {
     message: `Copied ${n(copies.length)}.${skipped ? ` ${n(skipped)} already on this list ${skipped === 1 ? "was" : "were"} skipped.` : ""}`,
   };
 }
+
+/**
+ * Deletes one of the couple's invitations with its guests, replies and wishes
+ * (the database removes those with it) and its uploaded photos and music.
+ * One with guests or that is live needs "delete" typed to confirm.
+ */
+export async function deleteInvitation(
+  _prev: Result | null,
+  form: FormData,
+): Promise<Result> {
+  const id = String(form.get("id") ?? "");
+  if (!ID.test(id)) return { ok: false, error: "That invitation could not be found." };
+  const { supabase, user } = await requireCouple();
+  const { data: invitation } = await supabase
+    .from("invitations")
+    .select("id, published, guests(count)")
+    .eq("user_id", user.id)
+    .eq("id", id)
+    .maybeSingle();
+  if (!invitation) return { ok: false, error: "That invitation could not be found." };
+  const guests =
+    (invitation.guests as unknown as { count: number }[] | null)?.[0]?.count ?? 0;
+  const typed = String(form.get("confirm") ?? "").trim().toLowerCase();
+  if ((invitation.published || guests > 0) && typed !== "delete")
+    return { ok: false, error: "Type delete to confirm." };
+
+  const { error } = await supabase
+    .from("invitations")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("id", id);
+  if (error)
+    return { ok: false, error: "The invitation could not be deleted. Please try again." };
+
+  // Its uploads live under <user>/<invitation>/. Best effort: the invitation is already gone.
+  try {
+    const folder = `${user.id}/${id}`;
+    const { data: files } = await supabase.storage
+      .from("invitation-media")
+      .list(folder, { limit: 1000 });
+    if (files?.length)
+      await supabase.storage
+        .from("invitation-media")
+        .remove(files.map((f) => `${folder}/${f.name}`));
+  } catch {}
+
+  const jar = await cookies();
+  if (jar.get(CURRENT_INVITATION_COOKIE)?.value === id)
+    jar.delete(CURRENT_INVITATION_COOKIE);
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/invitations?deleted=1");
+}
