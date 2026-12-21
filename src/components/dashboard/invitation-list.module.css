@@ -44,16 +44,20 @@
 .view .empty h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: .03em; }
 .empty p { margin: 0; max-width: 40rem; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
 
-/* ⋯ menu */
+/* ⋯ menu: matches the shared More menu. */
+.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: grid; gap: 1px; min-width: 190px; padding: 5px; border: 1px solid #e6ded4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px #2b1d1c0f, 0 12px 32px -6px #2b1d1c2e; }
+.menu button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--foreground); text-align: left; font-size: 14px; font-weight: 500; cursor: pointer; }
+.menu button:hover, .menu button:focus-visible { background: #f6f2ec; outline: none; }
+.menuIcon { flex: none; width: 18px; height: 18px; color: #7d6b66; }
+.menuDivider { height: 1px; margin: 4px 6px; border: 0; background: #eee7de; }
+.menu .menuDanger, .menu .menuDanger .menuIcon { color: #a1321f; }
+.menu .menuDanger:hover { background: #fbefec; }
 .more { position: relative; }
-.moreButton { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--foreground, #2b211b); cursor: pointer; }
+/* A quiet icon button: no box until hovered or open. */
+.moreButton { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: #6f5d58; cursor: pointer; transition: background-color .15s; }
 .moreButton svg { width: 20px; height: 20px; fill: currentColor; }
-.moreButton[aria-expanded="true"] { border-color: var(--accent); }
+.moreButton:hover:not(:disabled), .moreButton[aria-expanded="true"] { background: #f2ede6; color: var(--foreground, #2b211b); }
 .moreButton:disabled { opacity: .4; cursor: default; }
-.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: grid; min-width: 170px; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px #2b1d1c26; }
-.menu button { padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 15px; cursor: pointer; }
-.menu button:hover, .menu button:focus-visible { background: #f4efe8; outline: none; }
-.menuDanger { color: #8a2b1d; }
 
 /* Dialogs */
 .dialogForm { display: grid; gap: 16px; font-size: 15px; line-height: 1.5; }
@@ -101,8 +105,9 @@
   .empty { padding: 36px; }
   .moreButton { width: 56px; height: 56px; }
   .moreButton svg { width: 28px; height: 28px; }
-  .menu { min-width: 240px; }
-  .menu button { font-size: 21px; padding: 14px 16px; }
+  .menu { min-width: 270px; padding: 7px; border-radius: 16px; }
+  .menu button { font-size: 20px; padding: 12px 14px; gap: 14px; border-radius: 11px; }
+  .menuIcon { width: 25px; height: 25px; }
   .dialogForm { font-size: 21px; gap: 22px; }
   .start small { font-size: 18px; }
   .start label { padding: 18px 20px; }

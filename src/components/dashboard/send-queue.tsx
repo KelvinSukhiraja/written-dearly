@@ -7,6 +7,7 @@ import { PRIVATE_NOTE } from "@/lib/email/template";
 import {
   invitationLink,
   invitationMessage,
+  reminderMessage,
   shareOrigin,
   whatsappUrl,
 } from "@/lib/guests/whatsapp";
@@ -28,7 +29,16 @@ export function SendQueue({
   onClose,
   previewOnly = false,
   ready = { names: true, date: true, checkin: "qr" },
+  reminder = false,
+  template = "",
+  onEditMessage,
 }: {
+  /** The couple's own words for every guest; empty uses the standard message. */
+  template?: string;
+  /** Opens the message editor for everyone. */
+  onEditMessage?: () => void;
+  /** Remind guests who haven't replied, with a gentler message. */
+  reminder?: boolean;
   /** Guests not yet sent, in list order. */
   guests: Guest[];
   slug: string;
@@ -60,9 +70,9 @@ export function SendQueue({
   const message = useMemo(
     () =>
       guest && origin && guest.public_token
-        ? invitationMessage(guest, coupleName, invitationLink(origin, slug, guest.public_token), PRIVATE_NOTE)
+        ? (reminder ? reminderMessage : invitationMessage)(guest, coupleName, invitationLink(origin, slug, guest.public_token), PRIVATE_NOTE, template)
         : "",
-    [guest, origin, coupleName, slug],
+    [guest, origin, coupleName, slug, reminder, template],
   );
   const href = guest ? whatsappUrl(guest.phone ?? "", message) : null;
 
@@ -91,7 +101,7 @@ export function SendQueue({
   }
 
   return (
-    <Dialog title="Send invitations" onClose={onClose} className={s.dialog}>
+    <Dialog title={reminder ? "Send reminders" : "Send invitations"} onClose={onClose} className={s.dialog}>
       {!live ? (
         <div className={s.body}>
           <GoLive ready={ready} previewOnly={previewOnly} onLive={() => setWentLive(true)} />
@@ -100,10 +110,10 @@ export function SendQueue({
         <div className={s.body} role="status">
           <p className={s.count}>All done</p>
           <h3 className={s.name}>
-            {sent} {sent === 1 ? "invitation" : "invitations"} sent
+            {sent} {reminder ? (sent === 1 ? "reminder" : "reminders") : sent === 1 ? "invitation" : "invitations"} sent
           </h3>
           <p className={s.hint}>
-            {skipped ? `${skipped} skipped. They stay on the "not sent" list. ` : ""}
+            {skipped ? `${skipped} skipped. They stay on the "${reminder ? "Waiting for reply" : "To send"}" list. ` : ""}
             Replies will appear in your guest list as they arrive.
           </p>
           {error && <p className="notice notice-error" role="alert">{error}</p>}
@@ -123,9 +133,16 @@ export function SendQueue({
             {guest.invited_count === 1 ? "place" : "places"}
             {guest.private_link ? " · private link" : ""}
           </p>
-          <button type="button" className={s.toggle} aria-expanded={showMessage} onClick={() => setShowMessage((v) => !v)}>
-            {showMessage ? "Hide message" : "Show message"}
-          </button>
+          <div className={s.links}>
+            <button type="button" className={s.toggle} aria-expanded={showMessage} onClick={() => setShowMessage((v) => !v)}>
+              {showMessage ? "Hide message" : "Show message"}
+            </button>
+            {onEditMessage && (
+              <button type="button" className={s.toggle} onClick={onEditMessage}>
+                Change the words for everyone
+              </button>
+            )}
+          </div>
           {showMessage && <p className={s.message}>{message}</p>}
           {error && <p className="notice notice-error" role="alert">{error}</p>}
           {!href && (

@@ -24,7 +24,7 @@ export function MediaUpload({
   onBusy?: (busy: boolean) => void;
   preview?: "original" | "portrait" | "story" | "none";
   allowRemove?: boolean;
-  imagePurpose?: "photo" | "logo";
+  imagePurpose?: "photo" | "logo" | "share";
 }) {
   const id = useId();
   const [busy, setBusy] = useState(false);

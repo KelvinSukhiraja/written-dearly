@@ -8,27 +8,39 @@ export type LiveResult =
   | { ok: true }
   | { ok: false; error: string; missing?: "details" | "checkin" };
 
+export type LiveDetails = {
+  checkin?: "qr" | "none";
+  bride_name?: string;
+  groom_name?: string;
+  /** YYYY-MM-DD, as the editor's date field sends it. */
+  wedding_date?: string;
+};
+
 /**
  * Makes the current invitation live, so guests can open their personal links.
- * There is no separate publish step: the couple's first send does this, after
- * one confirmation. `checkin` lets them answer how guests arrive in the same
- * place, if they haven't yet.
+ * There is no separate publish step: the couple's first send does this. Any
+ * detail it still needs (names, date, how guests arrive) can be answered in
+ * the same place; only missing ones are filled in, never overwritten.
  */
-export async function goLive(checkin?: "qr" | "none"): Promise<LiveResult> {
+export async function goLive(details: LiveDetails = {}): Promise<LiveResult> {
   const { supabase, invitation } = await requireInvitation();
   if (invitation.published) return { ok: true };
-  if (
-    !invitation.bride_name?.trim() ||
-    !invitation.groom_name?.trim() ||
-    !invitation.wedding_date
-  )
+  const bride = invitation.bride_name?.trim() || details.bride_name?.trim().slice(0, 120) || "";
+  const groom = invitation.groom_name?.trim() || details.groom_name?.trim().slice(0, 120) || "";
+  let date = invitation.wedding_date;
+  if (!date && details.wedding_date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(details.wedding_date) || Number.isNaN(Date.parse(details.wedding_date)))
+      return { ok: false, missing: "details", error: "Please enter a valid wedding date." };
+    date = new Date(details.wedding_date).toISOString();
+  }
+  if (!bride || !groom || !date)
     return {
       ok: false,
       missing: "details",
       error: "Add both names and the wedding date first.",
     };
   const theme = parseInvitationTheme(invitation.theme);
-  const arrival = theme.checkin || checkin;
+  const arrival = theme.checkin || details.checkin;
   if (arrival !== "qr" && arrival !== "none")
     return {
       ok: false,
@@ -39,6 +51,9 @@ export async function goLive(checkin?: "qr" | "none"): Promise<LiveResult> {
     .from("invitations")
     .update({
       published: true,
+      ...(invitation.bride_name?.trim() ? {} : { bride_name: bride }),
+      ...(invitation.groom_name?.trim() ? {} : { groom_name: groom }),
+      ...(invitation.wedding_date ? {} : { wedding_date: date }),
       ...(theme.checkin
         ? {}
         : { theme: mergeInvitationTheme(invitation.theme, { checkin: arrival }) }),

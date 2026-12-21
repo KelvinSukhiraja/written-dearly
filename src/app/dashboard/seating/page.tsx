@@ -7,8 +7,8 @@ import { PageHeader } from "@/components/page-header";
 export default function SeatingPage() {
   return (
     <div className="space-y-6">
+      <PageHeader divider={false} title="Seating" />
       <GuestSections />
-      <PageHeader title="Seating" />
       <div className="card empty-state">
         <p className="eyebrow-label">Coming soon</p>
         <h2>A seating plan, drawn table by table</h2>

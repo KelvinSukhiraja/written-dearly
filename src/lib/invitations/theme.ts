@@ -59,6 +59,11 @@ export type InvitationTheme = {
   public_wishes_visible: boolean;
   /** QR check-in at the venue. "" means the couple has not chosen yet (treated as on). */
   checkin: "qr" | "none" | "";
+  /** The couple's own WhatsApp words. Empty uses the standard message. */
+  whatsapp_message: string;
+  whatsapp_reminder: string;
+  /** The picture shown when the invitation link is shared. Empty uses the cover photo. */
+  share_image_url: string;
   dress_code: {
     enabled: boolean;
     title: string;
@@ -171,6 +176,9 @@ export function parseInvitationTheme(
     wishes_enabled: s.wishes_enabled !== false,
     public_wishes_visible: s.public_wishes_visible !== false,
     checkin: s.checkin === "qr" || s.checkin === "none" ? s.checkin : "",
+    whatsapp_message: str(s.whatsapp_message, 2000),
+    whatsapp_reminder: str(s.whatsapp_reminder, 2000),
+    share_image_url: safeUrl(s.share_image_url) || "",
     dress_code: {
       colors: parseDressColours(dress.colors),
       enabled:

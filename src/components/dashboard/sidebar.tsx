@@ -150,7 +150,7 @@ function Switcher({
       </button>
       {open && (
         <div className={s.switchMenu} role="menu" aria-label="Your invitations">
-          <p className={s.switchHeading}>Your invitations</p>
+          <span className={s.switchHeading}>Your invitations</span>
           {invitations.map((invitation) =>
             invitation.id === current?.id ? (
               <div key={invitation.id} className={`${s.switchItem} ${s.switchCurrent}`} aria-current="true">

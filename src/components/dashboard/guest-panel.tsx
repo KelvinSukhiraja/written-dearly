@@ -6,8 +6,8 @@ import s from "./guest-panel.module.css";
 export type GuestPanelTab = "send" | "details";
 
 /**
- * One place for everything about a guest: a full-height panel from the side
- * (full screen on phones), titled with their name, with Send invitation and
+ * One place for everything about a guest: a centred window with a scrolling
+ * body, titled with their name, with Send invitation and
  * Details as tabs. "Send invite" and "Details" in the list open the same panel.
  */
 export function GuestPanel({

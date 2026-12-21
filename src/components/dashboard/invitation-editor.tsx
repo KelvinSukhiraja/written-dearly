@@ -178,9 +178,30 @@ export function InvitationEditor({
     { id: INFORMATION, label: "Guest information", group: "For your guests", done: theme.details.length > 0 },
     { id: PUBLISH, label: "Replies & arrival", group: "Finish", done: theme.checkin !== "" },
   ];
+  /** What still stops the first send, each with where to fix it. */
+  const todo = [
+    !bride && { label: "the bride’s name", section: COVER, target: "edit-bride-name" },
+    !groom && { label: "the groom’s name", section: COVER, target: "edit-groom-name" },
+    !draft.wedding_date && { label: "the wedding date", section: COVER, target: "edit-wedding-date" },
+    theme.checkin === "" && { label: "how guests arrive", section: PUBLISH, target: "guest-arrival" },
+  ].filter((item): item is { label: string; section: number; target: string } => !!item);
+  const needs = new Set(todo.map((item) => item.section));
   const groups = [...new Set(sections.map((s) => s.group))];
   const at = Math.max(0, sections.findIndex((s) => s.id === tab));
   const section = sections[at];
+
+  /** Open the section, then put the cursor on the missing field. */
+  function fix(section: number, target: string) {
+    go(section);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = document.getElementById(target);
+        el?.scrollIntoView({ block: "center", behavior: "smooth" });
+        const focusable = el?.matches("input, select, textarea") ? el : el?.querySelector<HTMLElement>("input, button");
+        focusable?.focus({ preventScroll: true });
+      }),
+    );
+  }
 
   function go(id: number) {
     setTab(id);
@@ -229,7 +250,12 @@ export function InvitationEditor({
                   {"unavailable" in s && s.unavailable && (
                     <span className="editor-unavailable">Not in {s.unavailable}</span>
                   )}
-                  {s.done && (
+                  {needs.has(s.id) && (
+                    <span className="editor-needs" title="Needed before you can send">
+                      !<span className="sr-only">needed before sending</span>
+                    </span>
+                  )}
+                  {s.done && !needs.has(s.id) && (
                     <span className="editor-done">
                       <Icon name="check" />
                       <span className="sr-only">filled in</span>
@@ -253,7 +279,7 @@ export function InvitationEditor({
                   <option key={s.id} value={s.id}>
                     {s.label}
                     {"unavailable" in s && s.unavailable ? ` (not in ${s.unavailable})` : ""}
-                    {s.done ? " ✓" : ""}
+                    {needs.has(s.id) ? " — needed to send" : s.done ? " ✓" : ""}
                   </option>
                 ))}
             </optgroup>
@@ -261,6 +287,31 @@ export function InvitationEditor({
         </select>
       </label>
 
+      {todo.length > 0 && (
+        <div className="editor-todo" role="region" aria-labelledby="editor-todo-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.5 2.8 19.5h18.4L12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            <path d="M12 10v4.2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+            <circle cx="12" cy="16.9" r="1.1" fill="currentColor" />
+          </svg>
+          <div>
+            <p id="editor-todo-title">
+              <strong>
+                {todo.length === 1 ? "1 thing" : `${todo.length} things`} to add before you can send invitations
+              </strong>
+            </p>
+            <ul>
+              {todo.map((item) => (
+                <li key={item.target}>
+                  <button type="button" className="edit-link" disabled={busy > 0} onClick={() => fix(item.section, item.target)}>
+                    Add {item.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
       <fieldset disabled={pending} className="editor-main">
         <section ref={panel} tabIndex={-1} className="card editor-panel" aria-label={section.label}>
           {tab === COVER && (
@@ -335,6 +386,7 @@ export function InvitationEditor({
                 </div>
                 <div className="cover-fields">
                   <Field
+                    id="edit-bride-name"
                     label="Bride’s name"
                     required
                     hint="The name everyone calls them. Full names go under Couple."
@@ -342,6 +394,7 @@ export function InvitationEditor({
                     onChange={(v) => update("bride_name", v)}
                   />
                   <Field
+                    id="edit-groom-name"
                     label="Groom’s name"
                     required
                     hint="A nickname is fine here too."
@@ -349,6 +402,7 @@ export function InvitationEditor({
                     onChange={(v) => update("groom_name", v)}
                   />
                   <Field
+                    id="edit-wedding-date"
                     label="Wedding date"
                     required
                     type="date"
@@ -392,6 +446,39 @@ export function InvitationEditor({
                     value={theme.opening_message}
                     onChange={(v) => setting("opening_message", v)}
                   />
+                  <div className="edit-field edit-share">
+                    <p className="edit-label">Picture when you share the link</p>
+                    <div className="share-card" aria-hidden="true">
+                      {theme.share_image_url || draft.cover_photo_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={theme.share_image_url || draft.cover_photo_url || ""} alt="" />
+                      ) : (
+                        <span className="share-card-empty">No picture yet</span>
+                      )}
+                      <span className="share-card-text">
+                        <b>{[bride, groom].filter(Boolean).join(" & ") || "Your names"} · Written Dearly</b>
+                        <small>You are invited to the wedding of {[bride, groom].filter(Boolean).join(" & ") || "…"}.</small>
+                        <small>writtendearly.com</small>
+                      </span>
+                    </div>
+                    <fieldset disabled={previewOnly} className="min-w-0">
+                      <MediaUpload
+                        label={theme.share_image_url ? "Link picture" : "Choose a different picture"}
+                        value={theme.share_image_url}
+                        onChange={(v) => setting("share_image_url", v)}
+                        userId={userId}
+                        invitationId={invitation.id}
+                        preview="none"
+                        imagePurpose="share"
+                        onBusy={onBusy}
+                      />
+                    </fieldset>
+                    <p className="edit-hint">
+                      What guests see in WhatsApp before they tap your link. It uses
+                      your cover photo unless you choose another. Links you already
+                      sent may keep the old picture for a while.
+                    </p>
+                  </div>
                 </div>
               </div>
             </>

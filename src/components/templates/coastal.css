@@ -770,9 +770,11 @@ body:has(.coastal-page[data-colors="mono"]) {
   line-height: 1.5;
   color: #833f32;
 }
+/* Shown under the submit button, where the guest is looking. */
 .coastal-live-form .confirmation {
-  margin-bottom: 24px;
+  margin: 20px 0 0;
   line-height: 1.5;
+  text-align: center;
 }
 .coastal-live-form :is(button, input[type="checkbox"]) {
   position: relative;

@@ -23,7 +23,18 @@
 .workspace .edit-group > h3, .workspace .gallery-heading h3 { font: 400 28px/1.1 var(--font-display); letter-spacing: .02em; }
 .edit-field { display: grid; gap: 8px; min-width: 0; }
 .edit-field > label, .media-label, .palette-options legend { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 15px; font-weight: 600; }
-.edit-required { color: var(--muted); font-size: 13px; font-weight: 400; }
+.edit-required { padding: 1px 9px; border-radius: 999px; background: #efe9dc; color: #6b5a4c; font-size: 12.5px; font-weight: 600; }
+.edit-field[data-missing] .edit-required { background: #a1321f; color: #fff; }
+.workspace .edit-field[data-missing] .input { border-color: #a1321f; box-shadow: 0 0 0 1px #a1321f; background: #fdf6f3; }
+
+/* What still stops the first send, at the top of the editor. */
+.editor-todo { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1.5px solid #a1321f; border-radius: 14px; background: #fbefea; color: #5e1a0f; }
+.editor-todo > svg { flex: none; width: 26px; height: 26px; margin-top: 1px; color: #a1321f; }
+.editor-todo p { margin: 0 0 6px; font-size: 15.5px; }
+.editor-todo ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+.editor-todo .edit-link { padding: 0; border: 0; background: none; color: #8a2b1d; font-size: 15px; }
+.editor-needs { display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-left: auto; border-radius: 50%; background: #a1321f; color: #fff; font: 700 13px/1 var(--font-geist-sans), sans-serif; }
+.editor-unavailable + .editor-needs { margin-left: 6px; }
 .edit-hint { max-width: 62ch; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .workspace .edit-field textarea.input { line-height: 1.55; resize: vertical; }
 .workspace .editor .input::placeholder { color: #857376; opacity: 1; }
@@ -188,14 +199,24 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
 @media (min-width: 1024px) {
   .workspace .editor { grid-template-columns: 250px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
   .editor-jump { display: none; }
-  .editor-nav { position: sticky; top: 28px; grid-row: 1 / 3; display: grid; gap: 22px; }
+  .editor-nav { position: sticky; top: 28px; grid-row: 1 / span 3; display: grid; gap: 22px; }
   .editor-nav p { margin: 0 14px 6px; color: var(--muted); font-size: 15px; }
-  .editor-nav button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 9px; font: 400 20px/1.2 var(--font-display); letter-spacing: .03em; text-align: left; cursor: pointer; }
+  .editor-nav button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 9px; font: 500 20px/1.25 var(--font-geist-sans), sans-serif; letter-spacing: -.005em; text-align: left; cursor: pointer; }
   .editor-nav button:hover { background: #eeeadf; }
   .editor-nav button[aria-current] { background: var(--accent); color: #fbf6ee; }
   .editor-done { color: var(--wd-olive); }
   .editor-nav button[aria-current] .editor-done { color: var(--wd-olive-cloth); }
   .editor-savebar { grid-column: 2; }
+  .editor-todo { grid-column: 2; padding: 22px 26px; gap: 18px; }
+  .editor-todo > svg { width: 34px; height: 34px; }
+  .editor-todo p { font-size: 21px; }
+  .editor-todo .edit-link { font-size: 20px; }
+  .editor-needs { width: 28px; height: 28px; font-size: 17px; }
+  .share-card { max-width: 600px; border-radius: 16px; }
+  .share-card-text { padding: 14px 18px; }
+  .share-card-text b { font-size: 20px; }
+  .share-card-text small, .share-card-empty { font-size: 17px; }
+  .edit-required { padding: 2px 12px; }
   .edit-field > label, .media-label, .palette-options legend, .editor-panel > header p, .cover-controls, .editor-savebar-row p strong, .editor-undo, .edit-toggle label, .edit-choices strong, .edit-empty, .publish-check { font-size: 18px; }
   .edit-hint, .edit-required, .edit-choices small, .edit-card-toggle small, .palette-options button, .dropzone p, .editor-savebar-row p span, .cover-frame-text small { font-size: 16px; }
   .edit-card-toggle strong { font-size: 25px; }
@@ -238,6 +259,15 @@ fieldset:disabled .media-actions label, .dropzone[data-disabled] label { opacity
   .edit-unavailable, .edit-unavailable-note { font-size: 17px; }
   .editor-unavailable { font-size: 14px; }
 }
+/* Link preview: what a guest sees in WhatsApp before tapping the link. */
+.edit-share { gap: 10px; padding-top: 18px; border-top: 1px solid var(--wd-line, #e6ddd2); }
+.share-card { display: grid; max-width: 420px; overflow: hidden; border-radius: 12px; background: #f0ece4; border: 1px solid var(--wd-line, #e6ddd2); }
+.share-card img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; display: block; }
+.share-card-empty { display: grid; place-items: center; aspect-ratio: 1200 / 630; color: var(--muted); font-size: 13px; }
+.share-card-text { display: grid; gap: 2px; padding: 10px 12px; }
+.share-card-text b { font-size: 14px; font-weight: 600; color: #1f1f1f; }
+.share-card-text small { font-size: 12.5px; color: #5d5752; }
+.edit-share .media-upload { margin: 0; }
 .edit-opening-photo { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--wd-line, #e6ddd2); }
 .edit-opening-photo .edit-hint { margin-top: 8px; }
 /* Opening card photo: drawn at the card's own square size. */

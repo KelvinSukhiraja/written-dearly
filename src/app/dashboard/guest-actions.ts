@@ -6,7 +6,7 @@ import { seatCount, receptionToken } from "@/lib/invitations/validation";
 import type { Guest } from "@/lib/supabase/types";
 import { guestDatabaseError } from "@/lib/guests/errors";
 import { normalizeGuestPhone, PHONE_ERROR } from "@/lib/guests/contact";
-import { parseInvitationTheme } from "@/lib/invitations/theme";
+import { mergeInvitationTheme, parseInvitationTheme } from "@/lib/invitations/theme";
 import { eventAccessFromForm, eventChoices, permittedEvents } from "@/lib/invitations/event-rsvp";
 import type { EventResponses } from "@/lib/supabase/types";
 
@@ -327,4 +327,32 @@ export async function setGuestEvents(guestIds: string[], eventIds: string[]) {
       error: `Updated ${updated} of ${ids.length}. The rest changed in another session; refresh and try them again.`,
     };
   return { ok: true, updated };
+}
+
+/**
+ * The couple's own WhatsApp words for every guest. Empty text goes back to
+ * the standard message. Kept in the invitation's settings.
+ */
+export async function saveWhatsAppMessages(messages: {
+  invitation: string;
+  reminder: string;
+}) {
+  const clean = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 2000) : "");
+  const invitationText = clean(messages?.invitation);
+  const reminderText = clean(messages?.reminder);
+  const { supabase, invitation } = await requireInvitation();
+  const { error } = await supabase
+    .from("invitations")
+    .update({
+      theme: {
+        ...mergeInvitationTheme(invitation.theme, {}),
+        whatsapp_message: invitationText,
+        whatsapp_reminder: reminderText,
+      },
+    })
+    .eq("id", invitation.id);
+  if (error)
+    return { ok: false as const, error: "Your message could not be saved. Please try again." };
+  revalidatePath("/dashboard/guests");
+  return { ok: true as const };
 }

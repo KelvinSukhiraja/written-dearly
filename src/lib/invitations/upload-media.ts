@@ -5,7 +5,7 @@ export async function uploadMedia(
   userId: string,
   invitationId: string,
   audio = false,
-  imagePurpose: "photo" | "logo" = "photo",
+  imagePurpose: "photo" | "logo" | "share" = "photo",
 ): Promise<string> {
   const allowed = audio
     ? ["audio/mpeg", "audio/mp4", "audio/ogg"]
@@ -31,26 +31,54 @@ export async function uploadMedia(
         `Choose an image at least ${minimum} × ${minimum} pixels.`,
       );
     }
-    const ratio = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * ratio);
-    canvas.height = Math.round(bitmap.height * ratio);
-    canvas
-      .getContext("2d")!
-      .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const share = imagePurpose === "share";
+    if (share) {
+      // Link previews: a 1200 × 630 JPEG, cropped from the middle. Small and
+      // in the format every messaging app shows.
+      // The largest 1200:630 area of the photo, never enlarged.
+      const crop = Math.min(bitmap.width / 1200, bitmap.height / 630);
+      canvas.width = Math.round(1200 * Math.min(1, crop));
+      canvas.height = Math.round(630 * Math.min(1, crop));
+      const sw = 1200 * crop,
+        sh = 630 * crop;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(
+        bitmap,
+        (bitmap.width - sw) / 2,
+        (bitmap.height - sh) / 2,
+        sw,
+        sh,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
+    } else {
+      const ratio = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.round(bitmap.width * ratio);
+      canvas.height = Math.round(bitmap.height * ratio);
+      canvas
+        .getContext("2d")!
+        .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    }
     bitmap.close();
+    type = share ? "image/jpeg" : "image/webp";
     blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
         (b) =>
           b ? resolve(b) : reject(new Error("Could not prepare this image.")),
-        "image/webp",
-        0.86,
+        type,
+        share ? 0.84 : 0.86,
       ),
     );
-    type = "image/webp";
   }
   const ext =
-    type === "image/webp"
+    type === "image/jpeg"
+      ? "jpg"
+      : type === "image/webp"
       ? "webp"
       : type === "audio/mpeg"
         ? "mp3"

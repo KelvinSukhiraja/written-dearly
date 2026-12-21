@@ -76,7 +76,6 @@ export default async function Review({
             Local design fixture · Sample data only · Saving requires
             authentication
           </p>
-          {view?.startsWith("guests") && <GuestSections />}
           {view !== "home" && view !== "empty" && !view?.startsWith("invitations") && (
             <h1 className="studio-heading mb-7">
               {view?.startsWith("guests")
@@ -86,6 +85,7 @@ export default async function Review({
                   : "Your invitation"}
             </h1>
           )}
+          {view?.startsWith("guests") && <GuestSections />}
           {view === "invite" && (
             <InvitePreview />
           )}
@@ -136,18 +136,22 @@ export default async function Review({
                 opened_at: i === 0 ? "2026-12-10T12:30:00Z" : null,
               })) : sampleGuests}
               slug={sampleInvitation.slug}
-              published={view !== "guests-draft"}
-              liveReady={{ names: true, date: true, checkin: view === "guests-draft" ? "" : "qr" }}
+              published={view !== "guests-draft" && view !== "guests-missing" && view !== "guests-unsent"}
+              liveReady={view === "guests-missing" ? { names: false, bride: true, groom: false, date: false, checkin: "" } : { names: true, date: true, checkin: view === "guests-draft" ? "" : "qr" }}
               coupleName="Amelia & James"
               events={parseInvitationTheme(sampleInvitation.theme).events}
-              previewOnly={view === "guests-copy" || view === "guests-sending" || view === "guests-draft"}
+              previewOnly={view === "guests-copy" || view === "guests-sending" || view === "guests-draft" || view === "guests-missing" || view === "guests-unsent"}
               otherInvitations={view === "guests-copy" ? [{ id: sampleInvitations[1].id, label: "Jakarta reception", guests: 0 }, { id: "00000000-0000-4000-8000-000000000003", label: "Bali dinner", guests: 18 }] : []}
             />
           ) : view === "reception" ? (
             <CheckInView guests={sampleGuests} />
           ) : (
             <InvitationEditor
-              invitation={sampleInvitation}
+              invitation={
+                view === "editor-empty"
+                  ? { ...sampleInvitation, groom_name: "", wedding_date: null, published: false, theme: { ...sampleInvitation.theme, checkin: "" } }
+                  : sampleInvitation
+              }
               design={view === "editor-coastal" ? "coastal" : "classic"}
               userId={sampleInvitation.user_id}
             />

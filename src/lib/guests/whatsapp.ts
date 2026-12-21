@@ -61,10 +61,52 @@ type MessageGuest = {
   private_link?: boolean;
 };
 
-/** The WhatsApp invitation text, used by the send window and the "Send all" queue. */
-export function invitationMessage(guest: MessageGuest, coupleName: string, link: string, privateNote = "") {
+/** Words the couple can put in their own message; each is filled in per guest. */
+export const MESSAGE_FIELDS = [
+  ["[guest name]", "Guest’s name"],
+  ["[places]", "Number of places"],
+  ["[your names]", "Your names"],
+  ["[link]", "Personal link"],
+] as const;
+
+export const DEFAULT_INVITATION_TEMPLATE =
+  "Hi [guest name], we'd love you to celebrate our wedding with us!\n\n[your names]\nWe've reserved [places] for your invitation. Please open your personal link for the details and RSVP:\n[link]\n\nWe hope to see you there!";
+
+export const DEFAULT_REMINDER_TEMPLATE =
+  "Hi [guest name], just a gentle reminder about our wedding invitation. We'd love to know if you can come, so we can plan your [places]. You can reply here:\n[link]\n\nThank you!\n[your names]";
+
+/**
+ * Fills a message for one guest. The personal link is what makes the
+ * invitation work, so it is added at the end when the words leave it out.
+ */
+export function fillMessage(
+  template: string,
+  guest: MessageGuest,
+  coupleName: string,
+  link: string,
+  privateNote = "",
+) {
+  const places = `${guest.invited_count} ${guest.invited_count === 1 ? "place" : "places"}`;
+  let text = template.replace(
+    /\[(guest name|name|places|your names|link)\]/gi,
+    (_, key: string) => {
+      const k = key.toLowerCase();
+      return k === "link" ? link : k === "places" ? places : k === "your names" ? coupleName : guest.name;
+    },
+  );
+  if (!/\[link\]/i.test(template)) text = `${text.trimEnd()}\n\n${link}`;
   const keep = guest.private_link && privateNote ? `\n\n${privateNote}` : "";
-  return `Hi ${guest.name}, we'd love you to celebrate our wedding with us!\n\n${coupleName}\nWe've reserved ${guest.invited_count} ${guest.invited_count === 1 ? "place" : "places"} for your invitation. Please open your personal link for the details and RSVP:\n${link}\n\nWe hope to see you there!${keep}`;
+  return `${text}${keep}`;
+}
+
+/** The WhatsApp invitation text, used by the send window and the "Send all" queue. */
+export function invitationMessage(guest: MessageGuest, coupleName: string, link: string, privateNote = "", template = "") {
+  return fillMessage(template.trim() || DEFAULT_INVITATION_TEMPLATE, guest, coupleName, link, privateNote);
+}
+
+/** A gentle nudge for guests who have their invitation but haven't replied. */
+export function reminderMessage(guest: MessageGuest, coupleName: string, link: string, privateNote = "", template = "") {
+  return fillMessage(template.trim() || DEFAULT_REMINDER_TEMPLATE, guest, coupleName, link, privateNote);
 }
 
 /** The wedding-day message that carries a guest's QR pass link. */

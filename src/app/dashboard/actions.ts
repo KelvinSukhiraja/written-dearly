@@ -176,6 +176,10 @@ export async function updateInvitation(
           error: `Add a valid HTTPS ${kind === "whatsapp" ? "WhatsApp (wa.me or whatsapp.com)" : "Instagram (instagram.com)"} link in Footer, or clear the link.`,
         };
     }
+    // The WhatsApp words are edited on the Guests page; an editor opened
+    // earlier must not put back older words.
+    delete inputTheme.whatsapp_message;
+    delete inputTheme.whatsapp_reminder;
     theme = mergeInvitationTheme(invitation.theme, inputTheme);
   } catch {
     return {
@@ -436,6 +440,43 @@ export async function deleteGuest(guestId: string) {
   revalidatePath("/dashboard/guests");
   revalidatePath("/dashboard/check-in");
   return { ok: true as const };
+}
+
+/** Removes several guests at once, only from the current invitation. */
+export async function deleteGuests(guestIds: string[]) {
+  const ids = [...new Set(Array.isArray(guestIds) ? guestIds : [])].filter(
+    (id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id),
+  );
+  if (!ids.length)
+    return { ok: false as const, error: "Choose at least one guest to remove." };
+  if (ids.length > 2000)
+    return { ok: false as const, error: "Remove at most 2,000 guests at a time." };
+  const { supabase, invitation } = await requireInvitation();
+  let removed = 0;
+  // In batches, so a long list of ids stays within the request size.
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase
+      .from("guests")
+      .delete()
+      .in("id", ids.slice(i, i + 200))
+      .eq("invitation_id", invitation.id)
+      .select("id");
+    if (error) {
+      revalidatePath("/dashboard/guests");
+      return {
+        ok: false as const,
+        error: removed
+          ? `${removed} removed, then something went wrong. Please try again for the rest.`
+          : error.message,
+      };
+    }
+    removed += data?.length ?? 0;
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/guests");
+  revalidatePath("/dashboard/check-in");
+  return { ok: true as const, removed };
 }
 
 export async function setGuestCheckedIn(guestId: string, checkedIn: boolean) {

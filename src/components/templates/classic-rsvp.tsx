@@ -131,6 +131,25 @@ export function ClassicRsvp({
     eventRsvp &&
     ((!preview && !person.event_rsvp_available) || !available.length);
   const coastal = variant === "coastal";
+  const confirmation = state?.ok && !edited && (
+        <div role="status" className="confirmation">
+          <p>
+            {state.preview
+              ? "Preview only — no response was saved or sent."
+              : "Thank you. Your reply has been saved."}
+          </p>
+          {eventRsvp && (
+            <p>
+              {attending === "no"
+                ? "Not attending any invited event."
+                : `${count} ${count === "1" ? "person" : "people"} attending: ${available
+                    .filter((e) => selected.includes(e.id))
+                    .map((e) => e.title)
+                    .join(", ")}.`}
+            </p>
+          )}
+        </div>
+      );
   return (
     <form
       className={
@@ -167,25 +186,7 @@ export function ClassicRsvp({
             : ""}
         </p>
       )}
-      {state?.ok && !edited && (
-        <div role="status" className="confirmation">
-          <p>
-            {state.preview
-              ? "Preview only — no response was saved or sent."
-              : "Thank you. Your reply has been saved."}
-          </p>
-          {eventRsvp && (
-            <p>
-              {attending === "no"
-                ? "Not attending any invited event."
-                : `${count} ${count === "1" ? "person" : "people"} attending: ${available
-                    .filter((e) => selected.includes(e.id))
-                    .map((e) => e.title)
-                    .join(", ")}.`}
-            </p>
-          )}
-        </div>
-      )}
+      {!coastal && confirmation}
       {unavailable && (
         <p role="alert" className="rsvp-error">
           {available.length
@@ -350,6 +351,8 @@ export function ClassicRsvp({
           </>
         )}
       </button>
+      {/* Coastal: the thank-you sits by the button that was just pressed. */}
+      {coastal && confirmation}
     </form>
   );
 }

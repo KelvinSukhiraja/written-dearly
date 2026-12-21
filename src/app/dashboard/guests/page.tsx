@@ -28,11 +28,12 @@ export default async function GuestsPage() {
 
   return (
     <div className="space-y-6">
-      <GuestSections />
       <PageHeader
+        divider={false}
         title="Guests"
-        description="Add guests, set companion allowances, share through WhatsApp and track replies."
+        description="Everyone you’re inviting, and where each invitation stands."
       />
+      <GuestSections />
       <GuestsTable
         setupIssue={error ? GUEST_UPGRADE_MESSAGE : ""}
         guests={guests}
@@ -40,6 +41,8 @@ export default async function GuestsPage() {
         published={invitation.published}
         liveReady={{
           names: !!(invitation.bride_name?.trim() && invitation.groom_name?.trim()),
+          bride: !!invitation.bride_name?.trim(),
+          groom: !!invitation.groom_name?.trim(),
           date: !!invitation.wedding_date,
           checkin: parseInvitationTheme(invitation.theme).checkin,
         }}
@@ -49,6 +52,10 @@ export default async function GuestsPage() {
             .join(" & ") || "Our wedding"
         }
         events={parseInvitationTheme(invitation.theme).events}
+        messages={{
+          invitation: parseInvitationTheme(invitation.theme).whatsapp_message,
+          reminder: parseInvitationTheme(invitation.theme).whatsapp_reminder,
+        }}
         eventRsvp={parseInvitationTheme(invitation.theme).rsvp_events_enabled}
         qrCheckin={usesQrCheckin(invitation.theme)}
         otherInvitations={invitations

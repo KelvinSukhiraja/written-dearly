@@ -6,12 +6,21 @@
 .progress span { display: block; height: 100%; background: var(--wd-oxblood, #5a1d1d); transition: width .3s; }
 .name { margin: 4px 0 0; color: var(--wd-oxblood, #5a1d1d); font: 400 30px/1.1 var(--font-editorial, Georgia), Georgia, serif; overflow-wrap: anywhere; }
 .hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .toggle { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .message { margin: 0; padding: 14px 16px; border-radius: 12px; background: #f6f3ec; font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .buttons :global(.btn) { flex: 1 1 160px; justify-content: center; }
+/* Desktop draws the workspace at 70%: about 560px wide on screen, text about 15px. */
 @media (min-width: 1024px) {
-  .count, .hint, .toggle, .message { font-size: 17px; }
-  .name { font-size: 38px; }
+  .dialog.dialog { width: min(800px, calc(100vw / .7 - 48px)); padding: 40px 44px; }
+  .body { gap: 20px; }
+  .count, .toggle { font-size: 19px; }
+  .hint, .message { font-size: 21px; }
+  .message { padding: 20px 24px; border-radius: 16px; }
+  .progress { height: 6px; }
+  .name { font-size: 52px; }
+  .buttons { gap: 14px; }
+  .buttons :global(.btn) { min-height: 64px; font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }

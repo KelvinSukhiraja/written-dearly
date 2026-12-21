@@ -12,11 +12,12 @@ export default async function EmailPage() {
     .eq("invitation_id", invitation.id);
   return (
     <div className="space-y-6">
-      <GuestSections />
       <PageHeader
+        divider={false}
         title="Email invitations"
         description="Send each party their own private link. Review the email before sending, and follow its progress here."
       />
+      <GuestSections />
       <EmailStudio
         guests={guests}
         invitation={invitation}

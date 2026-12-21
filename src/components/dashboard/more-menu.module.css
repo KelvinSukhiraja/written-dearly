@@ -1,0 +1,64 @@
+.more { position: relative; }
+.chevron { width: 16px; height: 16px; margin-right: -4px; color: var(--muted); transition: transform .15s; }
+.trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.trigger[aria-expanded="true"] { background: #faf7f3; border-color: #c9bcae; }
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 25;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(300px, 92vw);
+  padding: 5px;
+  border: 1px solid #e6ded4;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px #2b1d1c0f, 0 12px 32px -6px #2b1d1c2e;
+  animation: menu-in .12s ease-out;
+  transform-origin: top right;
+}
+.menu[data-align="end"] { right: 0; }
+.menu[data-align="start"] { left: 0; transform-origin: top left; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+
+.menu button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--foreground, #2b211b);
+  text-align: left;
+  cursor: pointer;
+}
+.menu button:hover,
+.menu button:focus-visible { background: #f6f2ec; outline: none; }
+.icon { flex: none; width: 18px; height: 18px; margin-top: 1px; color: #7d6b66; }
+.text { display: grid; gap: 1px; min-width: 0; }
+.label { font-size: 14px; font-weight: 500; line-height: 1.35; }
+.text small { color: #8a7a74; font-size: 12.5px; line-height: 1.35; }
+.divider { height: 1px; margin: 4px 6px; border: 0; background: #eee7de; }
+.danger .label,
+.danger .icon { color: #a1321f; }
+.menu .danger:hover,
+.menu .danger:focus-visible { background: #fbefec; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu { animation: none; }
+}
+/* The workspace is drawn at 70% on desktop, so these are divided by it. */
+@media (min-width: 1024px) {
+  .chevron { width: 22px; height: 22px; }
+  .menu { min-width: 360px; max-width: 440px; padding: 7px; border-radius: 16px; gap: 2px; }
+  .menu button { gap: 14px; padding: 12px 14px; border-radius: 11px; }
+  .icon { width: 25px; height: 25px; }
+  .label { font-size: 20px; }
+  .text small { font-size: 17.5px; }
+  .divider { margin: 6px 8px; }
+}

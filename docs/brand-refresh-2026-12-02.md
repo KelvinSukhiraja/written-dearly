@@ -219,3 +219,95 @@ A couple was confused: her invitation wasn't published, the Send buttons were th
 - **Open shows progress.** "Opening…" with a spinner appears as soon as Open is tapped (the dashboard reloads for the other invitation), and the other cards' buttons wait.
 - **Delete.** Each invitation card has Delete, which explains what is removed (design, photos, music, guests, replies, wishes; live links stop working) and needs "delete" typed when there are guests or a live link. Deleting the only invitation starts a blank one. Uploads under `<user>/<invitation>/` are removed too. The live database already allows owners to delete invitations (`invitations_delete_own`), and guests and wishes are removed with them; no schema change.
 - **Testing on a computer no longer blocks sending.** Guest links made on localhost point at https://www.writtendearly.com (override with `NEXT_PUBLIC_SITE_URL`), which uses the same database, so they open on a guest's phone; the send window notes this while testing.
+
+## Easier guests, invitations and editor — 21 December 2026
+
+Feedback: the Your invitations page looked too plain, the guest windows were small and inconsistent ("Details" opened a window titled "Edit"), and "Needed before sending" wasn't urgent enough.
+
+- **One guest panel.** Send invite and Details on a guest row open the same panel, titled with the guest's name. It shows their group, places, number and status, with two tabs: Send invitation and Details (to switch without closing). It's a full-screen sheet on phones and a wide panel on the right on desktop, with larger text. Adding a guest uses the same panel, titled "Add a guest". (`guest-panel.tsx`)
+- **Your invitations page.** The open invitation is a large card with its cover photo, couple, date, design, Live/Private, "30 of 42 sent · 18 replied" with a bar, and shortcuts to Guests, Edit and Preview. Other invitations are smaller cards with Open. Rename and Delete sit in a "⋯" menu. "+ New invitation" opens a short dialog. With one invitation, a dashed box explains what more are for. The progress comes from `listInvitationCards()`, used only on this page; the layout keeps the lighter `listInvitations()`.
+- **Invitation switcher.** The sidebar's top shows "Invitation: <name> ▾" as a clear control. Its menu lists every invitation with a Live/Private dot and Open ✓ on the current one, then "+ New invitation" (opens the dialog via `?new=1`) and "Manage invitations". On phones it's a pill in the top bar.
+- **Missing details are urgent.** While something stops the first send, a red "N things to add before you can send invitations" box sits at the top of the editor, listing the missing bride's or groom's name, wedding date, or how guests arrive. Each item opens the right section and puts the cursor on the field. Empty required fields have a red border and a red "Missing · needed to send" tag (otherwise a quiet "Required"), and their sections show a red "!" in the section list.
+- Review (sample data, nothing saved): `/dev/review?view=invitations`, `invitations-one`, `guests-sending`, `editor-empty`.
+
+## Guests page rebuilt for casual users — 21 December 2026
+
+The page asked couples to read two statuses per guest, offered a search, four chips and two dropdowns before the first guest, showed a 1-2-3 "steps" panel that was mostly numbers, and gave each guest a ~550px card on phones.
+
+- **One status per guest**, in one colour each: **To send** (amber), **Sent** / **Opened** (no reply yet), **Coming · N** (green), **Can't come** (red). A short note under it says "Not opened yet", "Opened 12 Dec · no reply yet", arrivals, or a private link's phones.
+- **One row of filters** matching those statuses, with counts: All · To send · Waiting for reply · Coming · Can't come. The "sent / opened" dropdown is gone; sort stays as one small dropdown.
+- **One next step** replaces the steps panel: "N guests haven't got their invitation yet — Send all (N)" (with "your first send makes it live" before going live), then "N guests haven't replied yet — Send reminders (N)", then "Everyone has replied". Beside it: Invited, Coming and Arrived totals.
+- **Reminders.** Send reminders uses the same one-after-another WhatsApp queue with a gentler message (`reminderMessage` in `src/lib/guests/whatsapp.ts`). The row button reads Send, Remind or Send again.
+- **Compact rows.** About 100px per guest on phones (name, group and places, status, a round send button). Desktop has columns Guest · Status · People and the action. Tapping anywhere on a row opens the guest's panel at Details; the panel shows the same single status.
+- **Fewer buttons.** "+ Add guest" stays; Import from a spreadsheet, Copy from another invitation and "Choose who's invited to which event" (was "Set events for guests") are in a "More" menu (`more-menu.tsx`).
+- **Header order.** On every guest page the title now comes first, then the Guest list / Wishes / Email / Seating tabs.
+- The send queue window is larger on desktop.
+- No data or database change. Review: `/dev/review?view=guests-sending`.
+
+## Send dialog: fix missing details in place — 21 December 2026
+
+- The first-send box no longer explains "going live" with a checklist of
+  look-alike radio circles and a disabled "Go live" button. It asks only what
+  is missing (the missing name, the wedding date, the QR check-in question)
+  as real fields, titled "One thing / N things before you send".
+- The main button is always pressable: "Save and start sending" (or "Start
+  sending" when nothing is missing). Pressing it with gaps marks each empty
+  field in red with a short reason and focuses the first one. No trip back to
+  the editor.
+- `goLive()` now accepts the missing names and date and saves them in the same
+  update; details already on the invitation are never overwritten.
+- "Preview your invitation" is a quiet link; one small line explains that only
+  the couple can see the invitation until the first send.
+- No card inside the dialog. Review views: `guests-missing`, `guests-unsent`,
+  `guests-draft`.
+
+## Guest window, bulk remove, one message, link picture — 21 December 2026
+
+- **Guest window is centred** (was a side sheet). Same tabs and content, a
+  scrolling body under a fixed heading; on phones it is a centred card.
+- **Remove many guests:** More → "Remove guests…" (not a generic
+  "Select" button, which promised more than it did) turns rows into
+  checkboxes (the whole row toggles). A bar says "Tick the guests you want to
+  remove" / "N guests to remove", with "Tick all N (shown)", Cancel and a red
+  "Remove N guests". The confirmation names the guests
+  and says how many sent links will stop working. Server: `deleteGuests(ids)`
+  in batches of 200, limited to the current invitation.
+- **One WhatsApp message for everyone:** More → "Change the WhatsApp message",
+  or "Change the words for everyone" in Send all and in a guest's Send tab.
+  Invitation and Reminder tabs, insert buttons for [guest name], [places],
+  [your names] and [link], and a live WhatsApp-style preview with a real
+  guest. If [link] is left out, the link is added at the end. Stored in the
+  invitation theme (`whatsapp_message`, `whatsapp_reminder`; empty = standard
+  words). Editor saves no longer carry these keys, so an older editor tab
+  can't undo a message change. A guest's own Send tab now offers Reminder
+  when they were sent but haven't replied, so the "Remind" button sends one.
+- **Link preview picture:** invitation pages now have Open Graph and Twitter
+  tags. The image is `/api/share-image/[slug]`, which turns the chosen link
+  picture or the cover photo into a 1200 × 630 JPEG with sharp (uploaded
+  photos are 350–480 KB WebP, which WhatsApp often skips). Only published
+  invitations and only the app's own storage are served. Editor → Cover has
+  "Picture when you share the link" with a WhatsApp-style preview card.
+  `sharp` is now a direct dependency.
+- **Coastal RSVP:** "Thank you. Your reply has been saved." now appears under
+  the submit button instead of above the form.
+
+## Sleeker dashboard controls — 21 December 2026
+
+Approved by the user: clean sans buttons across the whole dashboard (the
+invitation designs guests see are unchanged). Headings keep the display font.
+
+- **Buttons:** sentence case in the body sans (Aptos / Segoe UI), weight 600,
+  10px corners (14px on desktop), 42px tall (60px at the 70% desktop scale).
+  Primary has a soft inner highlight and shadow; secondary is white with a
+  light border. A press nudges 1px; focus shows a two-tone ring. "Add guest"
+  and "New invitation" use a plus icon instead of a "+" character.
+- **Inputs:** lighter border, 10px corners, a soft focus ring.
+- **Pop-up close:** a quiet round icon button instead of a boxed "×".
+- **More menus:** "More ▾" trigger, items with line icons and one-line hints,
+  destructive items last after a divider in red, a small open animation. The
+  menu opens toward the side with room (it ran off phone screens). Items:
+  Edit WhatsApp message, Import from spreadsheet, Copy from another
+  invitation, Invite guests to events, Remove guests…. The Invitations page
+  "⋯" uses the same look, with a quiet round trigger.
+- **Filter chips:** lighter outline, smaller, with each count in its own badge.
+- **Editor section list:** sans instead of the display font.

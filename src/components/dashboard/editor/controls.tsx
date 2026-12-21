@@ -51,7 +51,10 @@ export function Field({
   maxLength,
   wide = false,
   unavailableIn,
+  id: fixedId,
 }: {
+  /** A stable id, so the editor's "Before you can send" list can jump here. */
+  id?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -67,7 +70,9 @@ export function Field({
   /** Name of the chosen design when it does not show this field to guests. */
   unavailableIn?: string;
 }) {
-  const id = useId();
+  const autoId = useId();
+  const id = fixedId ?? autoId;
+  const empty = required && !value.trim();
   const common = {
     id,
     className: "input",
@@ -75,13 +80,22 @@ export function Field({
     placeholder,
     maxLength,
     "aria-describedby":
-      [unavailableIn && `${id}-unavailable`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined,
+      [required && `${id}-required`, unavailableIn && `${id}-unavailable`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined,
+    "aria-required": required || undefined,
   };
   return (
-    <div className={`edit-field ${wide ? "edit-wide" : ""}`} data-unavailable={unavailableIn ? "" : undefined}>
+    <div
+      className={`edit-field ${wide ? "edit-wide" : ""}`}
+      data-unavailable={unavailableIn ? "" : undefined}
+      data-missing={empty || undefined}
+    >
       <label htmlFor={id}>
         {label}
-        {required && <span className="edit-required">Needed before sending</span>}
+        {required && (
+          <span className="edit-required" id={`${id}-required`}>
+            {empty ? "Missing · needed to send" : "Required"}
+          </span>
+        )}
       </label>
       {area ? (
         <textarea {...common} rows={rows} onChange={(e) => onChange(e.target.value)} />

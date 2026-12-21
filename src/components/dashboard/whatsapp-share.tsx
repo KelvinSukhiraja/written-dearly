@@ -13,6 +13,7 @@ import {
   invitationLink,
   invitationMessage,
   passMessage,
+  reminderMessage,
   publicShareOrigin,
   shareOrigin,
   whatsappUrl,
@@ -30,7 +31,15 @@ export function WhatsAppShare({
   ready = { names: true, date: true, checkin: "qr" },
   previewOnly = false,
   embedded = false,
+  template = "",
+  reminderTemplate = "",
+  onEditMessage,
 }: {
+  /** The couple's own words for every guest; empty uses the standard message. */
+  template?: string;
+  reminderTemplate?: string;
+  /** Opens the message editor for everyone. */
+  onEditMessage?: (kind: "invitation" | "reminder") => void;
   guest: Guest;
   slug: string;
   coupleName: string;
@@ -53,7 +62,9 @@ export function WhatsAppShare({
   // Testing on a computer: links still point at the live site, which guests can open.
   const origin = here ? shareOrigin(here) : "";
   const testing = !!here && !publicShareOrigin(here);
-  const [mode, setMode] = useState<"invitation" | "pass">("invitation");
+  // Sent but no reply yet: a reminder is what the couple most likely wants.
+  const awaiting = !!guest.invitation_sent_at && guest.rsvp_status === "pending";
+  const [mode, setMode] = useState<"invitation" | "reminder" | "pass">(awaiting ? "reminder" : "invitation");
   const [feedback, setFeedback] = useState("");
   const [pending, start] = useTransition();
   const canPass =
@@ -66,8 +77,10 @@ export function WhatsAppShare({
       : "";
   const text =
     mode === "invitation"
-      ? invitationMessage(guest, coupleName, link, PRIVATE_NOTE)
-      : passMessage(guest, coupleName, link, PRIVATE_NOTE);
+      ? invitationMessage(guest, coupleName, link, PRIVATE_NOTE, template)
+      : mode === "reminder"
+        ? reminderMessage(guest, coupleName, link, PRIVATE_NOTE, reminderTemplate)
+        : passMessage(guest, coupleName, link, PRIVATE_NOTE);
   const [edited, setEdited] = useState<string | null>(null);
   const message = edited ?? text;
   const href = whatsappUrl(guest.phone ?? "", message);
@@ -103,8 +116,8 @@ export function WhatsAppShare({
   }
   const body = (
       <div className="space-y-5">
-        {qrCheckin && <p className={st.which} id="which-message">Which message</p>}
-        {qrCheckin && <div className="tab-bar" aria-labelledby="which-message">
+        {(qrCheckin || awaiting) && <p className={st.which} id="which-message">Which message</p>}
+        {(qrCheckin || awaiting) && <div className="tab-bar" aria-labelledby="which-message">
           <button
             type="button"
             aria-pressed={mode === "invitation"}
@@ -117,7 +130,21 @@ export function WhatsAppShare({
           >
             Invitation
           </button>
-          <button
+          {awaiting && (
+            <button
+              type="button"
+              aria-pressed={mode === "reminder"}
+              disabled={pending}
+              onClick={() => {
+                setMode("reminder");
+                setEdited(null);
+                setFeedback("");
+              }}
+            >
+              Reminder
+            </button>
+          )}
+          {qrCheckin && <button
             type="button"
             aria-pressed={mode === "pass"}
             disabled={!canPass || pending}
@@ -128,7 +155,7 @@ export function WhatsAppShare({
             }}
           >
             Wedding-day QR
-          </button>
+          </button>}
         </div>}
         <section className={st.step}>
           <h3 className={st.title}><span className={st.num}>1</span>Who can open it</h3>
@@ -168,8 +195,8 @@ export function WhatsAppShare({
         <section className={st.step}>
           <h3 className={st.title}><span className={st.num}>2</span>Check the message</h3>
           <p className={st.hint}>
-            To {guest.phone || "no WhatsApp number yet"}. You can change the
-            words; the personal link must stay in.
+            To {guest.phone || "no WhatsApp number yet"}. Changes here are
+            just for {guest.name}; the personal link must stay in.
           </p>
         <label className="field">
           <span className="sr-only">Message</span>
@@ -180,11 +207,22 @@ export function WhatsAppShare({
             onChange={(e) => setEdited(e.target.value)}
           />
         </label>
-        {edited !== null && (
-          <button type="button" className={st.reset} onClick={() => setEdited(null)}>
-            Restore the original message
-          </button>
-        )}
+        <div className={st.messageLinks}>
+          {edited !== null && (
+            <button type="button" className={st.reset} onClick={() => setEdited(null)}>
+              Restore the original message
+            </button>
+          )}
+          {onEditMessage && mode !== "pass" && (
+            <button
+              type="button"
+              className={st.reset}
+              onClick={() => onEditMessage(mode === "reminder" ? "reminder" : "invitation")}
+            >
+              Change the words for every guest
+            </button>
+          )}
+        </div>
         </section>
         <section className={st.step}>
           <h3 className={st.title}><span className={st.num}>3</span>Send it</h3>
@@ -192,6 +230,7 @@ export function WhatsAppShare({
           <GoLive
             ready={ready}
             previewOnly={previewOnly}
+            action="Continue"
             onLive={() => {
               setWentLive(true);
               setFeedback("Your invitation is live. Open WhatsApp to send it.");

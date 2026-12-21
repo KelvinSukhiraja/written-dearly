@@ -1,7 +1,7 @@
 "use client";
-
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { MenuGlyph } from "./more-menu";
 import { useFormStatus } from "react-dom";
 import {
   createInvitation,
@@ -116,9 +116,12 @@ function MoreMenu({
       {open && (
         <div className={s.menu} role="menu">
           <button type="button" role="menuitem" onClick={() => { setOpen(false); onRename(); }}>
+            <MenuGlyph name="edit" className={s.menuIcon} />
             Rename
           </button>
+          <hr className={s.menuDivider} />
           <button type="button" role="menuitem" className={s.menuDanger} onClick={() => { setOpen(false); onDelete(); }}>
+            <MenuGlyph name="remove" className={s.menuIcon} />
             Delete…
           </button>
         </div>
@@ -369,7 +372,8 @@ export function InvitationsView({
           Each celebration has its own invitation, guest list and link. Everything in the dashboard — design, guests, check-in — belongs to the one that’s open.
         </p>
         <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
-          + New invitation
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+          New invitation
         </button>
       </div>
 

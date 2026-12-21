@@ -6,17 +6,19 @@ import { useRouter } from "next/navigation";
 import {
   addGuest,
   deleteGuest,
+  deleteGuests,
   importGuests,
   type ActionResult,
 } from "@/app/dashboard/actions";
 import { saveGuest, setGuestEvents } from "@/app/dashboard/guest-actions";
 import { Dialog } from "@/components/ui/dialog";
-import { StatusBadge } from "./status-badge";
+import { MoreMenu, type MoreMenuItem } from "./more-menu";
 import { GuestForm } from "./guest-form";
 import { GuestImport } from "./guest-import";
 import { GuestEventsDialog } from "./guest-events-dialog";
 import { CopyGuestsDialog, type CopySource } from "./copy-guests-dialog";
 import { SendQueue } from "./send-queue";
+import { MessageDialog, type MessageTemplates } from "./message-dialog";
 import { copyGuestsFrom } from "@/app/dashboard/invitations-actions";
 import s from "./guests.module.css";
 import { WhatsAppShare } from "./whatsapp-share";
@@ -28,6 +30,27 @@ import {
   eventTotals,
   permittedEvents,
 } from "@/lib/invitations/event-rsvp";
+
+type GuestState = "send" | "waiting" | "coming" | "declined";
+type Filter = "all" | GuestState;
+const FILTERS: [Filter, string][] = [
+  ["all", "All"],
+  ["send", "To send"],
+  ["waiting", "Waiting for reply"],
+  ["coming", "Coming"],
+  ["declined", "Can’t come"],
+];
+/** One status per guest, in the words a couple would use. */
+const stateOf = (g: Guest): GuestState =>
+  g.rsvp_status === "declined"
+    ? "declined"
+    : g.rsvp_status === "attending"
+      ? "coming"
+      : g.invitation_sent_at
+        ? "waiting"
+        : "send";
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 /** A small speech bubble for the send button. */
 function ChatIcon() {
@@ -50,7 +73,10 @@ export function GuestsTable({
   liveReady,
   qrCheckin = true,
   otherInvitations = [],
+  messages = { invitation: "", reminder: "" },
 }: {
+  /** The couple's own WhatsApp words; empty uses the standard message. */
+  messages?: MessageTemplates;
   guests: Guest[];
   slug?: string;
   events?: InvitationEvent[];
@@ -67,8 +93,7 @@ export function GuestsTable({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("all");
-  const [delivery, setDelivery] = useState("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState("name");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
@@ -78,7 +103,14 @@ export function GuestsTable({
   const [importing, setImporting] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [copying, setCopying] = useState(false);
-  const [sendingAll, setSendingAll] = useState(false);
+  /** Choosing several guests, to remove them together. */
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const [bulkRemoving, setBulkRemoving] = useState(false);
+  const [templates, setTemplates] = useState(messages);
+  const [writing, setWriting] = useState<"invitation" | "reminder" | null>(null);
+  /** Send all unsent invitations, or remind everyone who hasn't replied. */
+  const [queue, setQueue] = useState<"send" | "remind" | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -89,15 +121,7 @@ export function GuestsTable({
           const term = query.trim().toLowerCase();
           const digits = term.replace(/\D/g, "");
           return (
-            (status === "all" || g.rsvp_status === status) &&
-            (delivery === "all" ||
-              (delivery === "sent"
-                ? !!g.invitation_sent_at
-                : delivery === "opened"
-                  ? !!g.opened_at
-                  : delivery === "unopened"
-                    ? !!g.invitation_sent_at && !g.opened_at
-                    : !g.invitation_sent_at)) &&
+            (filter === "all" || stateOf(g) === filter) &&
             ([g.name, g.group, g.phone, g.email, g.table_name].some((v) =>
               v?.toLowerCase().includes(term),
             ) ||
@@ -113,7 +137,7 @@ export function GuestsTable({
               ? b.invited_count - a.invited_count
               : a.name.localeCompare(b.name),
         ),
-    [guests, query, status, delivery, sort],
+    [guests, query, filter, sort],
   );
   const currentPage = Math.min(
     page,
@@ -135,13 +159,6 @@ export function GuestsTable({
           .join(" · ")}
       </span>
     );
-  const privacy = (g: Guest) =>
-    g.private_link && (
-      <span className="guest-subline">
-        Private · opened on {Math.min(g.device_keys?.length ?? 0, g.invited_count)} of{" "}
-        {g.invited_count}
-      </span>
-    );
   const edit = editing && editing !== "new" ? editing : null;
   function openEditor(guest: Guest | "new") {
     setError("");
@@ -155,6 +172,7 @@ export function GuestsTable({
     if (previewOnly) {
       setMessage("Preview only — no changes were saved.");
       setRemoving(null);
+      setBulkRemoving(false);
       setImporting(false);
       setAssigning(false);
       setCopying(false);
@@ -170,6 +188,10 @@ export function GuestsTable({
         }
         setMessage(typeof success === "function" ? success(result) : success);
         setRemoving(null);
+        if (bulkRemoving) {
+          setBulkRemoving(false);
+          stopSelecting();
+        }
         setImporting(false);
         setAssigning(false);
         setCopying(false);
@@ -179,6 +201,18 @@ export function GuestsTable({
           "Your change could not be confirmed. Refresh before trying again.",
         );
       }
+    });
+  }
+  function stopSelecting() {
+    setSelecting(false);
+    setPicked(new Set());
+  }
+  function toggle(id: string) {
+    setPicked((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
   }
   function save(form: FormData, prepare: boolean) {
@@ -219,218 +253,245 @@ export function GuestsTable({
     ]
       .filter(Boolean)
       .join(" · ");
-  const sentPill = (g: Guest) =>
-    g.opened_at ? (
-      <span className={s.opened} title={`Opened ${new Date(g.opened_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}>
-        Opened
-      </span>
-    ) : (
-      <span className={g.invitation_sent_at ? s.sent : s.unsent}>
-        {g.invitation_sent_at ? "Sent" : "Not sent yet"}
+  const statePill = (g: Guest) => {
+    const state = stateOf(g);
+    const label =
+      state === "coming"
+        ? `Coming · ${g.rsvp_attending_count ?? g.invited_count}`
+        : state === "declined"
+          ? "Can’t come"
+          : state === "send"
+            ? "To send"
+            : g.opened_at
+              ? "Opened"
+              : "Sent";
+    return (
+      <span className={s.state} data-state={state} data-opened={(state === "waiting" && !!g.opened_at) || undefined}>
+        {label}
       </span>
     );
-  const people = (g: Guest) => (
-    <>
-      <span className={s.peopleMain}>{g.invited_count} invited</span>
-      {g.rsvp_status === "attending" && (
-        <span className="guest-subline">{g.rsvp_attending_count ?? g.invited_count} coming{qrCheckin && arrivedCount(g) > 0 ? ` · ${arrivedCount(g)} arrived` : ""}</span>
-      )}
-    </>
-  );
-  const actions = (g: Guest) => (
-    <div className={`guest-actions ${s.actions}`}>
-      {/* The next step is the strong button: sending, until it's done. */}
+  };
+  /** The small line under the status: when it was opened, or that no reply has come. */
+  const stateNote = (g: Guest) => {
+    const state = stateOf(g);
+    const bits = [
+      state === "waiting" && (g.opened_at ? `Opened ${shortDate(g.opened_at)} · no reply yet` : "Not opened yet"),
+      qrCheckin && arrivedCount(g) > 0 && `${arrivedCount(g)} arrived`,
+      g.private_link && `Private link · ${Math.min(g.device_keys?.length ?? 0, g.invited_count)} of ${g.invited_count} phones`,
+    ].filter(Boolean);
+    return bits.length ? <span className={s.note}>{bits.join(" · ")}</span> : null;
+  };
+  const places = (g: Guest) => `${g.invited_count} ${g.invited_count === 1 ? "place" : "places"}`;
+  const sendButton = (g: Guest) => {
+    const first = !g.invitation_sent_at;
+    const label = first ? "Send" : stateOf(g) === "waiting" ? "Remind" : "Send again";
+    return (
       <button
-        className={g.invitation_sent_at ? "btn btn-secondary" : "btn btn-primary guest-send"}
+        type="button"
+        className={`btn ${first ? "btn-primary" : "btn-secondary"} ${s.send}`}
+        data-first={first || undefined}
         disabled={!!setupIssue}
         onClick={() => {
           setError("");
           setSharing(g);
         }}
-        aria-label={`${g.invitation_sent_at ? "Send again to" : "Send invitation to"} ${g.name} on WhatsApp`}
+        aria-label={`${first ? "Send the invitation to" : label === "Remind" ? "Send a reminder to" : "Send again to"} ${g.name} on WhatsApp`}
       >
-        {!g.invitation_sent_at && <ChatIcon />}
-        {g.invitation_sent_at ? "Send again" : "Send invite"}
+        <ChatIcon />
+        <span className={s.sendLabel}>{label}</span>
       </button>
-      <button
-        className="btn btn-secondary"
-        disabled={!!setupIssue}
-        onClick={() => openEditor(g)}
-        aria-label={`${g.name}: details, number and places`}
-      >
-        Details
-      </button>
-    </div>
-  );
-  const sent = guests.filter((g) => !!g.invitation_sent_at).length;
-  const opened = guests.filter((g) => !!g.opened_at).length;
-  const replied = guests.length - totals.pending;
-  const counts = {
-    all: guests.length,
-    pending: totals.pending,
-    attending: guests.filter((g) => g.rsvp_status === "attending").length,
-    declined: guests.filter((g) => g.rsvp_status === "declined").length,
+    );
   };
-  function focus(next: { status?: string; delivery?: string }) {
-    setStatus(next.status ?? "all");
-    setDelivery(next.delivery ?? "all");
+  const counts: Record<Filter, number> = { all: guests.length, send: 0, waiting: 0, coming: 0, declined: 0 };
+  for (const g of guests) counts[stateOf(g)] += 1;
+  // Matches the "To send" filter: guests who replied without a send are not counted.
+  const toSend = guests.filter((g) => stateOf(g) === "send");
+  const waiting = guests.filter((g) => stateOf(g) === "waiting");
+  function focus(next: Filter = "all") {
+    setFilter(next);
     setQuery("");
     setPage(0);
   }
   const disabled = pending || !!setupIssue;
+  const moreItems: MoreMenuItem[] = [
+    {
+      label: "Edit WhatsApp message",
+      hint: "Your own words for every guest",
+      icon: "message",
+      onSelect: () => {
+        setError("");
+        setMessage("");
+        setWriting("invitation");
+      },
+    },
+    {
+      label: "Import from spreadsheet",
+      hint: "Excel, Numbers or Google Sheets",
+      icon: "import",
+      onSelect: () => {
+        setError("");
+        setMessage("");
+        setImporting(true);
+      },
+    },
+    ...(otherInvitations.length
+      ? [{
+          label: "Copy from another invitation",
+          hint: "Bring a guest list across",
+          icon: "copy" as const,
+          onSelect: () => {
+            setError("");
+            setMessage("");
+            setCopying(true);
+          },
+        }]
+      : []),
+    ...(events.length > 1 && guests.length
+      ? [{
+          label: "Invite guests to events",
+          hint: "Choose events for several guests",
+          icon: "events" as const,
+          onSelect: () => {
+            setError("");
+            setMessage("");
+            setAssigning(true);
+          },
+        }]
+      : []),
+    ...(guests.length > 1
+      ? [{
+          label: "Remove guests…",
+          icon: "remove" as const,
+          danger: true,
+          onSelect: () => {
+            setError("");
+            setMessage("");
+            setSelecting(true);
+          },
+        }]
+      : []),
+  ];
   return (
-    <div className="space-y-5">
-      <ol className={s.journey} aria-label="Guest list progress">
-        <li data-done={guests.length > 0 || undefined}>
-          <span className={s.stepNo} aria-hidden="true">{guests.length ? "✓" : "1"}</span>
-          <div>
-            <h2>Add guests</h2>
-            <p>
-              {guests.length
-                ? `${guests.length} ${guests.length === 1 ? "invitation" : "invitations"} · ${totals.reserved} ${totals.reserved === 1 ? "person" : "people"}`
-                : "One row per guest or family."}
-            </p>
-          </div>
-        </li>
-        <li data-done={(guests.length > 0 && sent === guests.length) || undefined}>
-          <span className={s.stepNo} aria-hidden="true">{guests.length > 0 && sent === guests.length ? "✓" : "2"}</span>
-          <div>
-            <h2>Send invitations</h2>
-            <p>
-              {guests.length
-                ? `${sent} of ${guests.length} sent${opened ? ` · ${opened} opened` : ""}`
-                : "Share each personal link."}
-            </p>
-            {guests.length > 0 && (
-              <span className={s.bar} aria-hidden="true"><span style={{ width: `${(sent / guests.length) * 100}%` }} /></span>
-            )}
-            {sent < guests.length && (
-              <div className={s.stepActions}>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={disabled}
-                  onClick={() => {
-                    setError("");
-                    setMessage("");
-                    setSendingAll(true);
-                  }}
-                >
-                  Send all ({guests.length - sent})
-                </button>
-                <button type="button" className={s.stepLink} onClick={() => focus({ delivery: "unsent" })}>
-                  Show {guests.length - sent} not sent
-                </button>
-              </div>
-            )}
-            {!published && guests.length > 0 && (
-              <p className={s.stepNote}>
-                Only you can see your invitation until your first send.{" "}
-                <a href={previewOnly ? "/dev/coastal-options" : "/dashboard/preview"} target="_blank" rel="noreferrer">
-                  Preview it
-                </a>
-              </p>
-            )}
-          </div>
-        </li>
-        <li data-done={(guests.length > 0 && totals.pending === 0) || undefined}>
-          <span className={s.stepNo} aria-hidden="true">{guests.length > 0 && totals.pending === 0 ? "✓" : "3"}</span>
-          <div>
-            <h2>Collect replies</h2>
-            <p>
-              {guests.length
-                ? `${replied} of ${guests.length} replied · ${totals.confirmed} ${totals.confirmed === 1 ? "person" : "people"} attending`
-                : "RSVPs appear here as they arrive."}
-            </p>
-            {guests.length > 0 && (
-              <span className={s.bar} aria-hidden="true"><span style={{ width: `${(replied / guests.length) * 100}%` }} /></span>
-            )}
-            {qrCheckin && totals.arrived > 0 && <p>{totals.arrived} checked in</p>}
-            {totals.pending > 0 && sent > 0 && (
-              <button type="button" className={s.stepLink} onClick={() => focus({ status: "pending" })}>
-                Show {totals.pending} awaiting reply
-              </button>
-            )}
-          </div>
-        </li>
-      </ol>
-      {eventRsvp && (
-        <section
-          aria-label="Event attendance totals"
-          className="grid gap-3 sm:grid-cols-3"
-        >
-          {eventTotals(guests, events).map(
-            ({ event, attending, declined, pending }) => (
-              <div className="card p-4" key={event.id}>
-                <h3 className="font-semibold">{event.title}</h3>
-                <p>{attending} people attending</p>
-                <p className="text-xs text-muted">
-                  {pending} invitations awaiting event choices · {declined} not
-                  attending
-                </p>
-              </div>
-            ),
-          )}
-        </section>
-      )}
+    <div className={s.page}>
       {setupIssue && (
         <p className="notice notice-error" role="alert">
           {setupIssue}
         </p>
       )}
+      {guests.length > 0 && (
+        <section className={s.next} data-done={(!toSend.length && !waiting.length) || undefined} aria-labelledby="guests-next">
+          <div className={s.nextText}>
+            {toSend.length ? (
+              <>
+                <h2 id="guests-next">
+                  {toSend.length === 1
+                    ? "1 guest hasn’t got their invitation yet"
+                    : `${toSend.length} guests haven’t got their invitation yet`}
+                </h2>
+                <p>
+                  {published ? (
+                    "Send them one after another on WhatsApp. You press send in WhatsApp each time."
+                  ) : (
+                    <>
+                      Only you can see your invitation until your first send.{" "}
+                      <a href={previewOnly ? "/dev/coastal-options" : "/dashboard/preview"} target="_blank" rel="noreferrer">
+                        Preview it first
+                      </a>
+                    </>
+                  )}
+                </p>
+                <div className={s.nextActions}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={disabled}
+                    onClick={() => {
+                      setError("");
+                      setMessage("");
+                      setQueue("send");
+                    }}
+                  >
+                    <ChatIcon />
+                    Send all ({toSend.length})
+                  </button>
+                  <button type="button" className={s.textButton} onClick={() => focus("send")}>
+                    Show them
+                  </button>
+                </div>
+              </>
+            ) : waiting.length ? (
+              <>
+                <h2 id="guests-next">
+                  {waiting.length === 1 ? "1 guest hasn’t replied yet" : `${waiting.length} guests haven’t replied yet`}
+                </h2>
+                <p>Everyone has their invitation. A friendly reminder on WhatsApp usually does it.</p>
+                <div className={s.nextActions}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={disabled}
+                    onClick={() => {
+                      setError("");
+                      setMessage("");
+                      setQueue("remind");
+                    }}
+                  >
+                    <ChatIcon />
+                    Send reminders ({waiting.length})
+                  </button>
+                  <button type="button" className={s.textButton} onClick={() => focus("waiting")}>
+                    Show them
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 id="guests-next">Everyone has replied</h2>
+                <p>All {guests.length} invitations are sent and answered. New replies and changes still show up here.</p>
+              </>
+            )}
+          </div>
+          <dl className={s.stats}>
+            <div>
+              <dt>Invited</dt>
+              <dd>{totals.reserved}</dd>
+              <small>{guests.length} {guests.length === 1 ? "invitation" : "invitations"}</small>
+            </div>
+            <div>
+              <dt>Coming</dt>
+              <dd>{totals.confirmed}</dd>
+              <small>{guests.length - totals.pending} of {guests.length} replied</small>
+            </div>
+            {qrCheckin && totals.arrived > 0 && (
+              <div>
+                <dt>Arrived</dt>
+                <dd>{totals.arrived}</dd>
+                <small>checked in</small>
+              </div>
+            )}
+          </dl>
+        </section>
+      )}
+      {eventRsvp && guests.length > 0 && (
+        <section aria-label="Event attendance totals" className={s.events}>
+          {eventTotals(guests, events).map(({ event, attending, declined, pending }) => (
+            <div key={event.id}>
+              <h3>{event.title}</h3>
+              <p><b>{attending}</b> coming</p>
+              <small>{pending} waiting · {declined} not coming</small>
+            </div>
+          ))}
+        </section>
+      )}
       <div className={s.head}>
-        <h2 className="text-lg font-semibold">Guest list</h2>
+        <h2>
+          Guest list {guests.length > 0 && <span className={s.count}>{guests.length}</span>}
+        </h2>
         <div className={s.headActions}>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={disabled}
-            onClick={() => {
-              setError("");
-              setMessage("");
-              setImporting(true);
-            }}
-          >
-            <span className={s.longLabel}>Import from spreadsheet</span>
-            <span className={s.shortLabel} aria-hidden="true">Import list</span>
-          </button>
-          {otherInvitations.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={disabled}
-              onClick={() => {
-                setError("");
-                setMessage("");
-                setCopying(true);
-              }}
-            >
-              <span className={s.longLabel}>Copy from another invitation</span>
-              <span className={s.shortLabel} aria-hidden="true">Copy guests</span>
-            </button>
-          )}
-          {events.length > 1 && guests.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={disabled}
-              onClick={() => {
-                setError("");
-                setMessage("");
-                setAssigning(true);
-              }}
-            >
-              <span className={s.longLabel}>Set events for guests</span>
-              <span className={s.shortLabel} aria-hidden="true">Set events</span>
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={disabled}
-            onClick={() => openEditor("new")}
-          >
-            + Add guest
+          <MoreMenu items={moreItems} disabled={disabled} />
+          <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => openEditor("new")}>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+            Add guest
           </button>
         </div>
       </div>
@@ -442,7 +503,7 @@ export function GuestsTable({
             <input
               className="input"
               type="search"
-              placeholder="Search name, number or group"
+              placeholder="Search by name, group or number"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -450,46 +511,7 @@ export function GuestsTable({
               }}
             />
           </label>
-          <div className={s.chips} role="group" aria-label="Filter by reply">
-            {(
-              [
-                ["all", "All"],
-                ["pending", "Awaiting"],
-                ["attending", "Attending"],
-                ["declined", "Can’t attend"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={status === value}
-                onClick={() => {
-                  setStatus(value);
-                  setPage(0);
-                }}
-              >
-                {label} <span>{counts[value]}</span>
-              </button>
-            ))}
-          </div>
-          <label className={s.select}>
-            <span className="sr-only">Filter by invitation</span>
-            <select
-              className="input"
-              value={delivery}
-              onChange={(e) => {
-                setDelivery(e.target.value);
-                setPage(0);
-              }}
-            >
-              <option value="all">Sent and not sent</option>
-              <option value="unsent">Not sent yet</option>
-              <option value="sent">Sent</option>
-              <option value="unopened">Sent, not opened</option>
-              <option value="opened">Opened</option>
-            </select>
-          </label>
-          <label className={s.select}>
+          <label className={s.sort}>
             <span className="sr-only">Sort</span>
             <select
               className="input"
@@ -501,9 +523,25 @@ export function GuestsTable({
             >
               <option value="name">Name A–Z</option>
               <option value="name-desc">Name Z–A</option>
-              <option value="size">Largest parties first</option>
+              <option value="size">Biggest parties first</option>
             </select>
           </label>
+          <div className={s.chips} role="group" aria-label="Show guests">
+            {FILTERS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                data-state={value}
+                onClick={() => {
+                  setFilter(value);
+                  setPage(0);
+                }}
+              >
+                {label} <span>{counts[value]}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {message && (
@@ -511,80 +549,76 @@ export function GuestsTable({
           {message}
         </p>
       )}
-      {error && !editing && !removing && !importing && !assigning && !copying && (
+      {error && !editing && !removing && !bulkRemoving && !importing && !assigning && !copying && (
         <p className="notice notice-error" role="alert">
           {error}
         </p>
       )}
       {visible.length ? (
-        <>
-          <div className="guest-table-wrap">
-            <table className={`guest-table ${s.table}`}>
-              <caption className="sr-only">
-                Guest invitations, RSVP responses and attendance
-              </caption>
-              <thead>
-                <tr>
-                  {["Guest", "WhatsApp", "Invitation", "Reply", "People", ""].map((title, i) => (
-                    <th scope="col" key={i}>
-                      {title || <span className="sr-only">Actions</span>}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((g) => (
-                  <tr key={g.id}>
-                    <th scope="row">
-                      <span className="guest-name">{g.name}</span>
-                      <span className="guest-subline">{details(g)}</span>
-                    </th>
-                    <td className="whitespace-nowrap">
-                      {g.phone || <span className={s.missing}>Add a number</span>}
-                    </td>
-                    <td>
-                      {sentPill(g)}
-                      {privacy(g)}
-                    </td>
-                    <td>
-                      <StatusBadge status={g.rsvp_status} />
-                      {attendance(g)}
-                    </td>
-                    <td className={s.people}>
-                      {people(g)}
-                    </td>
-                    <td>{actions(g)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className={s.listWrap}>
+          <div className={s.listHead} aria-hidden="true">
+            <span>Guest</span>
+            <span>Status</span>
+            <span>People</span>
+            <span />
           </div>
-          <div className="guest-mobile-list">
+          <ul className={s.list} aria-label="Guests">
             {visible.map((g) => (
-              <article className={s.card} key={g.id}>
-                <div className={s.cardTop}>
-                  <div className="min-w-0">
-                    <h3 className="break-words">{g.name}</h3>
-                    <p className="guest-subline">{details(g)}</p>
-                  </div>
-                  <StatusBadge status={g.rsvp_status} />
+              <li
+                key={g.id}
+                className={s.row}
+                data-state={stateOf(g)}
+                data-selecting={selecting || undefined}
+                data-picked={(selecting && picked.has(g.id)) || undefined}
+              >
+                <button
+                  type="button"
+                  className={s.who}
+                  disabled={!!setupIssue}
+                  onClick={() => (selecting ? toggle(g.id) : openEditor(g))}
+                  {...(selecting
+                    ? { role: "checkbox", "aria-checked": picked.has(g.id), "aria-label": `Remove ${g.name}` }
+                    : { "aria-label": `${g.name}: open details` })}
+                >
+                  {selecting && <span className={s.tick} aria-hidden="true" />}
+                  <span className={s.name}>{g.name}</span>
+                  <span className={s.sub}>
+                    {[details(g), places(g)].join(" · ")}
+                    {!g.phone && <span className={s.missing}> · No WhatsApp number</span>}
+                  </span>
+                </button>
+                <div className={s.status}>
+                  {statePill(g)}
+                  {stateNote(g)}
+                  {attendance(g)}
                 </div>
-                <dl className={s.facts}>
-                  <div><dt>WhatsApp</dt><dd>{g.phone || <span className={s.missing}>Add a number</span>}</dd></div>
-                  <div><dt>People</dt><dd>{people(g)}</dd></div>
-                  <div><dt>Invitation</dt><dd>{sentPill(g)}{privacy(g)}</dd></div>
-                </dl>
-                {attendance(g)}
-                {actions(g)}
-              </article>
+                <div className={s.people}>
+                  <span><b>{g.invited_count}</b> invited</span>
+                  {g.rsvp_status === "attending" && (
+                    <span>{g.rsvp_attending_count ?? g.invited_count} coming</span>
+                  )}
+                </div>
+                <div className={s.rowActions} hidden={selecting}>
+                  {sendButton(g)}
+                  <svg className={s.chevron} viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+              </li>
             ))}
-          </div>
-        </>
+          </ul>
+        </div>
       ) : guests.length ? (
-        <div className="card empty-state">
-          <h2>No guests match</h2>
-          <p>Try another search, or show everyone again.</p>
-          <button type="button" className="btn btn-secondary mt-6" onClick={() => focus({})}>
+        <div className={`card ${s.empty}`}>
+          <h2>No guests here</h2>
+          <p>
+            {filter === "send"
+              ? "Everyone has their invitation."
+              : filter === "waiting"
+                ? "No one is waiting to reply."
+                : "Try another search, or show everyone again."}
+          </p>
+          <button type="button" className="btn btn-secondary" onClick={() => focus()}>
             Show all guests
           </button>
         </div>
@@ -604,6 +638,52 @@ export function GuestsTable({
                 Copy from another invitation
               </button>
             )}
+          </div>
+        </div>
+      )}
+      {selecting && (
+        <div className={s.selectBar} role="region" aria-label="Remove guests">
+          <p aria-live="polite">
+            {picked.size ? (
+              <>
+                <b>{picked.size}</b> {picked.size === 1 ? "guest" : "guests"} to remove
+              </>
+            ) : (
+              "Tick the guests you want to remove"
+            )}
+          </p>
+          {filtered.length > 0 && (
+            <button
+              type="button"
+              className={s.textButton}
+              onClick={() =>
+                setPicked(
+                  filtered.every((g) => picked.has(g.id))
+                    ? new Set()
+                    : new Set(filtered.map((g) => g.id)),
+                )
+              }
+            >
+              {filtered.every((g) => picked.has(g.id))
+                ? "Untick all"
+                : `Tick all ${filtered.length}${filter !== "all" || query.trim() ? " shown" : ""}`}
+            </button>
+          )}
+          <div className={s.selectActions}>
+            <button type="button" className="btn btn-secondary" onClick={stopSelecting}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={`btn btn-primary ${s.danger}`}
+              disabled={!picked.size || pending}
+              onClick={() => {
+                setError("");
+                setBulkRemoving(true);
+              }}
+            >
+              {picked.size === 1 ? "Remove 1 guest" : picked.size ? `Remove ${picked.size} guests` : "Remove"}
+            </button>
           </div>
         </div>
       )}
@@ -657,16 +737,14 @@ export function GuestsTable({
             title={g ? g.name : "Add a guest"}
             meta={
               g
-                ? [details(g), `${g.invited_count} ${g.invited_count === 1 ? "place" : "places"}`, g.phone || "No WhatsApp number yet"].join(" · ")
+                ? [details(g), places(g), g.phone || "No WhatsApp number yet"].join(" · ")
                 : "One row per guest or family. You can send their invitation straight after saving."
             }
             status={
               g ? (
                 <>
-                  {sentPill(g)}
-                  <span className={`guest-status-badge guest-status-${g.rsvp_status}`}>
-                    {g.rsvp_status === "attending" ? "Attending" : g.rsvp_status === "declined" ? "Can’t attend" : "Awaiting reply"}
-                  </span>
+                  {statePill(g)}
+                  {stateNote(g)}
                 </>
               ) : undefined
             }
@@ -699,6 +777,9 @@ export function GuestsTable({
                 embedded
                 coupleName={coupleName}
                 qrCheckin={qrCheckin}
+                template={templates.invitation}
+                reminderTemplate={templates.reminder}
+                onEditMessage={setWriting}
                 onClose={() => setSharing(null)}
                 onEdit={() => {
                   setSharing(null);
@@ -741,9 +822,62 @@ export function GuestsTable({
           </GuestPanel>
         );
       })()}
+      {bulkRemoving && (() => {
+        const chosen = guests.filter((g) => picked.has(g.id));
+        const sent = chosen.filter((g) => g.invitation_sent_at).length;
+        return (
+          <Dialog
+            title={chosen.length === 1 ? "Remove 1 guest?" : `Remove ${chosen.length} guests?`}
+            className={s.confirm}
+            onClose={() => {
+              if (!pending) setBulkRemoving(false);
+            }}
+          >
+            <p className="mb-3">
+              {chosen.slice(0, 5).map((g) => g.name).join(", ")}
+              {chosen.length > 5 ? ` and ${chosen.length - 5} more` : ""}.
+            </p>
+            <p className="mb-5">
+              Their replies will be deleted
+              {sent ? `, and the ${sent === 1 ? "personal link you already sent" : `${sent} personal links you already sent`} will stop working` : ""}
+              . This can’t be undone.
+            </p>
+            {error && (
+              <p role="alert" className="notice notice-error mb-4">
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <button
+                className="btn btn-secondary"
+                disabled={pending}
+                onClick={() => setBulkRemoving(false)}
+              >
+                {chosen.length === 1 ? "Keep guest" : "Keep them"}
+              </button>
+              <button
+                className={`btn btn-primary ${s.danger}`}
+                disabled={pending}
+                onClick={() =>
+                  run(
+                    () => deleteGuests(chosen.map((g) => g.id)),
+                    (r) => {
+                      const n = "removed" in r ? (r.removed as number) : chosen.length;
+                      return `${n} ${n === 1 ? "guest" : "guests"} removed.`;
+                    },
+                  )
+                }
+              >
+                {pending ? "Removing…" : chosen.length === 1 ? "Remove guest" : `Remove ${chosen.length} guests`}
+              </button>
+            </div>
+          </Dialog>
+        );
+      })()}
       {removing && (
         <Dialog
           title="Remove guest?"
+          className={s.confirm}
           onClose={() => {
             if (!pending) setRemoving(null);
           }}
@@ -766,7 +900,7 @@ export function GuestsTable({
               Cancel
             </button>
             <button
-              className="btn btn-primary"
+              className={`btn btn-primary ${s.danger}`}
               disabled={pending}
               onClick={() =>
                 run(() => deleteGuest(removing.id), "Guest removed.")
@@ -792,16 +926,40 @@ export function GuestsTable({
           }
         />
       )}
-      {sendingAll && (
+      {queue && (
         <SendQueue
-          guests={guests.filter((g) => !g.invitation_sent_at)}
+          key={queue}
+          reminder={queue === "remind"}
+          guests={queue === "remind" ? waiting : toSend}
           slug={slug}
           coupleName={coupleName}
           published={published}
           onUpdated={() => router.refresh()}
-          onClose={() => setSendingAll(false)}
+          onClose={() => setQueue(null)}
           previewOnly={previewOnly}
           ready={liveReady}
+          template={queue === "remind" ? templates.reminder : templates.invitation}
+          onEditMessage={() => setWriting(queue === "remind" ? "reminder" : "invitation")}
+        />
+      )}
+      {writing && (
+        <MessageDialog
+          templates={templates}
+          coupleName={coupleName}
+          sample={guests[0] ?? null}
+          initial={writing}
+          previewOnly={previewOnly}
+          onClose={() => setWriting(null)}
+          onSaved={(saved) => {
+            setTemplates(saved);
+            setWriting(null);
+            setMessage(
+              previewOnly
+                ? "Preview only — the message was not saved."
+                : "Message saved. Every guest gets these words from now on.",
+            );
+            if (!previewOnly) router.refresh();
+          }}
         />
       )}
       {copying && (

@@ -1,0 +1,137 @@
+.dialog.dialog {
+  width: min(980px, calc(100vw - 20px));
+}
+.body {
+  display: grid;
+  gap: 16px;
+}
+.intro {
+  margin: 0;
+  color: var(--wd-mauve-deep, #6a4847);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.grid {
+  display: grid;
+  gap: 18px;
+}
+.write,
+.preview {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+.label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.text {
+  min-height: 220px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fields button {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fffdf9;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fields button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.warn {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8a3d12;
+}
+.reset {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* A plain WhatsApp-like look, so it reads as "this is what arrives". */
+.chat {
+  padding: 14px;
+  border-radius: 14px;
+  background: #ece5dd;
+}
+.bubble {
+  margin: 0;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px 10px 10px 2px;
+  background: #fff;
+  box-shadow: 0 1px 1px #0000001a;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #1f1f1f;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (min-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  /* The workspace is drawn at 70%, so sizes are larger here. */
+  .dialog.dialog {
+    width: min(1400px, calc(100vw / 0.7 - 96px));
+    max-height: calc(100dvh / 0.7 - 96px);
+  }
+  .body {
+    gap: 22px;
+  }
+  .intro,
+  .label,
+  .bubble {
+    font-size: 20px;
+  }
+  .text {
+    font-size: 20px;
+    min-height: 340px;
+  }
+  .fields,
+  .fields button,
+  .warn,
+  .reset {
+    font-size: 18px;
+  }
+  .fields button {
+    padding: 7px 14px;
+  }
+  .chat {
+    padding: 20px;
+    border-radius: 18px;
+  }
+  .grid {
+    gap: 32px;
+  }
+}

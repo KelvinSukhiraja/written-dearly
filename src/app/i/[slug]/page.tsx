@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cache } from "react";
 import { invitationChrome } from "@/lib/invitations/chrome";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { PrivateInvitation } from "@/components/invitation/private-invitation";
 import { OpenedPing } from "@/components/invitation/opened-ping";
@@ -9,6 +9,7 @@ import { deviceAccess, DEVICE_COOKIE } from "@/lib/invitations/device";
 import { PageReveal } from "@/components/motion/page-reveal";
 import { InvitationTemplate } from "@/components/templates";
 import { coupleNames } from "@/lib/invitations/display";
+import { parseInvitationTheme } from "@/lib/invitations/theme";
 import { createClient } from "@/lib/supabase/server";
 import type { Invitation, GuestContext } from "@/lib/supabase/types";
 import { loadInvitationWishes } from "@/lib/invitations/wishes";
@@ -61,13 +62,37 @@ export async function generateMetadata({
     return { title: "Invitation" };
   }
   const names = coupleNames(loaded.invitation);
+  const title = names ? `${names} · Written Dearly` : "Invitation · Written Dearly";
+  const description = names
+    ? `You are invited to the wedding of ${names}.`
+    : "A wedding invitation.";
+  // The picture WhatsApp and other apps show with the link: the couple's
+  // chosen one, otherwise their cover photo.
+  const picture =
+    parseInvitationTheme(loaded.invitation.theme).share_image_url ||
+    loaded.invitation.cover_photo_url ||
+    "";
+  // Served as a small JPEG by /api/share-image, with a version so a new
+  // picture gets a new address and apps fetch it again.
+  let version = 0;
+  for (const c of picture) version = (version * 31 + c.charCodeAt(0)) | 0;
+  const head = await headers();
+  const host = head.get("x-forwarded-host") ?? head.get("host");
+  const proto = head.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  const image =
+    picture && loaded.invitation.published && host
+      ? `${proto}://${host}/api/share-image/${encodeURIComponent(slug)}?v=${(version >>> 0).toString(36)}`
+      : "";
+  const images = image
+    ? [{ url: image, width: 1200, height: 630, alt: names || "Wedding invitation" }]
+    : undefined;
   return {
-    title: names ? `${names} · Written Dearly` : "Invitation · Written Dearly",
+    title,
     robots: { index: false, follow: false },
     referrer: "no-referrer",
-    description: names
-      ? `You are invited to the wedding of ${names}.`
-      : "A wedding invitation.",
+    description,
+    openGraph: { type: "website", siteName: "Written Dearly", title, description, images },
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
   };
 }
 

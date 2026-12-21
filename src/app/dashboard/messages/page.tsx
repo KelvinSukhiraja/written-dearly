@@ -25,11 +25,12 @@ export default async function Wishes() {
     .sort((a, b) => (b.responded_at || "").localeCompare(a.responded_at || ""));
   return (
     <div className={`${editorialItalic.variable} space-y-6`}>
-      <GuestSections />
       <PageHeader
+        divider={false}
         title="Wishes"
         description="Every wish your guests leave with their reply. Choose which ones appear on your invitation."
       />
+      <GuestSections />
       <WishesManager items={wishes.data ?? []} ready={ready} />
       {older.length > 0 && (
         <section className="space-y-4" aria-labelledby="older-title">
