@@ -311,3 +311,9 @@ invitation designs guests see are unchanged). Headings keep the display font.
   "⋯" uses the same look, with a quiet round trigger.
 - **Filter chips:** lighter outline, smaller, with each count in its own badge.
 - **Editor section list:** sans instead of the display font.
+
+## "Show them" removed — 21 December 2026
+
+The next-step bar's "Show them" link only switched the list filter; the list is
+below the bar, so nothing visibly happened and it confused the user. Removed.
+The filter chips do the same job in place.

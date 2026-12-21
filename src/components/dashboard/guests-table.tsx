@@ -414,9 +414,6 @@ export function GuestsTable({
                     <ChatIcon />
                     Send all ({toSend.length})
                   </button>
-                  <button type="button" className={s.textButton} onClick={() => focus("send")}>
-                    Show them
-                  </button>
                 </div>
               </>
             ) : waiting.length ? (
@@ -438,9 +435,6 @@ export function GuestsTable({
                   >
                     <ChatIcon />
                     Send reminders ({waiting.length})
-                  </button>
-                  <button type="button" className={s.textButton} onClick={() => focus("waiting")}>
-                    Show them
                   </button>
                 </div>
               </>
