@@ -11,6 +11,8 @@ export const GUEST_UPGRADE_MESSAGE =
   "Guest setup needs an update before contacts can be saved or invitations shared. Your existing guests are safe. Please contact the site administrator.";
 
 export function guestDatabaseError(error: SupabaseError) {
+  if (error?.code === "22P02" && /GuestSide/.test(error.message ?? ""))
+    return "“Bride & Groom” isn’t available yet. Choose Bride or Groom for now.";
   return isMissingGuestUpgrade(error)
     ? GUEST_UPGRADE_MESSAGE
     : error?.message ?? "Please try again.";

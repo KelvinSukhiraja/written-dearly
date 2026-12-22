@@ -2,12 +2,13 @@
 import { useMemo, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { checkGuestCsv, CSV_EXAMPLE, type CsvGuest, type CsvLine } from "@/lib/guests/csv";
+import { GUEST_SIDES } from "@/lib/guests/side";
 import type { Guest } from "@/lib/supabase/types";
 import s from "./guest-import.module.css";
 
 const COLUMNS = [
   ["name", true, "The guest or family, as it should read on the invitation.", "The Wibowo family"],
-  ["side", true, "Whose guest they are: bride or groom.", "groom"],
+  ["side", true, "Who invited them: bride, groom or both.", "groom"],
   ["phone", true, "WhatsApp number, starting with the country code.", "+62 812 3456 7890"],
   ["invited_count", false, "How many people this invitation is for, including the guest. Leave empty for 1.", "4"],
   ["email", false, "Only needed if you will send by email.", "amara@example.com"],
@@ -197,7 +198,7 @@ export function GuestImport({
                       <span>
                         <strong>{g.name}</strong>
                         <span className={s.meta}>
-                          {g.phone} · {g.side === "bride" ? "Bride" : "Groom"} · {g.invited_count} {g.invited_count === 1 ? "person" : "people"}
+                          {g.phone} · {GUEST_SIDES[g.side]} · {g.invited_count} {g.invited_count === 1 ? "person" : "people"}
                           {g.group && ` · ${g.group}`}
                         </span>
                         {dup && <span className={s.dupTag}>{skipDuplicates ? "Skipped · possible duplicate" : "Possible duplicate"}</span>}

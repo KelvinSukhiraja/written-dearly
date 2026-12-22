@@ -5,6 +5,7 @@ import { requireInvitation } from "@/lib/dashboard/session";
 import { seatCount, receptionToken } from "@/lib/invitations/validation";
 import type { Guest } from "@/lib/supabase/types";
 import { guestDatabaseError } from "@/lib/guests/errors";
+import { isGuestSide } from "@/lib/guests/side";
 import { normalizeGuestPhone, PHONE_ERROR } from "@/lib/guests/contact";
 import { mergeInvitationTheme, parseInvitationTheme } from "@/lib/invitations/theme";
 import { eventAccessFromForm, eventChoices, permittedEvents } from "@/lib/invitations/event-rsvp";
@@ -36,8 +37,8 @@ export async function saveGuest(id: string, form: FormData) {
   const phone = normalizeGuestPhone(text("phone"));
   if (!phone) return { ok: false, error: PHONE_ERROR };
   const side = text("side");
-  if (!["bride", "groom"].includes(side))
-    return { ok: false, error: "Choose bride or groom." };
+  if (!isGuestSide(side))
+    return { ok: false, error: "Choose who invited this guest." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { ok: false, error: "Enter a valid email address." };
   const theme = parseInvitationTheme(invitation.theme);

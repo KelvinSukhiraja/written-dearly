@@ -17,6 +17,7 @@ import {
   PHONE_ERROR,
 } from "@/lib/guests/contact";
 import type { Guest, GuestSide, RsvpStatus } from "@/lib/supabase/types";
+import { isGuestSide } from "@/lib/guests/side";
 
 export type ActionResult =
   | { ok: true; guest?: Guest }
@@ -270,7 +271,7 @@ export async function addGuest(
 ): Promise<ActionResult> {
   const { supabase, invitation } = await requireInvitation();
   const name = asString(formData.get("name"));
-  const side = asString(formData.get("side")) as GuestSide;
+  const side = asString(formData.get("side"));
   const phone = normalizeGuestPhone(asString(formData.get("phone")));
   const email = asString(formData.get("email"));
   const invitedCount = seatCount(
@@ -281,7 +282,7 @@ export async function addGuest(
     !name ||
     name.length > 200 ||
     !invitedCount ||
-    (side !== "bride" && side !== "groom")
+    !isGuestSide(side)
   ) {
     return {
       ok: false,
@@ -346,7 +347,7 @@ export async function importGuests(
         !row ||
         typeof row.name !== "string" ||
         !row.name.trim() ||
-        !["bride", "groom"].includes(row.side) ||
+        !isGuestSide(row.side) ||
         (row.phone !== undefined && typeof row.phone !== "string") ||
         (row.email !== undefined && typeof row.email !== "string") ||
         (row.group !== undefined && typeof row.group !== "string") ||
@@ -382,9 +383,7 @@ export async function importGuests(
       email: row.email?.trim().slice(0, 254) || null,
       invited_count: Math.max(1, row.invited_count ?? 1),
     }))
-    .filter(
-      (row) => row.name && (row.side === "bride" || row.side === "groom"),
-    );
+    .filter((row) => row.name);
 
   if (payload.length === 0) {
     return { ok: false, error: "No valid guest rows found in the CSV." };

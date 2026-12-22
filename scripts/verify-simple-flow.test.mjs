@@ -126,6 +126,13 @@ test("CSV import preserves WhatsApp numbers and total reserved places", () => {
   assert.throws(() => parseGuestCsv("name,side,invited_count\nAlex,bride,2.5"));
 });
 
+test("CSV import reads a guest invited by both, however it is typed", () => {
+  const sides = ["both", "Bride & Groom", "bride and groom", "Groom/Bride", "GROOM"];
+  const guests = parseGuestCsv("name,side,phone\n" + sides.map((side, i) => `Guest ${i},${side},+44770090012${i}`).join("\n"));
+  assert.deepEqual(guests.map((g) => g.side), ["both", "both", "both", "both", "groom"]);
+  assert.throws(() => parseGuestCsv("name,side,phone\nAlex,friend,+447700900123"), /side .* row 2/);
+});
+
 test("CSV import reads Excel's semicolon files and numbers without their +62", () => {
   const guests = parseGuestCsv(
     "name;side;phone;email;group;invited_count\r\n" +

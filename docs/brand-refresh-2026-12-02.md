@@ -317,3 +317,18 @@ invitation designs guests see are unchanged). Headings keep the display font.
 The next-step bar's "Show them" link only switched the list filter; the list is
 below the bar, so nothing visibly happened and it confused the user. Removed.
 The filter chips do the same job in place.
+
+## Guest list buttons and "Bride & Groom" — 22 December 2026
+
+- The More menu is gone from the Guests page. "Edit message", "Choose events"
+  (only with several events) and "Remove guests" are visible buttons. On phones
+  they share one line under the title.
+- "Add guest" is a dropdown: Add one by one, Import a list, and Copy from
+  another invitation when there is one. `more-menu` is now `action-menu`.
+- "Invited by" has a third choice, Bride & Groom (`both`), in the form, the
+  spreadsheet import ("both", "Bride & Groom", "bride and groom") and the event
+  picker. Values and labels live in `src/lib/guests/side.ts`.
+- `supabase/proposals/guest-side-both.sql` adds `both` to the `GuestSide` enum.
+  Approved and applied to the live database on 22 December 2026. A database
+  without it shows a message to pick Bride or Groom.
+- The guest window now fits its content instead of stretching to full height.

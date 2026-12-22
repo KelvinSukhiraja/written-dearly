@@ -1,4 +1,4 @@
-export type GuestSide = "bride" | "groom";
+export type GuestSide = "bride" | "groom" | "both";
 export type RsvpStatus = "pending" | "attending" | "declined";
 export type EventResponses = Record<string, "attending" | "declined">;
 

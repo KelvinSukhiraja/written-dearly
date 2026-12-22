@@ -48,6 +48,7 @@ export function GuestEventsDialog({
     const sides = [
       { label: "Bride’s guests", ids: guests.filter((g) => g.side === "bride").map((g) => g.id) },
       { label: "Groom’s guests", ids: guests.filter((g) => g.side === "groom").map((g) => g.id) },
+      { label: "Bride & Groom’s guests", ids: guests.filter((g) => g.side === "both").map((g) => g.id) },
     ];
     const groups = new Map<string, string[]>();
     for (const g of guests) {

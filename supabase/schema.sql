@@ -1,7 +1,7 @@
 -- Written Dearly schema (already applied to the Supabase project).
 -- Future changes should be new SQL files in this folder, then run in the Supabase SQL editor.
 
-CREATE TYPE "GuestSide" AS ENUM ('bride', 'groom');
+CREATE TYPE "GuestSide" AS ENUM ('bride', 'groom', 'both');
 CREATE TYPE "RsvpStatus" AS ENUM ('pending', 'attending', 'declined');
 
 CREATE TABLE "users" (

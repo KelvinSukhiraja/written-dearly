@@ -12,7 +12,7 @@ import {
 } from "@/app/dashboard/actions";
 import { saveGuest, setGuestEvents } from "@/app/dashboard/guest-actions";
 import { Dialog } from "@/components/ui/dialog";
-import { MoreMenu, type MoreMenuItem } from "./more-menu";
+import { ActionMenu, MenuGlyph, type ActionMenuItem } from "./action-menu";
 import { GuestForm } from "./guest-form";
 import { GuestImport } from "./guest-import";
 import { GuestEventsDialog } from "./guest-events-dialog";
@@ -23,6 +23,7 @@ import { copyGuestsFrom } from "@/app/dashboard/invitations-actions";
 import s from "./guests.module.css";
 import { WhatsAppShare } from "./whatsapp-share";
 import { guestSummary, arrivedCount } from "@/lib/guests/summary";
+import { sideGuest } from "@/lib/guests/side";
 import type { Guest } from "@/lib/supabase/types";
 import type { InvitationEvent } from "@/lib/invitations/theme";
 import {
@@ -244,7 +245,7 @@ export function GuestsTable({
   }
   const details = (g: Guest) =>
     [
-      g.side === "bride" ? "Bride’s guest" : "Groom’s guest",
+      sideGuest(g.side),
       g.group,
       g.table_name && `Table ${g.table_name}`,
       g.event_ids?.length && events.length > 1
@@ -313,61 +314,31 @@ export function GuestsTable({
     setPage(0);
   }
   const disabled = pending || !!setupIssue;
-  const moreItems: MoreMenuItem[] = [
+  /** Clears old notices, then opens a window or starts choosing guests. */
+  const opening = (show: () => void) => () => {
+    setError("");
+    setMessage("");
+    show();
+  };
+  const addItems: ActionMenuItem[] = [
     {
-      label: "Edit WhatsApp message",
-      hint: "Your own words for every guest",
-      icon: "message",
-      onSelect: () => {
-        setError("");
-        setMessage("");
-        setWriting("invitation");
-      },
+      label: "Add one by one",
+      hint: "Type in a guest or family",
+      icon: "person",
+      onSelect: () => openEditor("new"),
     },
     {
-      label: "Import from spreadsheet",
+      label: "Import a list",
       hint: "Excel, Numbers or Google Sheets",
       icon: "import",
-      onSelect: () => {
-        setError("");
-        setMessage("");
-        setImporting(true);
-      },
+      onSelect: opening(() => setImporting(true)),
     },
     ...(otherInvitations.length
       ? [{
           label: "Copy from another invitation",
           hint: "Bring a guest list across",
           icon: "copy" as const,
-          onSelect: () => {
-            setError("");
-            setMessage("");
-            setCopying(true);
-          },
-        }]
-      : []),
-    ...(events.length > 1 && guests.length
-      ? [{
-          label: "Invite guests to events",
-          hint: "Choose events for several guests",
-          icon: "events" as const,
-          onSelect: () => {
-            setError("");
-            setMessage("");
-            setAssigning(true);
-          },
-        }]
-      : []),
-    ...(guests.length > 1
-      ? [{
-          label: "Remove guests…",
-          icon: "remove" as const,
-          danger: true,
-          onSelect: () => {
-            setError("");
-            setMessage("");
-            setSelecting(true);
-          },
+          onSelect: opening(() => setCopying(true)),
         }]
       : []),
   ];
@@ -481,13 +452,25 @@ export function GuestsTable({
         <h2>
           Guest list {guests.length > 0 && <span className={s.count}>{guests.length}</span>}
         </h2>
-        <div className={s.headActions}>
-          <MoreMenu items={moreItems} disabled={disabled} />
-          <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => openEditor("new")}>
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
-            Add guest
-          </button>
-        </div>
+        {guests.length > 0 && (
+          <div className={s.tools}>
+            <button type="button" className="btn btn-secondary" disabled={disabled || selecting} onClick={opening(() => setWriting("invitation"))}>
+              <MenuGlyph name="message" className={s.toolIcon} />
+              Edit message
+            </button>
+            {events.length > 1 && (
+              <button type="button" className="btn btn-secondary" disabled={disabled || selecting} onClick={opening(() => setAssigning(true))}>
+                <MenuGlyph name="events" className={s.toolIcon} />
+                Choose events
+              </button>
+            )}
+            <button type="button" className="btn btn-secondary" disabled={disabled || selecting} onClick={opening(() => setSelecting(true))}>
+              <MenuGlyph name="remove" className={s.toolIcon} />
+              Remove guests
+            </button>
+          </div>
+        )}
+        <ActionMenu primary icon="plus" label="Add guest" items={addItems} disabled={disabled || selecting} />
       </div>
       {guests.length > 0 && (
         <div className={s.toolbar}>

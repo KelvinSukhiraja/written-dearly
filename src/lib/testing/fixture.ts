@@ -78,7 +78,7 @@ export const sampleGuests: Guest[] = [
   id: `00000000-0000-4000-8000-00000000001${i}`,
   invitation_id: sampleInvitation.id,
   name,
-  side: "bride",
+  side: i === 0 ? "both" : "bride",
   group: i === 0 ? "Family" : "Friends",
   invited_count: i === 0 ? 4 : 2,
   rsvp_status: i === 1 ? "pending" : "attending",

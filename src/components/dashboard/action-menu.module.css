@@ -1,7 +1,7 @@
 .more { position: relative; }
-.chevron { width: 16px; height: 16px; margin-right: -4px; color: var(--muted); transition: transform .15s; }
+.chevron { width: 16px; height: 16px; margin-right: -4px; opacity: .75; transition: transform .15s; }
 .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-.trigger[aria-expanded="true"] { background: #faf7f3; border-color: #c9bcae; }
+.lead { width: 17px; height: 17px; margin-left: -2px; stroke-width: 2; }
 
 .menu {
   position: absolute;
@@ -55,6 +55,7 @@
 /* The workspace is drawn at 70% on desktop, so these are divided by it. */
 @media (min-width: 1024px) {
   .chevron { width: 22px; height: 22px; }
+  .lead { width: 24px; height: 24px; }
   .menu { min-width: 360px; max-width: 440px; padding: 7px; border-radius: 16px; gap: 2px; }
   .menu button { gap: 14px; padding: 12px 14px; border-radius: 11px; }
   .icon { width: 25px; height: 25px; }

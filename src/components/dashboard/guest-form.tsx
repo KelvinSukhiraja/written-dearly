@@ -1,4 +1,5 @@
 "use client";
+import { GUEST_SIDES } from "@/lib/guests/side";
 import { useState } from "react";
 import type { Guest, RsvpStatus } from "@/lib/supabase/types";
 import type { InvitationEvent } from "@/lib/invitations/theme";
@@ -105,10 +106,11 @@ export function GuestForm({
               defaultValue={guest?.side ?? ""}
             >
               <option value="" disabled>
-                Choose a side
+                Choose who
               </option>
-              <option value="bride">Bride</option>
-              <option value="groom">Groom</option>
+              {Object.entries(GUEST_SIDES).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
             </select>
           </label>
         </div>

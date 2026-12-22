@@ -1,4 +1,5 @@
 import type { GuestSide } from "@/lib/supabase/types";
+import { readGuestSide } from "./side.ts";
 import { normalizeGuestPhone, validGuestEmail, PHONE_ERROR } from "./contact.ts";
 
 export type CsvGuest = {
@@ -132,13 +133,13 @@ export function checkGuestCsv(text: string): CsvLine[] {
     const row = index + 2;
     const problems: string[] = [];
     const name = get("name");
-    const side = get("side").toLowerCase();
+    const side = readGuestSide(get("side"));
     const countText = get("invited_count");
     const count = Number(countText || 1);
     if (!name) problems.push("Add a name.");
     else if (name.length > 200) problems.push("Shorten the name to 200 characters or fewer.");
-    if (!["bride", "groom"].includes(side))
-      problems.push(`Side must be “bride” or “groom”${side ? `, not “${get("side")}”` : ""}.`);
+    if (!side)
+      problems.push(`Side must be “bride”, “groom” or “both”${get("side") ? `, not “${get("side")}”` : ""}.`);
     if (!Number.isInteger(count) || count < 1 || count > 100)
       problems.push(`People invited must be a whole number from 1 to 100${countText ? `, not “${countText}”` : ""}.`);
     const phone = normalizeGuestPhone(spreadsheetPhone(get("phone")));
@@ -153,7 +154,7 @@ export function checkGuestCsv(text: string): CsvLine[] {
         ? null
         : {
             name,
-            side: side as GuestSide,
+            side: side!,
             group: get("group"),
             phone: phone!,
             email,

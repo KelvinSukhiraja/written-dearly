@@ -71,7 +71,9 @@
   letter-spacing: .03em;
 }
 .count { padding: 2px 10px; border-radius: 999px; background: #efe9dc; color: var(--wd-mauve-deep); font-family: var(--font-geist-sans), sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; }
-.headActions { display: flex; gap: 8px; }
+/* Buttons sit beside the title; on phones they get their own line under Add guest. */
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.toolIcon { width: 18px; height: 18px; margin-left: -2px; color: #7d6b66; }
 
 .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 .search { position: relative; min-width: 0; }
@@ -189,6 +191,9 @@
   .sendLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .head h2 { font-size: 22px; }
   .sort { width: 128px; }
+  .tools { order: 1; flex-basis: 100%; gap: 6px; margin: 0; }
+  :global(.workspace) .tools > button { flex: 1 1 auto; min-height: 38px; padding: 0 8px; font-size: 13.5px; }
+  .toolIcon { display: none; }
 }
 
 @media (min-width: 640px) {
@@ -293,7 +298,8 @@
   .events small { font-size: 17px; }
   :global(.workspace) .head h2, .head h2 { font-size: 34px; }
   .count { font-size: 18px; padding: 3px 14px; }
-  .headActions { gap: 12px; }
+  .tools { gap: 12px; }
+  .toolIcon { width: 25px; height: 25px; }
   .toolbar { gap: 14px; }
   .sort { width: 260px; }
   .chips { gap: 10px; margin: 0; padding: 2px 0; }
