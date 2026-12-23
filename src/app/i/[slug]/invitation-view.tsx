@@ -3,6 +3,7 @@ import { cache } from "react";
 import { invitationChrome } from "@/lib/invitations/chrome";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { LinkNeeded } from "@/components/invitation/link-needed";
 import { PrivateInvitation } from "@/components/invitation/private-invitation";
 import { OpenedPing } from "@/components/invitation/opened-ping";
 import { deviceAccess, DEVICE_COOKIE } from "@/lib/invitations/device";
@@ -47,12 +48,29 @@ export async function invitationViewport(slug: string): Promise<Viewport> {
     : {};
 }
 
-export async function invitationMetadata(slug: string): Promise<Metadata> {
+const coupleList = (invitation: Invitation) =>
+  [invitation.bride_name, invitation.groom_name]
+    .map((name) => name?.trim())
+    .filter((name): name is string => !!name);
+
+/** The general address of an invitation the couple keeps to guests' own links. */
+const needsLink = (invitation: Invitation) =>
+  !parseInvitationTheme(invitation.theme).open_link;
+
+/** `personal`: the page was opened with a guest's own link. */
+export async function invitationMetadata(slug: string, personal: boolean): Promise<Metadata> {
   const loaded = await loadInvitation(slug);
   if (!loaded) {
     return { title: "Invitation" };
   }
   const names = coupleNames(loaded.invitation);
+  if (!personal && needsLink(loaded.invitation))
+    return {
+      title: names ? `${names} · Written Dearly` : "Invitation · Written Dearly",
+      description: "Please open the personal link you were sent.",
+      robots: { index: false, follow: false },
+      referrer: "no-referrer",
+    };
   const title = names ? `${names} · Written Dearly` : "Invitation · Written Dearly";
   const description = names
     ? `You are invited to the wedding of ${names}.`
@@ -118,6 +136,9 @@ export async function InvitationView({
   if (!loaded) {
     notFound();
   }
+  // Stop here, before any wedding details are sent to the browser.
+  if (!token && needsLink(loaded.invitation))
+    return <LinkNeeded names={coupleList(loaded.invitation)} />;
   let guest: GuestContext | null = null;
   if (token) {
     if (!/^[a-f0-9]{64}$/.test(token)) notFound();
@@ -134,9 +155,7 @@ export async function InvitationView({
       return (
         <PrivateInvitation
           state={access === "unclaimed" && opened ? "retry" : access}
-          names={[loaded.invitation.bride_name, loaded.invitation.groom_name]
-            .map((name) => name?.trim())
-            .filter((name): name is string => !!name)}
+          names={coupleList(loaded.invitation)}
           slug={slug}
           token={token}
           link={link}

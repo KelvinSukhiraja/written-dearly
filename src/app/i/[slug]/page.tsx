@@ -12,8 +12,8 @@ export async function generateViewport({ params }: Props): Promise<Viewport> {
   return invitationViewport((await params).slug);
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return invitationMetadata((await params).slug);
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  return invitationMetadata((await params).slug, !!(await searchParams).guest);
 }
 
 export default async function PublicInvitationPage({ params, searchParams }: Props) {

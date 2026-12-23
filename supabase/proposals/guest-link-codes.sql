@@ -1,4 +1,4 @@
--- LOCAL PROPOSAL ONLY. Requires approval before it runs on the live database.
+-- APPLIED to the live database on 23 December 2026, with approval.
 -- Short personal links: /i/<invitation>/<guest-name>-<code>. Additive: every
 -- existing guest gets a code, and the long ?guest= links already sent keep working.
 begin;

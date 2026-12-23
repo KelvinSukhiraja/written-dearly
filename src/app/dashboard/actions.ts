@@ -181,6 +181,8 @@ export async function updateInvitation(
     // earlier must not put back older words.
     delete inputTheme.whatsapp_message;
     delete inputTheme.whatsapp_reminder;
+    // Likewise, who can open the general link is chosen in Settings.
+    delete inputTheme.open_link;
     theme = mergeInvitationTheme(invitation.theme, inputTheme);
   } catch {
     return {

@@ -64,6 +64,8 @@ export type InvitationTheme = {
   whatsapp_reminder: string;
   /** The picture shown when the invitation link is shared. Empty uses the cover photo. */
   share_image_url: string;
+  /** The general address shows the invitation to anyone. Off: only guests' own links do. */
+  open_link: boolean;
   dress_code: {
     enabled: boolean;
     title: string;
@@ -179,6 +181,7 @@ export function parseInvitationTheme(
     whatsapp_message: str(s.whatsapp_message, 2000),
     whatsapp_reminder: str(s.whatsapp_reminder, 2000),
     share_image_url: safeUrl(s.share_image_url) || "",
+    open_link: s.open_link === true,
     dress_code: {
       colors: parseDressColours(dress.colors),
       enabled:

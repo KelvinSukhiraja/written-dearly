@@ -52,7 +52,7 @@ export function SettingsForm({
       <section className="card p-6" data-hover="card">
         <h2 className="text-xl font-semibold tracking-tight">Invitation link</h2>
         <p className="mt-1 text-sm text-muted">
-          Guests will open <span className="break-all">{publicUrl}</span>
+          Every guest’s link starts with <span className="break-all">{publicUrl}</span>
         </p>
         <div className="mt-4">
           <label htmlFor="slug" className="text-sm text-muted">

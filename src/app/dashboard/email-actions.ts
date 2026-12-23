@@ -64,7 +64,7 @@ export async function sendInvitationEmail(guestId: string, test = false) {
     privateLink: !test && guest.private_link === true,
     qrPass: usesQrCheckin(invitation.theme),
     url: test
-      ? new URL("/i/" + invitation.slug, origin).href
+      ? new URL("/preview/" + encodeURIComponent(invitation.slug), origin).href
       : invitationLink(origin.origin, invitation.slug, guest),
   });
   const attempt = crypto.randomUUID();

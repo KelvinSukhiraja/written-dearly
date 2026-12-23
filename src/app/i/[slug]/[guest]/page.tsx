@@ -20,7 +20,7 @@ export async function generateViewport({ params }: Props): Promise<Viewport> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return invitationMetadata((await params).slug);
+  return invitationMetadata((await params).slug, true);
 }
 
 /** A guest's own link. The name in it is never checked; only the code is. */

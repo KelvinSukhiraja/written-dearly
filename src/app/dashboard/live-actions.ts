@@ -86,3 +86,20 @@ export async function setInvitationLive(live: boolean): Promise<LiveResult> {
   revalidatePath(`/i/${invitation.slug}`);
   return { ok: true };
 }
+
+/**
+ * Whether the general address (/i/<slug>) shows the invitation to anyone, or
+ * only guests' personal links do.
+ */
+export async function setOpenLink(open: boolean): Promise<LiveResult> {
+  const { supabase, invitation } = await requireInvitation();
+  const { error } = await supabase
+    .from("invitations")
+    .update({ theme: mergeInvitationTheme(invitation.theme, { open_link: open === true }) })
+    .eq("id", invitation.id);
+  if (error)
+    return { ok: false, error: "Your choice could not be saved. Please try again." };
+  revalidatePath("/dashboard", "layout");
+  revalidatePath(`/i/${invitation.slug}`);
+  return { ok: true };
+}

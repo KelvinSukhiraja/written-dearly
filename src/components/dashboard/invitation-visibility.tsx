@@ -26,7 +26,7 @@ export function InvitationVisibility({ live }: { live: boolean }) {
   return (
     <section id="visibility" className="card p-6" data-hover="card" aria-labelledby="visibility-title">
       <h2 id="visibility-title" className="text-xl font-semibold tracking-tight">
-        Who can see your invitation
+        Is your invitation live?
       </h2>
       <p className="mt-1 text-sm text-muted">
         {live
