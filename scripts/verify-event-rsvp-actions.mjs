@@ -33,6 +33,18 @@ new Function("require", "exports", outputText)((name) => {
     };
   if (name.endsWith("invitations/event-rsvp"))
     return { eventResponseMap: (value) => value ?? {} };
+  // Private links have their own checks; here every link is open.
+  if (name === "next/headers")
+    return { cookies: async () => ({ get: () => undefined }) };
+  if (name === "next/navigation") return { redirect: () => {} };
+  if (name.endsWith("invitations/device"))
+    return {
+      canOpen: () => true,
+      deviceAccess: async () => "open",
+      DEVICE_COOKIE: "wd_device",
+      DEVICE_PATTERN: /^[a-f0-9]{64}$/,
+    };
+  if (name.endsWith("guests/link")) return { linkCode: () => null };
   throw new Error(`Unexpected dependency ${name}`);
 }, exports);
 function form(changes = {}) {

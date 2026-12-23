@@ -14,6 +14,7 @@ test("API configuration fails closed for disabled, pending and malformed setup",
 test("reviewed body and provider parameters include the same personal link and seat allowance", () => {
   assert.match(renderTemplate(params),/reserved 3 places/);
   assert.match(params[3],/\/i\/our-wedding\?guest=a{64}$/);
+  assert.equal(templateParameters({name:"Alex & Jamie",invited_count:3,public_token:"a".repeat(64),link_code:"k7m4q2xp9r"},"Amelia & James","our-wedding",config.origin)[3],"https://wedding.example/i/our-wedding/alex-jamie-k7m4q2xp9r");
   assert.ok(renderTemplate(params).includes("Alex & Jamie"));
   assert.equal(templateParameters({name:"Alex",invited_count:1,public_token:"a"},"Amelia & James","wedding",config.origin)[2],"1 place");
 });

@@ -1,17 +1,25 @@
 import { normalizeGuestPhone } from "./contact.ts";
+import { guestSegment } from "./link.ts";
 // Never guess a country code for a local number.
 export function whatsappPhone(value: string | null | undefined) {
   return normalizeGuestPhone(value)?.slice(1) ?? null;
 }
 
+type LinkGuest = { name: string; public_token: string; link_code?: string };
+
+/**
+ * A guest's personal link: /i/<slug>/<name>-<code>. Databases without codes
+ * get the older ?guest= link, which always keeps working.
+ */
 export function invitationLink(
   origin: string,
   slug: string,
-  token: string,
+  guest: LinkGuest,
   pass = false,
 ) {
   const url = new URL(`/i/${encodeURIComponent(slug)}`, origin);
-  url.searchParams.set("guest", token);
+  if (guest.link_code) url.pathname += `/${guestSegment(guest.name, guest.link_code)}`;
+  else url.searchParams.set("guest", guest.public_token);
   if (pass) url.hash = "reception-pass";
   return url.toString();
 }

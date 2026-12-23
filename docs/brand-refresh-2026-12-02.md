@@ -332,3 +332,21 @@ The filter chips do the same job in place.
   Approved and applied to the live database on 22 December 2026. A database
   without it shows a message to pick Bride or Groom.
 - The guest window now fits its content instead of stretching to full height.
+
+## Short guest links — 23 December 2026
+
+- A guest's link is now `/i/<invitation>/<guest-name>-<code>`, such as
+  `/i/amelia-james/tan-family-k7m4q2xp9r`. The name is only there to read: it is
+  never checked, so renaming a guest does not break their link. The ten-character
+  code opens the invitation. A name alone or a wrong code shows "not found".
+- The code leads to the guest's existing 64-character secret, so private links,
+  RSVPs, opened marks and QR passes are unchanged. Old `?guest=` links keep working.
+- Ten characters rather than eight, so guessing is hopeless without a limit on
+  wrong tries. A limit could be abused to lock real guests out.
+- `src/lib/guests/link.ts` builds and reads links; `invitationLink` is the one
+  place that chooses the form. WhatsApp, reminders, QR passes and email use it.
+- **Needs a database change:** `supabase/proposals/guest-link-codes.sql` (column
+  `guests.link_code` and function `guest_link`). Not applied. Until then, the
+  app keeps sending the long links. Checked by `scripts/verify-guest-link-db.mjs`.
+- Still open: `/i/<invitation>` without a guest link shows the whole invitation
+  once it is live. A setting to close that was suggested, not built.

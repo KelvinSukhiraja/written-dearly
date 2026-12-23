@@ -73,7 +73,7 @@ export function WhatsAppShare({
     (guest.rsvp_attending_count ?? 0) > 0;
   const link =
     origin && guest.public_token
-      ? invitationLink(origin, slug, guest.public_token, mode === "pass")
+      ? invitationLink(origin, slug, guest, mode === "pass")
       : "";
   const text =
     mode === "invitation"

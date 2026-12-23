@@ -20,8 +20,8 @@ export function readConfig(env: Record<string, string | undefined>): WhatsAppCon
   return { token, phoneId, version, template, language, origin, appSecret, verifyToken };
 }
 
-export function templateParameters(guest: { name: string; public_token: string; invited_count: number }, couple: string, slug: string, origin: string) {
-  return [guest.name, couple, `${guest.invited_count} ${guest.invited_count === 1 ? "place" : "places"}`, invitationLink(origin, slug, guest.public_token)];
+export function templateParameters(guest: { name: string; public_token: string; link_code?: string; invited_count: number }, couple: string, slug: string, origin: string) {
+  return [guest.name, couple, `${guest.invited_count} ${guest.invited_count === 1 ? "place" : "places"}`, invitationLink(origin, slug, guest)];
 }
 export function renderTemplate(parameters: string[]) {
   return TEMPLATE_BODY.replace(/\{\{([1-4])\}\}/g, (_, n: string) => parameters[Number(n) - 1] ?? "");

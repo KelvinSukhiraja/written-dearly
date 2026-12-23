@@ -46,6 +46,8 @@ export type Guest = {
   notes: string | null;
   staff_notes: string | null;
   public_token: string;
+  /** The secret end of the short personal link. Absent before the database update. */
+  link_code?: string;
   checkin_token: string;
   event_ids: string[];
   checked_in_count: number;

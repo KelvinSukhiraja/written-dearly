@@ -22,11 +22,13 @@ export function AutoOpen({
   action,
   slug,
   token,
+  link,
   className,
 }: {
   action: (form: FormData) => void | Promise<void>;
   slug: string;
   token: string;
+  link?: string;
   className: string;
 }) {
   const form = useRef<HTMLFormElement>(null);
@@ -40,6 +42,7 @@ export function AutoOpen({
     <form ref={form} action={action}>
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="token" value={token} />
+      {link && <input type="hidden" name="link" value={link} />}
       <p className={className} role="status">Opening your invitation…</p>
       <noscript>
         <button type="submit">Open my invitation</button>

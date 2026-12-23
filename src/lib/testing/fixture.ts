@@ -94,6 +94,7 @@ export const sampleGuests: Guest[] = [
   notes: null,
   staff_notes: null,
   public_token: String(i + 1).repeat(64),
+  link_code: `sample${"wxyz"[i]}234`,
   checkin_token: String(i + 5).repeat(64),
   event_ids: [],
   checked_in_count: i === 2 ? 2 : 0,

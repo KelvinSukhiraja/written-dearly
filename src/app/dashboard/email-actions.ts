@@ -1,4 +1,5 @@
 "use server";
+import { invitationLink } from "@/lib/guests/whatsapp";
 import { usesQrCheckin } from "@/lib/invitations/theme";
 import { requireInvitation } from "@/lib/dashboard/session";
 import { emailConfigured, deliverEmail } from "@/lib/email/provider";
@@ -64,10 +65,7 @@ export async function sendInvitationEmail(guestId: string, test = false) {
     qrPass: usesQrCheckin(invitation.theme),
     url: test
       ? new URL("/i/" + invitation.slug, origin).href
-      : new URL(
-          "/i/" + invitation.slug + "?guest=" + guest.public_token,
-          origin,
-        ).href,
+      : invitationLink(origin.origin, invitation.slug, guest),
   });
   const attempt = crypto.randomUUID();
   if (!test) {

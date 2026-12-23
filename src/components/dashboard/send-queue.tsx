@@ -70,7 +70,7 @@ export function SendQueue({
   const message = useMemo(
     () =>
       guest && origin && guest.public_token
-        ? (reminder ? reminderMessage : invitationMessage)(guest, coupleName, invitationLink(origin, slug, guest.public_token), PRIVATE_NOTE, template)
+        ? (reminder ? reminderMessage : invitationMessage)(guest, coupleName, invitationLink(origin, slug, guest), PRIVATE_NOTE, template)
         : "",
     [guest, origin, coupleName, slug, reminder, template],
   );

@@ -13,6 +13,7 @@ export function PrivateInvitation({
   names,
   slug,
   token,
+  link,
 }: {
   /** `retry`: opening was tried, but this browser did not keep it (cookies off). */
   state: "unclaimed" | "retry" | "full";
@@ -20,12 +21,14 @@ export function PrivateInvitation({
   names: string[];
   slug: string;
   token: string;
+  /** The last part of a short personal link, when that is what was opened. */
+  link?: string;
 }) {
   const couple = names.join(" & ") || "the couple";
   if (state === "unclaimed")
     return (
       <main className={s.opening}>
-        <AutoOpen action={openPrivateInvitation} slug={slug} token={token} className={s.openingText} />
+        <AutoOpen action={openPrivateInvitation} slug={slug} token={token} link={link} className={s.openingText} />
       </main>
     );
   if (state === "retry")
@@ -43,6 +46,7 @@ export function PrivateInvitation({
           <form action={openPrivateInvitation} className={s.form}>
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="token" value={token} />
+            {link && <input type="hidden" name="link" value={link} />}
             <OpenButton className={s.button} />
           </form>
         </section>

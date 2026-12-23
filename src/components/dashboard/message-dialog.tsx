@@ -1,4 +1,5 @@
 "use client";
+import { linkName } from "@/lib/guests/link";
 import { useRef, useState, useTransition } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { saveWhatsAppMessages } from "@/app/dashboard/guest-actions";
@@ -54,7 +55,7 @@ export function MessageDialog({
     current,
     guest,
     coupleName,
-    "writtendearly.com/i/your-invitation?guest=…",
+    `writtendearly.com/i/your-invitation/${linkName(guest.name) || "guest"}-…`,
   );
   const noLink = !/\[link\]/i.test(current);
   const changed =

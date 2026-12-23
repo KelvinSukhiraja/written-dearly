@@ -1,164 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { cache } from "react";
-import { invitationChrome } from "@/lib/invitations/chrome";
-import { cookies, headers } from "next/headers";
-import { notFound } from "next/navigation";
-import { PrivateInvitation } from "@/components/invitation/private-invitation";
-import { OpenedPing } from "@/components/invitation/opened-ping";
-import { deviceAccess, DEVICE_COOKIE } from "@/lib/invitations/device";
-import { PageReveal } from "@/components/motion/page-reveal";
-import { InvitationTemplate } from "@/components/templates";
-import { coupleNames } from "@/lib/invitations/display";
-import { parseInvitationTheme } from "@/lib/invitations/theme";
-import { createClient } from "@/lib/supabase/server";
-import type { Invitation, GuestContext } from "@/lib/supabase/types";
-import { loadInvitationWishes } from "@/lib/invitations/wishes";
+import { InvitationView, invitationMetadata, invitationViewport } from "./invitation-view";
 
 export const dynamic = "force-dynamic";
 
-const loadInvitation = cache(async function loadInvitation(slug: string) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("invitations")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (!data) return null;
-
-  const invitation = data as Invitation;
-  const { data: template } = await supabase
-    .from("templates")
-    .select("component_key")
-    .eq("id", invitation.template_id)
-    .maybeSingle();
-
-  return {
-    invitation,
-    componentKey: (template?.component_key as string | undefined) ?? "classic",
-  };
-});
-
-/** Phone browsers colour their bars to match the invitation, not plain white. */
-export async function generateViewport({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Viewport> {
-  const loaded = await loadInvitation((await params).slug);
-  return loaded
-    ? { themeColor: invitationChrome(loaded.componentKey, loaded.invitation.theme) }
-    : {};
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const loaded = await loadInvitation(slug);
-  if (!loaded) {
-    return { title: "Invitation" };
-  }
-  const names = coupleNames(loaded.invitation);
-  const title = names ? `${names} · Written Dearly` : "Invitation · Written Dearly";
-  const description = names
-    ? `You are invited to the wedding of ${names}.`
-    : "A wedding invitation.";
-  // The picture WhatsApp and other apps show with the link: the couple's
-  // chosen one, otherwise their cover photo.
-  const picture =
-    parseInvitationTheme(loaded.invitation.theme).share_image_url ||
-    loaded.invitation.cover_photo_url ||
-    "";
-  // Served as a small JPEG by /api/share-image, with a version so a new
-  // picture gets a new address and apps fetch it again.
-  let version = 0;
-  for (const c of picture) version = (version * 31 + c.charCodeAt(0)) | 0;
-  const head = await headers();
-  const host = head.get("x-forwarded-host") ?? head.get("host");
-  const proto = head.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
-  const image =
-    picture && loaded.invitation.published && host
-      ? `${proto}://${host}/api/share-image/${encodeURIComponent(slug)}?v=${(version >>> 0).toString(36)}`
-      : "";
-  const images = image
-    ? [{ url: image, width: 1200, height: 630, alt: names || "Wedding invitation" }]
-    : undefined;
-  return {
-    title,
-    robots: { index: false, follow: false },
-    referrer: "no-referrer",
-    description,
-    openGraph: { type: "website", siteName: "Written Dearly", title, description, images },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
-  };
-}
-
-export default async function PublicInvitationPage({
-  params,
-  searchParams,
-}: {
+type Props = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ guest?: string; opened?: string }>;
-}) {
+};
+
+export async function generateViewport({ params }: Props): Promise<Viewport> {
+  return invitationViewport((await params).slug);
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return invitationMetadata((await params).slug);
+}
+
+export default async function PublicInvitationPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const loaded = await loadInvitation(slug);
-
-  if (!loaded) {
-    notFound();
-  }
-  const { guest: token, opened } = await searchParams;
-  let guest: GuestContext | null = null;
-  if (token) {
-    if (!/^[a-f0-9]{64}$/.test(token)) notFound();
-    const supabase = await createClient();
-    // A private link opens only on the devices that claimed it.
-    const access = await deviceAccess(
-      supabase,
-      slug,
-      token,
-      (await cookies()).get(DEVICE_COOKIE)?.value,
-    );
-    if (!access) notFound();
-    if (access === "unclaimed" || access === "full")
-      return (
-        <PrivateInvitation
-          state={access === "unclaimed" && opened ? "retry" : access}
-          names={[loaded.invitation.bride_name, loaded.invitation.groom_name]
-            .map((name) => name?.trim())
-            .filter((name): name is string => !!name)}
-          slug={slug}
-          token={token}
-        />
-      );
-    const { data, error } = await supabase.rpc("guest_context", {
-      p_slug: slug,
-      p_token: token,
-    });
-    if (error)
-      throw new Error("Personal invitations are temporarily unavailable.");
-    if (!data) notFound();
-    guest = data as GuestContext;
-  }
-
-  return (
-    <main>
-      {guest && token && <OpenedPing slug={slug} token={token} />}
-      <PageReveal>
-        <InvitationTemplate
-          invitation={loaded.invitation}
-          componentKey={loaded.componentKey}
-          guest={guest}
-          token={token}
-          publicWishes={await loadInvitationWishes(
-            await createClient(),
-            slug,
-            token,
-          )}
-        />
-      </PageReveal>
-    </main>
-  );
+  const { guest, opened } = await searchParams;
+  return <InvitationView slug={slug} token={guest} opened={opened} />;
 }

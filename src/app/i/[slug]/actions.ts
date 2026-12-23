@@ -9,6 +9,7 @@ import {
   DEVICE_COOKIE,
   DEVICE_PATTERN,
 } from "@/lib/invitations/device";
+import { linkCode } from "@/lib/guests/link";
 import { eventResponseMap } from "@/lib/invitations/event-rsvp";
 import type { EventResponses } from "@/lib/supabase/types";
 export type RsvpResult =
@@ -186,6 +187,9 @@ export async function openPrivateInvitation(form: FormData) {
   }
   await deviceAccess(await createClient(), slug, token, device, true);
   // `opened` stops the page sending the form again if this browser keeps no cookies.
+  const link = String(form.get("link") ?? "");
+  if (linkCode(link))
+    redirect(`/i/${encodeURIComponent(slug)}/${encodeURIComponent(link)}?opened=1`);
   redirect(`/i/${encodeURIComponent(slug)}?guest=${token}&opened=1`);
 }
 

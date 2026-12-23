@@ -1,3 +1,4 @@
+import { guestSegment, linkCode, linkName } from "../src/lib/guests/link.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { guestSummary } from "../src/lib/guests/summary.ts";
@@ -88,9 +89,12 @@ test("personal link and WhatsApp message survive names, newlines and query chara
   const link = invitationLink(
     "https://wedding.example",
     "alex-jamie",
-    "a".repeat(64),
+    { name: "Alex", public_token: "a".repeat(64) },
     true,
   );
+  const guest = { name: "Tan & Family", public_token: "a".repeat(64), link_code: "k7m4q2xp9r" };
+  assert.equal(invitationLink("https://wedding.example", "alex-jamie", guest), "https://wedding.example/i/alex-jamie/tan-family-k7m4q2xp9r");
+  assert.equal(invitationLink("https://wedding.example", "alex-jamie", guest, true), "https://wedding.example/i/alex-jamie/tan-family-k7m4q2xp9r#reception-pass");
   const parsed = new URL(link);
   assert.equal(parsed.searchParams.get("guest"), "a".repeat(64));
   assert.equal(parsed.hash, "#reception-pass");
@@ -152,4 +156,15 @@ test("CSV import reads Excel's semicolon files and numbers without their +62", (
   assert.equal(spreadsheetPhone("6281200000000"), "+6281200000000");
   assert.equal(spreadsheetPhone("6591234567"), "6591234567");
   assert.equal(spreadsheetPhone("+65 9123 4567"), "+65 9123 4567");
+});
+
+test("short guest links show the name, but only the code opens them", () => {
+  assert.equal(linkName("The O’Brien & Sofía Family"), "the-obrien-sofia-family");
+  assert.equal(linkName("王小明"), "");
+  assert.ok(linkName("Bapak Dr. Haji Muhammad Abdurrahman Wahid and family").length <= 32);
+  assert.equal(guestSegment("王小明", "k7m4q2xp9r"), "k7m4q2xp9r");
+  assert.equal(linkCode(guestSegment("Tan Family", "k7m4q2xp9r")), "k7m4q2xp9r");
+  assert.equal(linkCode("Another-Name-K7M4Q2XP9R"), "k7m4q2xp9r");
+  for (const wrong of ["tan-family", "tan-family-k7m4q2xp", "tan-familyk7m4q2xp9r", "tan-family-k7m4q2xp9r-", "tan-family-k7m4q2xp90", ""])
+    assert.equal(linkCode(wrong), null, wrong);
 });
